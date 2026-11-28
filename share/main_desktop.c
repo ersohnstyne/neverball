@@ -148,7 +148,7 @@ static int Win32_EnsureMainInit(void)
      * Windows 11 minimum requirement version number for recommendations:
      * * M = 10
      * * m = 0
-     * * b = 26100
+     * * b = 26300
      *
      * M = Major - m = Minor - b = Build
      */
@@ -166,9 +166,9 @@ static int Win32_EnsureMainInit(void)
         return 0;
     }
 
-    if (build < 26100)
+    if (build < 26300)
     {
-        MessageBoxA(0, "This game requires Windows 10.0.26100 or later version!", "Error", MB_ICONERROR);
+        MessageBoxA(0, "This game requires Windows 26H2 (10.0.26300) or later version!", "Error", MB_ICONERROR);
         return 0;
     }
 

@@ -1304,7 +1304,7 @@ static void read_f(struct mapc_context *ctx, const char *name, const char *line,
     int i = 0, c = 0, n = 0;
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-    while (sscanf_s(line, "%63s%n", tok, &n) >= 1)
+    while (sscanf_s(line, "%63s%n", tok, (unsigned) sizeof (tok), &n) >= 1)
 #else
     while (sscanf(line, "%63s%n", tok, &n) >= 1)
 #endif
@@ -1403,7 +1403,7 @@ static void read_obj(struct mapc_context *ctx, const char *name, int mi)
             if (strncmp(line, "usemtl", 6) == 0)
             {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                sscanf_s(line + 6, "%s", mtrl);
+                sscanf_s(line + 6, "%s", mtrl, (unsigned) sizeof (mtrl));
 #else
                 sscanf(line + 6, "%s", mtrl);
 #endif
@@ -1684,7 +1684,7 @@ static int map_token(struct mapc_context *ctx, fs_file fin, int pi, char key[MAX
                                       &x0, &y0, &z0,
                                       &x1, &y1, &z1,
                                       &x2, &y2, &z2,
-                                      key, (unsigned) sizeof (key)
+                                      key, (unsigned) sizeof (key),
                                       &ux, &uy, &uz, &tu,
                                       &vx, &vy, &vz, &tv,
                                       &r, &su, &sv, &fl) >= 21)

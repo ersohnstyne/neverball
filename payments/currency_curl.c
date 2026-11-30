@@ -326,14 +326,19 @@ const char *currency_get_price_from_locale(const char *locale, float price)
                 {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     int scanf_res = sscanf_s(line,
+                                           "<Cube currency=\"%c%c%c\" rate=\"%f\"",
+                                           &in_currency_code[0], (unsigned) sizeof (char),
+                                           &in_currency_code[1], (unsigned) sizeof (char),
+                                           &in_currency_code[2], (unsigned) sizeof (char),
+                                           &in_rate);
 #else
                     int scanf_res = sscanf(line,
-#endif
                                            "<Cube currency=\"%c%c%c\" rate=\"%f\"",
                                            &in_currency_code[0],
                                            &in_currency_code[1],
                                            &in_currency_code[2],
                                            &in_rate);
+#endif
 
                     if (strncmp(currency_code, in_currency_code, 3) == 0)
                     {
@@ -351,9 +356,14 @@ const char *currency_get_price_from_locale(const char *locale, float price)
         temp_whole_k = ((ROUND(modprice * subunit)) / subunit) / 1000;
 
         /* Should be more than Rp. 1000, then display value is Rp. 1k. */
-
+        
         if (temp_whole >= 1000)
-            sprintf(temp_pricing, "%dk %s",
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+            sprintf_s(temp_pricing, sizeof (temp_pricing),
+#else
+            sprintf(temp_pricing,
+#endif
+                    "%dk %s",
                     temp_whole_k,
                     currency_found ?
                     currency_icon[0] ?
@@ -361,7 +371,12 @@ const char *currency_get_price_from_locale(const char *locale, float price)
                     currency_code :
                     CURRENCY_FINANCE_EU);
         else
-            sprintf(temp_pricing, "%d,%02d %s",
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+            sprintf_s(temp_pricing, sizeof (temp_pricing),
+#else
+            sprintf(temp_pricing,
+#endif
+                    "%d,%02d %s",
                     temp_whole, temp_cents,
                     currency_found ?
                     currency_icon[0] ?
@@ -373,8 +388,13 @@ const char *currency_get_price_from_locale(const char *locale, float price)
     {
         temp_cents = (ROUND(price * subunit)) % subunit;
         temp_whole = (ROUND(price * subunit)) / subunit;
-
-        sprintf(temp_pricing, "%d,%02d %s",
+        
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        sprintf_s(temp_pricing, sizeof (temp_pricing),
+#else
+        sprintf(temp_pricing,
+#endif
+                "%d,%02d %s",
                 temp_whole, temp_cents, CURRENCY_FINANCE_EU);
     }
 

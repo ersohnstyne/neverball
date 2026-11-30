@@ -1384,7 +1384,7 @@ int mtrl_read(struct b_mtrl *mp, const char *name)
 
                         p += 6;
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        while (sscanf_s(p, "%s%n", word, &n) > 0)
+                        while (sscanf_s(p, "%s%n", word, (unsigned) sizeof (word), &n) > 0)
 #else
                         while (sscanf(p, "%s%n", word, &n) > 0)
 #endif
@@ -1420,15 +1420,15 @@ int mtrl_read(struct b_mtrl *mp, const char *name)
                     }
                 }
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                else if (sscanf_s(p, "angle %f", &curr_angle) == 1)
+                else if (sscanf_s(p, "angle %f", &mp->angle) == 1)
                 {
-                    if (curr_angle < 0.0f) {
+                    if (mp->angle < 0.0f) {
                         log_errorf("%s(%d) : error MTRLE: Angle out of range! (min 0.0)\n", name, curr_line, word);
                         mp->angle = default_angle;
                     }
                 }
                 else if (sscanf_s(p, "alpha-test %15s %f",
-                                  str, &mp->alpha_ref) == 2)
+                                  str, (unsigned) sizeof (str), &mp->alpha_ref) == 2)
 #else
                 else if (sscanf(p, "angle %f", &mp->angle) == 1)
                 {

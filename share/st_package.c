@@ -238,9 +238,14 @@ static void download_progress(void *data1, void *data2)
             if (id)
             {
                 char label[32] = GUI_ELLIPSIS;
-
+                
                 if (pr->total > 0)
-                    sprintf(label, "%3d%%",
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(label, sizeof (label),
+#else
+                    sprintf(label,
+#endif
+                                   "%3d%%",
                                    (int) (pr->now * 100.0 / pr->total) % 1000);
 
                 /* Compare against current label so we're not calling GL constantly. */
@@ -945,11 +950,16 @@ static int package_check_purchased_extralevels(const char *set_id)
 {
     int curr_date_month = 0;
 
-    time_t     curr_date = time(NULL);
-    struct tm *curr_date_localtime = localtime(&curr_date);
+    time_t    curr_date = time(NULL);
+    struct tm curr_date_localtime = {0};
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    localtime_s(&curr_date_localtime, &curr_date);
+#else
+    struct tm *p_localtime = localtime(&curr_date);
+    if (!p_localtime) memcpy(&curr_date_localtime, p_localtime, sizeof (curr_date_localtime));
+#endif
 
-    if (curr_date_localtime)
-        curr_date_month = curr_date_localtime->tm_mon + 1;
+    curr_date_month = curr_date_localtime.tm_mon + 1;
 
     /* HACK: Requires prefix filename "set-"! */
 
@@ -1065,10 +1075,15 @@ static int package_manage_action(int tok, int val)
 {
     GENERIC_GAMEMENU_ACTION;
 
+    char equip_ball_path[MAXSTR];
     const char *package_id = package_get_id(package_manage_selected);
 
-    char equip_ball_path[MAXSTR];
-    sprintf(equip_ball_path, "ball/%s/%s", package_id ? package_id + 5 : "(null)", package_id ? package_id + 5 : "(null)");
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    sprintf_s(equip_ball_path, sizeof (equip_ball_path),
+#else
+    sprintf(equip_ball_path,
+#endif
+            "ball/%s/%s", package_id ? package_id + 5 : "(null)", package_id ? package_id + 5 : "(null)");
 
     switch (curr_confirm_action)
     {
@@ -1120,7 +1135,12 @@ static int package_manage_delete_gui(void)
     if ((id = gui_vstack(0)))
     {
         char desc[MAXSTR];
-        sprintf(desc, _("%s\nSeriously, this action cannot be undone!"),
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        sprintf_s(desc, sizeof (desc),
+#else
+        sprintf(desc,
+#endif
+                      _("%s\nSeriously, this action cannot be undone!"),
                       package_get_name(package_manage_selected));
 
         gui_title_header(id, _("Delete addon?"), GUI_MED, gui_red, gui_red);
@@ -1155,11 +1175,16 @@ static int package_manage_gui(void)
     {
         const char *package_id   = package_get_id(package_manage_selected);
         const char *package_name = package_get_name(package_manage_selected);
-
+        
         char desc[MAXSTR];
-        sprintf(desc, _("Installed addon ID / Name:\n%s / %s"),
-                         package_id   ? package_id   : "(null)",
-                         package_name ? package_name : "Unknown addon");
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        sprintf_s(desc, sizeof (desc),
+#else
+        sprintf(desc,
+#endif
+                      _("Installed addon ID / Name:\n%s / %s"),
+                      package_id   ? package_id   : "(null)",
+                      package_name ? package_name : "Unknown addon");
 
         gui_multi(id, desc, GUI_SML, gui_wht, gui_wht);
 
@@ -1200,7 +1225,12 @@ static int package_manage_gui(void)
             if ((btn_id = gui_vstack(id)))
             {
                 char expected_path[MAXSTR];
-                sprintf(expected_path, "ball/%s/%s", package_id ? package_id + 5 : "(null)", package_id ? package_id + 5 : "(null)");
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                sprintf_s(expected_path, sizeof (expected_path),
+#else
+                sprintf(expected_path,
+#endif
+                        "ball/%s/%s", package_id ? package_id + 5 : "(null)", package_id ? package_id + 5 : "(null)");
 
                 const int equip_available = 1;
 #if NB_HAVE_PB_BOTH==1 && defined(CONFIG_INCLUDES_ACCOUNT)

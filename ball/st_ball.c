@@ -565,8 +565,13 @@ static int ball_action(int tok, int val)
                 {
                     static char filename[64];
 
-                    sprintf(filename, "Screenshots/ball-%s.png",
-                                      base_name(MODEL_BALL_GET(balls, curr_ball)->path));
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(filename, sizeof (filename),
+#else
+                    sprintf(filename,
+#endif
+                            "Screenshots/ball-%s.png",
+                            base_name(MODEL_BALL_GET(balls, curr_ball)->path));
 
                     video_clear();
                     video_can_swap_window = 1;
@@ -937,8 +942,13 @@ static int ball_keybd(int c, int d)
                 {
                     static char filename[64];
 
-                    sprintf(filename, "Screenshots/ball-%s.png",
-                                      base_name(MODEL_BALL_GET(balls, i)->path));
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(filename, sizeof (filename),
+#else
+                    sprintf(filename,
+#endif
+                            "Screenshots/ball-%s.png",
+                            base_name(MODEL_BALL_GET(balls, i)->path));
 
                     set_curr_ball(i);
 

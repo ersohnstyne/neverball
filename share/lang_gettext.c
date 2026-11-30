@@ -79,9 +79,18 @@ static void gt_init(const char *domain, const char *pref)
 {
     static char default_lang[MAXSTR];
     static int  default_lang_init;
+    
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    char out_env[256];
+    size_t out_env_count = 0;
+    char *dir = NULL;
 
+    if ((getenv_s(&out_env_count, out_env, sizeof (out_env), "NEVERBALL_LOCALE")) == 0)
+        dir = strdup(out_env);
+#else
     const char *env = getenv("NEVERBALL_LOCALE");
     char *dir = env ? strdup(env) : NULL;
+#endif
 
     /* Select the location of message catalogs. */
 
@@ -123,10 +132,16 @@ static void gt_init(const char *domain, const char *pref)
 
         if (!default_lang_init)
         {
-            const char *env;
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+            char out_env_default[256];
+            size_t out_env_default_count = 0;
+            if ((getenv_s(&out_env_default_count, out_env_default, sizeof (out_env_default), "LANGUAGE")) == 0)
+#else
+            const char *env_default;
 
-            if ((env = getenv("LANGUAGE")))
-                SAFECPY(default_lang, env);
+            if ((env_default = getenv("LANGUAGE")))
+#endif
+                SAFECPY(default_lang, env_default);
 
             default_lang_init = 1;
         }

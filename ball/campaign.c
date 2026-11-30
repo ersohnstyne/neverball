@@ -470,12 +470,53 @@ static int campaign_load_v2(fs_file fin)
 
     campaign_count = 30;
 
-    while (fs_gets(buf, sizeof(buf), fin))
+    while (fs_gets(buf, sizeof (buf), fin))
     {
         int i = 0, j = 0, k = 0, n = 0;
 
         strip_spaces(buf);
+        
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        if (sscanf_s(buf, "name %n", &n) >= 0 && n > 0)
+        {
+            if (campaign_name)
+                free(campaign_name);
 
+            campaign_name = dupe_string(buf + n);
+        }
+        if ((n = sscanf_s(buf, "time_hs %d %d %d", &i, &j, &k)) >= 1)
+        {
+            time_trials.timer[RANK_HARD] = i;
+
+            if (n > 1)
+                time_trials.timer[RANK_MEDM] = j;
+
+            if (n > 2)
+                time_trials.timer[RANK_EASY] = k;
+        }
+        else if ((n = sscanf_s(buf, "coin_hs %d %d %d", &i, &j, &k)) >= 1)
+        {
+            time_trials.coins[RANK_HARD] = i;
+
+            if (n > 1)
+                time_trials.coins[RANK_MEDM] = j;
+
+            if (n > 2)
+                time_trials.coins[RANK_EASY] = k;
+        }
+        else if (sscanf_s(buf, "level %n", &n) >= 0 && n > 0)
+        {
+            if (campaign_count < MAXLVL)
+            {
+                if (campaign_levelpath[campaign_count])
+                    free(campaign_levelpath[campaign_count]);
+
+                campaign_levelpath[campaign_count] = dupe_string(buf + n);
+                campaign_count++;
+            }
+            else log_errorf("Campaign has too many levels\n");
+        }
+#else
         if (sscanf(buf, "name %n", &n) >= 0 && n > 0)
         {
             if (campaign_name)
@@ -515,6 +556,7 @@ static int campaign_load_v2(fs_file fin)
             }
             else log_errorf("Campaign has too many levels\n");
         }
+#endif
     }
 
     return (strcmp(campaign_name, "Campaign") == 0 && campaign_count > 0);

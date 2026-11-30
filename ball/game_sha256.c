@@ -283,21 +283,23 @@ int game_sha256_init(void)
 {
     game_sha256_free();
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-
+    time_t    wgcl_time_now;
+    struct tm wgcl_utc_time = {0};
     char in_raw_date_data[256];
+
+    time(&wgcl_time_now);
+
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
     sprintf_s(in_raw_date_data, sizeof (in_raw_date_data),
 #else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
     sprintf(in_raw_date_data,
 #endif
               "CHALLENGE_DATE:%04d-%02d-%02d",
-              wgcl_utc_time->tm_year + 1900,
-              wgcl_utc_time->tm_mon  + 1,
-              wgcl_utc_time->tm_mday);
+              wgcl_utc_time.tm_year + 1900,
+              wgcl_utc_time.tm_mon  + 1,
+              wgcl_utc_time.tm_mday);
 
     if (SHA256((const unsigned char *) in_raw_date_data, strlen(in_raw_date_data), sha256_digest_date) != 0) {
         log_errorf("Hashing failed!\n");
@@ -352,21 +354,23 @@ int game_sha256_compare_date(void)
 {
     if (!sha256_state) return 0;
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-
+    time_t    wgcl_time_now;
+    struct tm wgcl_utc_time = {0};
     char in_raw_date_data[256];
+
+    time(&wgcl_time_now);
+
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
     sprintf_s(in_raw_date_data, sizeof (in_raw_date_data),
 #else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
     sprintf(in_raw_date_data,
 #endif
               "CHALLENGE_DATE:%04d-%02d-%02d",
-              wgcl_utc_time->tm_year + 1900,
-              wgcl_utc_time->tm_mon  + 1,
-              wgcl_utc_time->tm_mday);
+              wgcl_utc_time.tm_year + 1900,
+              wgcl_utc_time.tm_mon  + 1,
+              wgcl_utc_time.tm_mday);
 
     char sha256_client_digest_date[SHA256_DIGEST_SIZE];
 

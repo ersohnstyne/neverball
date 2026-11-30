@@ -741,12 +741,81 @@ static int set_load_v2(struct set *s, fs_file fin)
 {
     char buf[512];
 
-    while (fs_gets(buf, sizeof(buf), fin))
+    while (fs_gets(buf, sizeof (buf), fin))
     {
         int i = 0, j = 0, k = 0, n = 0;
 
         strip_spaces(buf);
+        
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        if (sscanf_s(buf, "name %n", &n) >= 0 && n > 0)
+        {
+            if (s->name)
+                free(s->name);
 
+            s->name = dupe_string(buf + n);
+        }
+        else if (sscanf_s(buf, "desc %n", &n) >= 0 && n > 0)
+        {
+            if (s->desc)
+                free(s->desc);
+
+            s->desc = dupe_string(buf + n);
+        }
+        else if (sscanf_s(buf, "id %n", &n) >= 0 && n > 0)
+        {
+            if (s->id)
+                free(s->id);
+
+            s->id = dupe_string(buf + n);
+        }
+        else if (sscanf_s(buf, "shot %n", &n) >= 0 && n > 0)
+        {
+            if (s->shot)
+                free(s->shot);
+
+            s->shot = dupe_string(buf + n);
+        }
+        else if ((n = sscanf_s(buf, "time_hs %d %d %d", &i, &j, &k)) >= 1)
+        {
+            s->time_score.timer[RANK_HARD] = i;
+
+            if (n > 1)
+                s->time_score.timer[RANK_MEDM] = j;
+
+            if (n > 2)
+                s->time_score.timer[RANK_EASY] = k;
+        }
+        else if ((n = sscanf_s(buf, "coin_hs %d %d %d", &i, &j, &k)) >= 1)
+        {
+            s->coin_score.coins[RANK_HARD] = i;
+
+            if (n > 1)
+                s->coin_score.coins[RANK_MEDM] = j;
+
+            if (n > 2)
+                s->coin_score.coins[RANK_EASY] = k;
+        }
+        else if (sscanf_s(buf, "level %n", &n) >= 0 && n > 0)
+        {
+            if (s->count < MAXLVL_SET)
+            {
+                s->level_name_v[s->count] = dupe_string(buf + n);
+                s->count++;
+            }
+            else log_errorf("%s has too many levels\n", s->file);
+        }
+#if NB_HAVE_PB_BOTH==1
+        else if (sscanf_s(buf, "set_stars %n", &n) >= 0 && n > 0)
+            s->star = n;
+        else if (sscanf_s(buf, "stars %n", &n) >= 0 && n > 0)
+            s->star = n;
+        else if (sscanf_s(buf, "required_balls %n", &n) >= 0 && n > 0)
+            s->balls_needed = n;
+        else if (sscanf_s(buf, "balls %n", &n) >= 0 && n > 0)
+            s->balls_needed = n;
+#endif
+#else
         if (sscanf(buf, "name %n", &n) >= 0 && n > 0)
         {
             if (s->name)
@@ -814,6 +883,7 @@ static int set_load_v2(struct set *s, fs_file fin)
         else if (sscanf(buf, "balls %n", &n) >= 0 && n > 0)
             s->balls_needed = n;
 #endif
+#endif
     }
 
     return (s->name && s->count > 0);
@@ -842,11 +912,16 @@ static int set_load(struct set *s, const char *filename)
     if (!s || !filename || !*filename)
         return 0;
 
-    time_t     curr_date = time(NULL);
-    struct tm *curr_date_localtime = localtime(&curr_date);
+    time_t    curr_date = time(NULL);
+    struct tm curr_date_localtime = {0};
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    localtime_s(&curr_date_localtime, &curr_date);
+#else
+    struct tm *p_localtime = localtime(&curr_date);
+    if (!p_localtime) memcpy(&curr_date_localtime, p_localtime, sizeof (curr_date_localtime));
+#endif
 
-    if (curr_date_localtime)
-        curr_date_month = curr_date_localtime->tm_mon + 1;
+    curr_date_month = curr_date_localtime.tm_mon + 1;
 
     if (!filename)
         return 0;

@@ -464,7 +464,11 @@ const char *course_name(int i)
             if (len >= sizeof (name))
                 len = sizeof (name) - 1;
 
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+            strncpy_s(name, sizeof(name), course_v[i].desc, len);
+#else
             strncpy(name, course_v[i].desc, len);
+#endif
             name[len] = '\0';
 
             return name;

@@ -360,7 +360,7 @@ void file_copy(FILE *fin, FILE *fout)
     size_t size = 0;
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-    while (fread_s(buff, size, 1, sizeof (buff), fin) > 0)
+    while ((size = fread_s(buff, sizeof (buff), 1, sizeof (buff), fin)) > 0)
 #else
     while ((size = fread(buff, 1, sizeof (buff), fin)) > 0)
 #endif
@@ -540,20 +540,13 @@ int set_env_var(const char *name, const char *value)
     {
         char str[MAXSTR];
 
-        if (value)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-            sprintf_s(str, sizeof (str),
+        if (value) return (_putenv_s(name, value) == 0);
+        else sprintf_s(str, sizeof(str), "%s=", name);
 #else
-            sprintf(str,
+        if (value) sprintf(str, "%s=%s", name, value);
+        else sprintf(str, "%s=", name);
 #endif
-                    "%s=%s", name, value);
-        else
-#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-            sprintf_s(str, sizeof (str),
-#else
-            sprintf(str,
-#endif
-                    "%s=", name);
 
         return (_putenv(str) == 0);
     }

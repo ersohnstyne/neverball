@@ -23,14 +23,6 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * -- Neverball-related changes
- *
- * File related changes to use with Neverball's custom IO routines:
- *
- *  * Removed strcpy detection on this file, because strcpy exists on common.h.
- *    Have you forgot indents?
- *
  */
 
 #ifndef parson_parson_h
@@ -46,9 +38,9 @@ extern "C"
 
 #define PARSON_VERSION_MAJOR 1
 #define PARSON_VERSION_MINOR 5
-#define PARSON_VERSION_PATCH 3
+#define PARSON_VERSION_PATCH 4
 
-#define PARSON_VERSION_STRING "1.5.3"
+#define PARSON_VERSION_STRING "1.5.4"
 
 #include <stddef.h>   /* size_t */
 
@@ -74,8 +66,8 @@ enum json_result_t {
 };
 typedef int JSON_Status;
 
-typedef void *(* JSON_Malloc_Function)(size_t);
-typedef void  (* JSON_Free_Function)(void *);
+typedef void * (*JSON_Malloc_Function)(size_t);
+typedef void   (*JSON_Free_Function)(void *);
 
 /* A function used for serializing numbers (see json_set_number_serialization_function).
    If 'buf' is null then it should return number of bytes that would've been written 
@@ -101,18 +93,18 @@ void json_set_float_serialization_format(const char *format);
 void json_set_number_serialization_function(JSON_Number_Serialization_Function fun);
 
 /* Parses first JSON value in a file, returns NULL in case of error */
-JSON_Value *json_parse_file(const char *filename);
+JSON_Value * json_parse_file(const char *filename);
 
 /* Parses first JSON value in a file and ignores comments (/ * * / and //),
    returns NULL in case of error */
-JSON_Value *json_parse_file_with_comments(const char *filename);
+JSON_Value * json_parse_file_with_comments(const char *filename);
 
 /*  Parses first JSON value in a string, returns NULL in case of error */
-JSON_Value *json_parse_string(const char *string);
+JSON_Value * json_parse_string(const char *string);
 
 /*  Parses first JSON value in a string and ignores comments (/ * * / and //),
     returns NULL in case of error */
-JSON_Value *json_parse_string_with_comments(const char *string);
+JSON_Value * json_parse_string_with_comments(const char *string);
 
 /* Serialization */
 size_t      json_serialization_size(const JSON_Value *value); /* returns 0 on fail */
@@ -146,31 +138,31 @@ JSON_Status json_validate(const JSON_Value *schema, const JSON_Value *value);
 /*
  * JSON Object
  */
-JSON_Value  *json_object_get_value  (const JSON_Object *object, const char *name);
-const char  *json_object_get_string (const JSON_Object *object, const char *name);
-size_t       json_object_get_string_len(const JSON_Object *object, const char *name); /* doesn't account for last null character */
-JSON_Object *json_object_get_object (const JSON_Object *object, const char *name);
-JSON_Array  *json_object_get_array  (const JSON_Object *object, const char *name);
-double       json_object_get_number (const JSON_Object *object, const char *name); /* returns 0 on fail */
-int          json_object_get_boolean(const JSON_Object *object, const char *name); /* returns -1 on fail */
+JSON_Value  * json_object_get_value  (const JSON_Object *object, const char *name);
+const char  * json_object_get_string (const JSON_Object *object, const char *name);
+size_t        json_object_get_string_len(const JSON_Object *object, const char *name); /* doesn't account for last null character */
+JSON_Object * json_object_get_object (const JSON_Object *object, const char *name);
+JSON_Array  * json_object_get_array  (const JSON_Object *object, const char *name);
+double        json_object_get_number (const JSON_Object *object, const char *name); /* returns 0 on fail */
+int           json_object_get_boolean(const JSON_Object *object, const char *name); /* returns -1 on fail */
 
 /* dotget functions enable addressing values with dot notation in nested objects,
  just like in structs or c++/java/c# objects (e.g. objectA.objectB.value).
  Because valid names in JSON can contain dots, some values may be inaccessible
  this way. */
-JSON_Value  *json_object_dotget_value  (const JSON_Object *object, const char *name);
-const char  *json_object_dotget_string (const JSON_Object *object, const char *name);
-size_t       json_object_dotget_string_len(const JSON_Object *object, const char *name); /* doesn't account for last null character */
-JSON_Object *json_object_dotget_object (const JSON_Object *object, const char *name);
-JSON_Array  *json_object_dotget_array  (const JSON_Object *object, const char *name);
-double       json_object_dotget_number (const JSON_Object *object, const char *name); /* returns 0 on fail */
-int          json_object_dotget_boolean(const JSON_Object *object, const char *name); /* returns -1 on fail */
+JSON_Value  * json_object_dotget_value  (const JSON_Object *object, const char *name);
+const char  * json_object_dotget_string (const JSON_Object *object, const char *name);
+size_t        json_object_dotget_string_len(const JSON_Object *object, const char *name); /* doesn't account for last null character */
+JSON_Object * json_object_dotget_object (const JSON_Object *object, const char *name);
+JSON_Array  * json_object_dotget_array  (const JSON_Object *object, const char *name);
+double        json_object_dotget_number (const JSON_Object *object, const char *name); /* returns 0 on fail */
+int           json_object_dotget_boolean(const JSON_Object *object, const char *name); /* returns -1 on fail */
 
 /* Functions to get available names */
-size_t       json_object_get_count   (const JSON_Object *object);
-const char  *json_object_get_name    (const JSON_Object *object, size_t index);
-JSON_Value  *json_object_get_value_at(const JSON_Object *object, size_t index);
-JSON_Value  *json_object_get_wrapping_value(const JSON_Object *object);
+size_t        json_object_get_count   (const JSON_Object *object);
+const char  * json_object_get_name    (const JSON_Object *object, size_t index);
+JSON_Value  * json_object_get_value_at(const JSON_Object *object, size_t index);
+JSON_Value  * json_object_get_wrapping_value(const JSON_Object *object);
 
 /* Functions to check if object has a value with a specific name. Returned value is 1 if object has
  * a value and 0 if it doesn't. dothas functions behave exactly like dotget functions. */
@@ -210,15 +202,15 @@ JSON_Status json_object_clear(JSON_Object *object);
 /*
  *JSON Array
  */
-JSON_Value  *json_array_get_value  (const JSON_Array *array, size_t index);
-const char  *json_array_get_string (const JSON_Array *array, size_t index);
-size_t       json_array_get_string_len(const JSON_Array *array, size_t index); /* doesn't account for last null character */
-JSON_Object *json_array_get_object (const JSON_Array *array, size_t index);
-JSON_Array  *json_array_get_array  (const JSON_Array *array, size_t index);
-double       json_array_get_number (const JSON_Array *array, size_t index); /* returns 0 on fail */
-int          json_array_get_boolean(const JSON_Array *array, size_t index); /* returns -1 on fail */
-size_t       json_array_get_count  (const JSON_Array *array);
-JSON_Value  *json_array_get_wrapping_value(const JSON_Array *array);
+JSON_Value  * json_array_get_value  (const JSON_Array *array, size_t index);
+const char  * json_array_get_string (const JSON_Array *array, size_t index);
+size_t        json_array_get_string_len(const JSON_Array *array, size_t index); /* doesn't account for last null character */
+JSON_Object * json_array_get_object (const JSON_Array *array, size_t index);
+JSON_Array  * json_array_get_array  (const JSON_Array *array, size_t index);
+double        json_array_get_number (const JSON_Array *array, size_t index); /* returns 0 on fail */
+int           json_array_get_boolean(const JSON_Array *array, size_t index); /* returns -1 on fail */
+size_t        json_array_get_count  (const JSON_Array *array);
+JSON_Value  * json_array_get_wrapping_value(const JSON_Array *array);
 
 /* Frees and removes value at given index, does nothing and returns JSONFailure if index doesn't exist.
  * Order of values in array may change during execution.  */
@@ -249,15 +241,15 @@ JSON_Status json_array_append_null(JSON_Array *array);
 /*
  *JSON Value
  */
-JSON_Value *json_value_init_object (void);
-JSON_Value *json_value_init_array  (void);
-JSON_Value *json_value_init_string (const char *string); /* copies passed string */
-JSON_Value *json_value_init_string_with_len(const char *string, size_t length); /* copies passed string, length shouldn't include last null character */
-JSON_Value *json_value_init_number (double number);
-JSON_Value *json_value_init_boolean(int boolean);
-JSON_Value *json_value_init_null   (void);
-JSON_Value *json_value_deep_copy   (const JSON_Value *value);
-void        json_value_free        (JSON_Value *value);
+JSON_Value * json_value_init_object (void);
+JSON_Value * json_value_init_array  (void);
+JSON_Value * json_value_init_string (const char *string); /* copies passed string */
+JSON_Value * json_value_init_string_with_len(const char *string, size_t length); /* copies passed string, length shouldn't include last null character */
+JSON_Value * json_value_init_number (double number);
+JSON_Value * json_value_init_boolean(int boolean);
+JSON_Value * json_value_init_null   (void);
+JSON_Value * json_value_deep_copy   (const JSON_Value *value);
+void         json_value_free        (JSON_Value *value);
 
 JSON_Value_Type json_value_get_type   (const JSON_Value *value);
 JSON_Object *   json_value_get_object (const JSON_Value *value);

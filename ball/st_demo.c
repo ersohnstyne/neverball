@@ -710,10 +710,10 @@ static int gui_demo_status(int id)
             if ((ld = gui_vstack(kd)))
             {
                 gui_filler(ld);
-
-                name_id   = gui_label(ld, "XXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
-                player_id = gui_label(ld, "XXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
-                date_id   = gui_label(ld, "XXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
+                
+                name_id   = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
+                player_id = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
+                date_id   = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
 
                 gui_filler(ld);
 
@@ -879,8 +879,12 @@ static void gui_demo_update_status(int i)
     gui_set_label(status_id, status_to_str(d->status));
 
     //char *curr_date = date_to_str(d->date);
-    char curr_date[21];
+    char curr_date[26] = {0};
+#if _WIN32
+    DATE_TO_STR_V3(curr_date, &d->date);
+#else
     DATE_TO_STR_V2(curr_date, &d->date);
+#endif
 
     gui_set_label(date_id,   curr_date);
     gui_set_label(name_id,   d->name);

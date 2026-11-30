@@ -23,27 +23,23 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
- *
- * -- Neverball-related changes
- *
- * File related changes to use with Neverball's custom IO routines:
- *
- *  * Removed strcpy detection on this file, because strcpy exists on common.h.
- *    Have you forgot indents?
- *
  */
 
 #ifdef _MSC_VER
 #ifndef _CRT_SECURE_NO_WARNINGS
-#define _CRT_SECURE_NO_WARNINGS
+//#define _CRT_SECURE_NO_WARNINGS
 #endif /* _CRT_SECURE_NO_WARNINGS */
 #endif /* _MSC_VER */
+
+#if _DEBUG
+#include <assert.h>
+#endif
 
 #include "parson.h"
 
 #define PARSON_IMPL_VERSION_MAJOR 1
 #define PARSON_IMPL_VERSION_MINOR 5
-#define PARSON_IMPL_VERSION_PATCH 3
+#define PARSON_IMPL_VERSION_PATCH 4
 
 #if (PARSON_VERSION_MAJOR != PARSON_IMPL_VERSION_MAJOR) || \
     (PARSON_VERSION_MINOR != PARSON_IMPL_VERSION_MINOR) || \
@@ -65,6 +61,12 @@
 #undef sscanf
 #define sscanf THINK_TWICE_ABOUT_USING_SSCANF
 #endif
+
+/* strcpy is unsafe */
+#ifdef strcpy
+#undef strcpy
+#endif
+#define strcpy USE_MEMCPY_INSTEAD_OF_STRCPY
 
 #define STARTING_CAPACITY 16
 #define MAX_NESTING       2048
@@ -114,7 +116,7 @@ typedef int parson_bool_t;
 #define PARSON_FALSE 0
 
 typedef struct json_string {
-    char  *chars;
+    char *chars;
     size_t length;
 } JSON_String;
 
@@ -154,54 +156,54 @@ struct json_array_t {
 };
 
 /* Various */
-static char *read_file(const char *filename);
-static void  remove_comments(char *string, const char *start_token, const char *end_token);
-static char *parson_strndup(const char *string, size_t n);
-static char *parson_strdup(const char *string);
-static int   parson_sprintf(char * s, const char * format, ...);
+static char * read_file(const char *filename);
+static void   remove_comments(char *string, const char *start_token, const char *end_token);
+static char * parson_strndup(const char *string, size_t n);
+static char * parson_strdup(const char *string);
+static int    parson_sprintf(char * s, const char * format, ...);
 
 static int           hex_char_to_int(char c);
 static JSON_Status   parse_utf16_hex(const char *string, unsigned int *result);
 static int           num_bytes_in_utf8_sequence(unsigned char c);
-static JSON_Status   verify_utf8_sequence(const unsigned char *string, int *len);
+static JSON_Status   verify_utf8_sequence(const unsigned char *string, size_t string_len, int *out_seq_len);
 static parson_bool_t is_valid_utf8(const char *string, size_t string_len);
 static parson_bool_t is_decimal(const char *string, size_t length);
 static unsigned long hash_string(const char *string, size_t n);
 
 /* JSON Object */
-static JSON_Object *json_object_make(JSON_Value *wrapping_value);
-static JSON_Status  json_object_init(JSON_Object *object, size_t capacity);
-static void         json_object_deinit(JSON_Object *object, parson_bool_t free_keys, parson_bool_t free_values);
-static JSON_Status  json_object_grow_and_rehash(JSON_Object *object);
-static size_t       json_object_get_cell_ix(const JSON_Object *object, const char *key, size_t key_len, unsigned long hash, parson_bool_t *out_found);
-static JSON_Status  json_object_add(JSON_Object *object, char *name, JSON_Value *value);
-static JSON_Value  *json_object_getn_value(const JSON_Object *object, const char *name, size_t name_len);
-static JSON_Status  json_object_remove_internal(JSON_Object *object, const char *name, parson_bool_t free_value);
-static JSON_Status  json_object_dotremove_internal(JSON_Object *object, const char *name, parson_bool_t free_value);
-static void         json_object_free(JSON_Object *object);
+static JSON_Object * json_object_make(JSON_Value *wrapping_value);
+static JSON_Status   json_object_init(JSON_Object *object, size_t capacity);
+static void          json_object_deinit(JSON_Object *object, parson_bool_t free_keys, parson_bool_t free_values);
+static JSON_Status   json_object_grow_and_rehash(JSON_Object *object);
+static size_t        json_object_get_cell_ix(const JSON_Object *object, const char *key, size_t key_len, unsigned long hash, parson_bool_t *out_found);
+static JSON_Status   json_object_add(JSON_Object *object, char *name, JSON_Value *value);
+static JSON_Value  * json_object_getn_value(const JSON_Object *object, const char *name, size_t name_len);
+static JSON_Status   json_object_remove_internal(JSON_Object *object, const char *name, parson_bool_t free_value);
+static JSON_Status   json_object_dotremove_internal(JSON_Object *object, const char *name, parson_bool_t free_value);
+static void          json_object_free(JSON_Object *object);
 
 /* JSON Array */
-static JSON_Array *json_array_make(JSON_Value *wrapping_value);
-static JSON_Status json_array_add(JSON_Array *array, JSON_Value *value);
-static JSON_Status json_array_resize(JSON_Array *array, size_t new_capacity);
-static void        json_array_free(JSON_Array *array);
+static JSON_Array * json_array_make(JSON_Value *wrapping_value);
+static JSON_Status  json_array_add(JSON_Array *array, JSON_Value *value);
+static JSON_Status  json_array_resize(JSON_Array *array, size_t new_capacity);
+static void         json_array_free(JSON_Array *array);
 
 /* JSON Value */
-static JSON_Value        *json_value_init_string_no_copy(char *string, size_t length);
-static const JSON_String *json_value_get_string_desc(const JSON_Value *value);
+static JSON_Value * json_value_init_string_no_copy(char *string, size_t length);
+static const JSON_String * json_value_get_string_desc(const JSON_Value *value);
 
 /* Parser */
-static JSON_Status skip_quotes(const char **string);
-static JSON_Status parse_utf16(const char **unprocessed, char **processed);
-static char       *process_string(const char *input, size_t input_len, size_t *output_len);
-static char       *get_quoted_string(const char **string, size_t *output_string_len);
-static JSON_Value *parse_object_value(const char **string, size_t nesting);
-static JSON_Value *parse_array_value(const char **string, size_t nesting);
-static JSON_Value *parse_string_value(const char **string);
-static JSON_Value *parse_boolean_value(const char **string);
-static JSON_Value *parse_number_value(const char **string);
-static JSON_Value *parse_null_value(const char **string);
-static JSON_Value *parse_value(const char **string, size_t nesting);
+static JSON_Status   skip_quotes(const char **string);
+static JSON_Status   parse_utf16(const char **unprocessed, char **processed);
+static char *        process_string(const char *input, size_t input_len, size_t *output_len);
+static char *        get_quoted_string(const char **string, size_t *output_string_len);
+static JSON_Value *  parse_object_value(const char **string, size_t nesting);
+static JSON_Value *  parse_array_value(const char **string, size_t nesting);
+static JSON_Value *  parse_string_value(const char **string);
+static JSON_Value *  parse_boolean_value(const char **string);
+static JSON_Value *  parse_number_value(const char **string);
+static JSON_Value *  parse_null_value(const char **string);
+static JSON_Value *  parse_value(const char **string, size_t nesting);
 
 /* Serialization */
 static int json_serialize_to_buffer_r(const JSON_Value *value, char *buf, int level, parson_bool_t is_pretty, char *num_buf);
@@ -209,7 +211,11 @@ static int json_serialize_string(const char *string, size_t len, char *buf);
 
 /* Various */
 static char * read_file(const char * filename) {
+#if _WIN32 && !defined(__EMSCRIPTEN__)
+    FILE *fp; if (fopen_s(&fp, filename, "r") != 0) return NULL;
+#else
     FILE *fp = fopen(filename, "r");
+#endif
     size_t size_to_read = 0;
     size_t size_read = 0;
     long pos;
@@ -230,7 +236,14 @@ static char * read_file(const char * filename) {
         fclose(fp);
         return NULL;
     }
+#if _WIN32 && !defined(__EMSCRIPTEN__)
+#if _DEBUG
+    assert(sizeof (file_contents) == sizeof (char) * (size_to_read + 1));
+#endif
+    size_read = fread_s(file_contents, sizeof (file_contents), 1, size_to_read, fp);
+#else
     size_read = fread(file_contents, 1, size_to_read, fp);
+#endif
     if (size_read == 0 || ferror(fp)) {
         fclose(fp);
         parson_free(file_contents);
@@ -307,6 +320,7 @@ static int parson_sprintf(char * s, const char * format, ...) {
 
     va_end(args);
     return result;
+
 }
 
 static int hex_char_to_int(char c) {
@@ -351,20 +365,26 @@ static int num_bytes_in_utf8_sequence(unsigned char c) {
     return 0; /* won't happen */
 }
 
-static JSON_Status verify_utf8_sequence(const unsigned char *string, int *len) {
+static JSON_Status verify_utf8_sequence(const unsigned char *string, size_t string_len, int *out_seq_len) {
     unsigned int cp = 0;
-    *len = num_bytes_in_utf8_sequence(string[0]);
+    int seq_len = -1;
 
-    if (*len == 1) {
+    *out_seq_len = -1;
+
+    seq_len = num_bytes_in_utf8_sequence(string[0]);
+
+    if ((size_t)seq_len > string_len) {
+        return JSONFailure;
+    } else if (seq_len == 1) {
         cp = string[0];
-    } else if (*len == 2 && IS_CONT(string[1])) {
+    } else if (seq_len == 2 && IS_CONT(string[1])) {
         cp = string[0] & 0x1F;
         cp = (cp << 6) | (string[1] & 0x3F);
-    } else if (*len == 3 && IS_CONT(string[1]) && IS_CONT(string[2])) {
+    } else if (seq_len == 3 && IS_CONT(string[1]) && IS_CONT(string[2])) {
         cp = ((unsigned char)string[0]) & 0xF;
         cp = (cp << 6) | (string[1] & 0x3F);
         cp = (cp << 6) | (string[2] & 0x3F);
-    } else if (*len == 4 && IS_CONT(string[1]) && IS_CONT(string[2]) && IS_CONT(string[3])) {
+    } else if (seq_len == 4 && IS_CONT(string[1]) && IS_CONT(string[2]) && IS_CONT(string[3])) {
         cp = string[0] & 0x7;
         cp = (cp << 6) | (string[1] & 0x3F);
         cp = (cp << 6) | (string[2] & 0x3F);
@@ -374,9 +394,9 @@ static JSON_Status verify_utf8_sequence(const unsigned char *string, int *len) {
     }
 
     /* overlong encodings */
-    if ((cp < 0x80    && *len > 1) ||
-        (cp < 0x800   && *len > 2) ||
-        (cp < 0x10000 && *len > 3)) {
+    if ((cp < 0x80    && seq_len > 1) ||
+        (cp < 0x800   && seq_len > 2) ||
+        (cp < 0x10000 && seq_len > 3)) {
         return JSONFailure;
     }
 
@@ -390,17 +410,19 @@ static JSON_Status verify_utf8_sequence(const unsigned char *string, int *len) {
         return JSONFailure;
     }
 
+    *out_seq_len = seq_len;
+
     return JSONSuccess;
 }
 
-static int is_valid_utf8(const char *string, size_t string_len) {
-    int len = 0;
+static parson_bool_t is_valid_utf8(const char *string, size_t string_len) {
+    int seq_len = 0;
     const char *string_end =  string + string_len;
     while (string < string_end) {
-        if (verify_utf8_sequence((const unsigned char*)string, &len) != JSONSuccess) {
+        if (verify_utf8_sequence((const unsigned char*)string, (size_t)(string_end - string), &seq_len) != JSONSuccess) {
             return PARSON_FALSE;
         }
-        string += len;
+        string += seq_len;
     }
     return PARSON_TRUE;
 }
@@ -1826,8 +1848,13 @@ JSON_Status json_serialize_to_file(const JSON_Value *value, const char *filename
     if (serialized_string == NULL) {
         return JSONFailure;
     }
+#if _WIN32 && !defined(__EMSCRIPTEN__)
+    if (fopen_s(&fp, filename, "w") != 0)
+#else
     fp = fopen(filename, "w");
-    if (fp == NULL) {
+    if (fp == NULL)
+#endif
+    {
         json_free_serialized_string(serialized_string);
         return JSONFailure;
     }
@@ -1886,8 +1913,13 @@ JSON_Status json_serialize_to_file_pretty(const JSON_Value *value, const char *f
     if (serialized_string == NULL) {
         return JSONFailure;
     }
+#if _WIN32 && !defined(__EMSCRIPTEN__)
+    if (fopen_s(&fp, filename, "w") != 0)
+#else
     fp = fopen(filename, "w");
-    if (fp == NULL) {
+    if (fp == NULL)
+#endif
+    {
         json_free_serialized_string(serialized_string);
         return JSONFailure;
     }
@@ -1931,7 +1963,12 @@ JSON_Status json_array_remove(JSON_Array *array, size_t ix) {
     }
     json_value_free(json_array_get_value(array, ix));
     to_move_bytes = (json_array_get_count(array) - 1 - ix) * sizeof(JSON_Value*);
+#if _WIN32 && !defined(__EMSCRIPTEN__)
+    if (memmove_s(array->items, sizeof (array->items), array->items + ix + 1, to_move_bytes) != 0)
+        return JSONFailure;
+#else
     memmove(array->items + ix, array->items + ix + 1, to_move_bytes);
+#endif
     array->count -= 1;
     return JSONSuccess;
 }

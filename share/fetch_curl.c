@@ -928,11 +928,19 @@ void fetch_quit(void)
  * Convert the given filename extensions into temporary,
  * but we'll recommended to use the group name below.
  */
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+#define CURL_CONVERT_EXT_TMP(str, ext) \
+    do { \
+        if (strcmp(str + strlen(str) - (strlen(ext) - 1), ext)) \
+            strcpy_s(str + (strlen(ext) - 1), sizeof (str), ".tmp"); \
+    } while (0)
+#else
 #define CURL_CONVERT_EXT_TMP(str, ext) \
     do { \
         if (strcmp(str + strlen(str) - (strlen(ext) - 1), ext)) \
             strcpy(str + (strlen(ext) - 1), ".tmp"); \
     } while (0)
+#endif
 
 /*---------------------------------------------------------------------------*/
 

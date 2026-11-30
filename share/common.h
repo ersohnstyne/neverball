@@ -257,6 +257,15 @@ extern int vsnprintf(char *, size_t, const char *, va_list);
 /* Time. */
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+/**
+ * HACK: Optimized function for Windows 11 26H2
+ */
+#define DATE_TO_STR_V3(_out_str, _pTime) \
+    do { \
+        struct tm _output_tm; \
+        localtime_s(&_output_tm, _pTime); \
+        asctime_s(_out_str, sizeof (_out_str), &_output_tm); \
+    } while (0)
 #define DATE_TO_STR_V2(_out_str, _pTime) \
     do { \
         struct tm _output_tm; \
@@ -264,6 +273,17 @@ extern int vsnprintf(char *, size_t, const char *, va_list);
         strftime(_out_str, sizeof (_out_str), "%d.%m.%Y %H:%M:%S", &_output_tm); \
     } while (0)
 #else
+#if _WIN32
+/**
+ * HACK: Optimized function for Windows 11 26H2
+ */
+#define DATE_TO_STR_V3(_out_str, _pTime) \
+    do { \
+        struct tm _output_tm; \
+        localtime_s(&_output_tm, _pTime); \
+        asctime_s(_out_str, sizeof (_out_str), &_output_tm); \
+    } while (0)
+#endif
 #define DATE_TO_STR_V2(_out_str, _pTime) \
     strftime(_out_str, sizeof (_out_str), "%d.%m.%Y %H:%M:%S", localtime(_pTime))
 #endif

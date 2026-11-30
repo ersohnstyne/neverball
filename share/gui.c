@@ -831,8 +831,10 @@ void gui_free(void)
 
     for (id = 1; id < WIDGET_MAX; id++)
         if (widget[id].type != GUI_FREE) {
-            if (widget[id].image)
+            if (widget[id].image) {
                 glDeleteTextures(1, &widget[id].image);
+                widget[id].image = 0;
+            }
 
             if (widget[id].init_text) {
                 free(widget[id].init_text);
@@ -1084,19 +1086,16 @@ void gui_set_label(int id, const char *text)
 {
     if (id == cursor_id) return;
 
-    char *trunc_str, *full_str = strdup(text);
-
     if (id < 0 || id > WIDGET_MAX) {
         log_errorf("Widget index out of bounds!: %d\n", id);
-
-        if (full_str)
-        {
-            free(full_str);
-            full_str = NULL;
-        }
-
         return;
     }
+
+    if (widget[id].text && strcmp(widget[id].text, text) == 0 &&
+        widget[id].image != 0)
+        return;
+
+    char *full_str = strdup(text);
 
     TTF_Font *ttf = fonts[widget[id].font].ttf[widget[id].size];
 
@@ -1104,10 +1103,11 @@ void gui_set_label(int id, const char *text)
     int h = 0;
 
     glDeleteTextures(1, &widget[id].image);
+    widget[id].image = 0;
 
     /* Create a truncated version. */
 
-    trunc_str = gui_truncate(text, widget[id].w, ttf, widget[id].trunc);
+    char *trunc_str = gui_truncate(text, widget[id].w, ttf, widget[id].trunc);
 
     /*
      * Save a copy of the full string in case we need to re-render.
@@ -1446,6 +1446,16 @@ int gui_state(int pd, const char *text, int size, int token, int value)
 
         widget[id].flags |= (GUI_STATE | GUI_RECT);
 
+        if (widget[id].init_text) {
+            free(widget[id].init_text);
+            widget[id].init_text = NULL;
+        }
+
+        if (widget[id].text) {
+            free(widget[id].text);
+            widget[id].text = NULL;
+        }
+
         widget[id].init_text = strdup(text);
 
         widget[id].text = strdup(text);
@@ -1582,6 +1592,16 @@ int gui_label(int pd, const char *text, int size, const GLubyte *c0,
 #ifndef NDEBUG
         assert(&ttf);
 #endif
+
+        if (widget[id].init_text) {
+            free(widget[id].init_text);
+            widget[id].init_text = NULL;
+        }
+
+        if (widget[id].text) {
+            free(widget[id].text);
+            widget[id].text = NULL;
+        }
 
         widget[id].init_text = strdup(text);
 
@@ -2296,7 +2316,10 @@ int gui_delete(int id)
         /* Release any GL resources held by this widget. */
 
         if (widget[id].image)
+        {
             glDeleteTextures(1, &widget[id].image);
+            widget[id].image = 0;
+        }
 
         /* Mark this widget unused. */
 

@@ -540,7 +540,7 @@ static int level_gui(void)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
             sprintf_s(account_gemsattr, sizeof (account_gemsattr), "%s %d", GUI_DIAMOND,
                       account_get_d(ACCOUNT_DATA_WALLET_GEMS));
-            sprintf_s(account_coinsattr, sizeof (account_coinsattr, "%s %d", GUI_COIN,
+            sprintf_s(account_coinsattr, sizeof (account_coinsattr), "%s %d", GUI_COIN,
                       account_get_d(ACCOUNT_DATA_WALLET_COINS));
 #else
             sprintf(account_gemsattr, "%s %d", GUI_DIAMOND,
@@ -624,7 +624,7 @@ static int level_gui(void)
 #endif
                     else if (curr_mode() != MODE_STANDALONE)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s: %s", 
+                        sprintf_s(setattr, sizeof (setattr), "%s %s%s",
 #else
                         sprintf(setattr, "%s %s%s",
 #endif
@@ -692,7 +692,7 @@ static int level_gui(void)
 #endif
                     else if (curr_mode() != MODE_STANDALONE)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s: %s", 
+                        sprintf_s(setattr, sizeof (setattr), "%s %s%s",
 #else
                         sprintf(setattr, "%s %s%s",
 #endif

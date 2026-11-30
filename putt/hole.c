@@ -85,10 +85,10 @@ static void hole_init_rc(const char *filename)
                    fs_gets(buff, sizeof (buff), fin) &&
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                    sscanf_s(buff, "%s %s %d %s",
-                          hole_v[count].file,
-                          hole_v[count].back,
+                          hole_v[count].file, (unsigned) sizeof (hole_v[count].file),
+                          hole_v[count].back, (unsigned) sizeof (hole_v[count].back),
                          &hole_v[count].par,
-                          hole_v[count].song) >= 1)
+                          hole_v[count].song, (unsigned) sizeof (hole_v[count].song)) >= 1)
 #else
                    sscanf(buff, "%s %s %d %s",
                           hole_v[count].file,

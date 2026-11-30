@@ -247,6 +247,18 @@ static int glext_count(void)
 /*---------------------------------------------------------------------------*/
 
 #if _DEBUG
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+#define SDL_GL_GFPA(fun, str) do {                                                \
+    ptr = SDL_GL_GetProcAddress(str);                                             \
+    while (!ptr) {                                                                \
+        char outStr[32];                                                          \
+        sprintf_s(outStr, sizeof (outStr), "Missing OpenGL function: (%s)", str); \
+        glext_fail("Missing function!", outStr);                                  \
+        SDL_TriggerBreakpoint();                                                  \
+        return 0;                                                                 \
+    } memcpy(&fun, &ptr, sizeof (void *));                                        \
+} while(0)
+#else
 #define SDL_GL_GFPA(fun, str) do {                             \
     ptr = SDL_GL_GetProcAddress(str);                          \
     while (!ptr) {                                             \
@@ -257,6 +269,7 @@ static int glext_count(void)
         return 0;                                              \
     } memcpy(&fun, &ptr, sizeof (void *));                     \
 } while(0)
+#endif
 #else
 #define SDL_GL_GFPA(fun, str) do {                       \
     ptr = SDL_GL_GetProcAddress(str);                    \

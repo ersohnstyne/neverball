@@ -121,8 +121,18 @@ void ms_nls_free(void);
 static void ms_nls_init(const char *pref)
 {
     ms_nls_free();
+    
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+    char out_env[256];
+    size_t out_env_count = 0;
+    char *dir = NULL;
 
-    char *dir = strdup(getenv("NEVERBALL_LOCALE"));
+    if ((getenv_s(&out_env_count, out_env, sizeof (out_env), "NEVERBALL_LOCALE")) == 0)
+        dir = strdup(out_env);
+#else
+    const char *env = getenv("NEVERBALL_LOCALE");
+    char *dir = env ? strdup(env) : NULL;
+#endif
 
     /* Select the location of message catalogs. */
 

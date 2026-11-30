@@ -224,7 +224,7 @@ static CURL *account_wgcl_curl_prepare_get(const char *url, void *out_data)
     curl_easy_setopt(handle, CURLOPT_WRITEDATA,     out_data);
 
 #if NB_HAVE_PB_BOTH==1
-    curl_easy_setopt(handle, CURLOPT_USERAGENT, "neverball/" VERSION);
+    curl_easy_setopt(handle, CURLOPT_USERAGENT, "pennyball/" VERSION);
 #else
     curl_easy_setopt(handle, CURLOPT_USERAGENT, "neverball/" VERSION);
 #endif
@@ -332,7 +332,7 @@ static CURL *account_wgcl_curl_prepare_post(const char *url, const char *in_json
     curl_easy_setopt(handle, CURLOPT_WRITEDATA,     out_data);
 
 #if NB_HAVE_PB_BOTH==1
-    curl_easy_setopt(handle, CURLOPT_USERAGENT, "neverball/" VERSION);
+    curl_easy_setopt(handle, CURLOPT_USERAGENT, "pennyball/" VERSION);
 #else
     curl_easy_setopt(handle, CURLOPT_USERAGENT, "neverball/" VERSION);
 #endif
@@ -372,7 +372,7 @@ static void account_wgcl_curl_quit(CURL *handle)
 
 /*---------------------------------------------------------------------------*/
 
-#define WGCL_URL "neverball.stynegame.de"
+#define WGCL_URL "pennyball.stynegame.de"
 
 static int managed_buy_is_pending = 0;
 
@@ -403,18 +403,18 @@ static struct state *st_kick_return;
 
 static void account_wgcl_visit_browser_login()
 {
-    log_errorf("Calling URL!: neverball.stynegame.de/login\n");
+    log_errorf("Calling URL!: pennyball.stynegame.de/login\n");
 
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__) && \
     !defined(__EMSCRIPTEN__)
 #if !defined(__SWITCH__)
 #if _WIN32
-    system("explorer https://neverball.stynegame.de/login");
+    system("explorer https://pennyball.stynegame.de/login");
 #elif defined(__APPLE__)
-    system("open https://neverball.stynegame.de/login");
+    system("open https://pennyball.stynegame.de/login");
 #elif defined(__linux__)
-    system("x-www-browser https://neverball.stynegame.de/login");
+    system("x-www-browser https://pennyball.stynegame.de/login");
 #endif
 #endif
 #endif
@@ -466,7 +466,7 @@ void account_wgcl_load(void)
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__)
     fs_file wgcl_fin;
-    if ((wgcl_fin = fs_open_read("neverball_wgcl.dat")))
+    if ((wgcl_fin = fs_open_read("pennyball_wgcl.dat")))
     {
         if (session_uuid4 && *session_uuid4)
         {
@@ -532,7 +532,7 @@ void account_wgcl_save(void)
     if (session_uuid4 && *session_uuid4)
     {
         fs_file wgcl_fout;
-        if ((wgcl_fout = fs_open_write("neverball_wgcl.dat")))
+        if ((wgcl_fout = fs_open_write("pennyball_wgcl.dat")))
         {
             fs_write(session_uuid4, text_length(session_uuid4), wgcl_fout);
             fs_close(wgcl_fout);
@@ -568,15 +568,22 @@ int account_wgcl_reload(void)
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_post_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -832,7 +839,7 @@ int account_wgcl_login(const char *name, const char *password)
 #if _WIN32 && _MSC_VER
     char in_url[512];
 #if !_CRT_SECURE_NO_WARNINGS
-    sprintf(in_url, 512,
+    sprintf_s(in_url, sizeof (in_url),
 #else
     sprintf(in_url,
 #endif
@@ -840,15 +847,22 @@ int account_wgcl_login(const char *name, const char *password)
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -958,10 +972,10 @@ int account_wgcl_login_twofactor(const char *token)
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__) && \
     !defined(__EMSCRIPTEN__)
 #if _WIN32 && _MSC_VER
-    
+
     char in_url[512];
 #if !_CRT_SECURE_NO_WARNINGS
-    sprintf(in_url, 512,
+    sprintf_s(in_url, sizeof (in_url),
 #else
     sprintf(in_url,
 #endif
@@ -969,19 +983,26 @@ int account_wgcl_login_twofactor(const char *token)
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
-    sprintf_s(json_data, sizeof(json_data),
+    sprintf_s(json_data, sizeof (json_data),
 #else
     sprintf(json_data,
 #endif
@@ -1061,7 +1082,7 @@ int account_wgcl_logout(void)
 
     read_only = 0;
 
-    fs_remove("neverball_wgcl.dat");
+    fs_remove("pennyball_wgcl.dat");
     return 1;
 }
 
@@ -1113,15 +1134,22 @@ int account_wgcl_try_add(int w_coins, int w_gems,
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -1266,15 +1294,22 @@ int account_wgcl_try_set(int w_coins, int w_gems,
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -1416,15 +1451,22 @@ int account_wgcl_try_buy(int w_coins_cost, int flags)
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -1692,15 +1734,22 @@ int  account_wgcl_do_finish_challenge(int campaign, int coins, int gems,
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -1896,15 +1945,22 @@ int account_wgcl_mapmarkers_place(const char *map_name, int status, int x_cm, in
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS
@@ -1996,15 +2052,22 @@ int account_wgcl_seths_load(const char *setid,
 
     struct wgcl_res_data res_data = {0};
 
-    time_t     wgcl_time_now;
-    struct tm *wgcl_utc_time;
-    char       wgcl_utc_strfmt[40];
+    time_t wgcl_time_now;
+    char   wgcl_utc_strfmt[40];
+    struct tm wgcl_utc_time = {0};
 
     time(&wgcl_time_now);
-    wgcl_utc_time = gmtime(&wgcl_time_now);
-    sprintf(wgcl_utc_strfmt, "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
-            wgcl_utc_time->tm_year + 1900, wgcl_utc_time->tm_mon + 1, wgcl_utc_time->tm_mday,
-            wgcl_utc_time->tm_hour, wgcl_utc_time->tm_min, wgcl_utc_time->tm_sec);
+
+#if !_CRT_SECURE_NO_WARNINGS
+    gmtime_s(&wgcl_utc_time, &wgcl_time_now);
+    sprintf_s(wgcl_utc_strfmt, sizeof (wgcl_utc_strfmt),
+#else
+    memcpy(&wgcl_utc_time, gmtime(&wgcl_time_now), sizeof (struct tm *));
+    sprintf(wgcl_utc_strfmt,
+#endif
+            "%04d-%02d-%02dT%02d:%02d:%02d.000Z",
+            wgcl_utc_time.tm_year + 1900, wgcl_utc_time.tm_mon + 1, wgcl_utc_time.tm_mday,
+            wgcl_utc_time.tm_hour, wgcl_utc_time.tm_min, wgcl_utc_time.tm_sec);
 
     char json_data[65535];
 #if !_CRT_SECURE_NO_WARNINGS

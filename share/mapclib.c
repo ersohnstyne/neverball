@@ -1701,7 +1701,7 @@ static int map_token(struct mapc_context *ctx, fs_file fin, int pi, char key[MAX
                                       &x0, &y0, &z0,
                                       &x1, &y1, &z1,
                                       &x2, &y2, &z2,
-                                      key,
+                                      key, (unsigned) sizeof (key)
                                       &ux, &uy, &uz, &tu,
                                       &vx, &vy, &vz, &tv,
                                       &r, &su, &sv, &fl) >= 21)
@@ -1775,7 +1775,8 @@ static int map_token(struct mapc_context *ctx, fs_file fin, int pi, char key[MAX
                    &x0, &y0, &z0,
                    &x1, &y1, &z1,
                    &x2, &y2, &z2,
-                   key, &tu, &tv, &r, &su, &sv, &fl) >= 15)
+                   key, (unsigned) sizeof (key),
+                   &tu, &tv, &r, &su, &sv, &fl) >= 15)
 #else
         if (doit == 1 && sscanf(buf,
                    "( %f %f %f ) "

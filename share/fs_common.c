@@ -263,7 +263,11 @@ int fs_printf(fs_file fh, const char *fmt, ...)
         int written;
 
         va_start(ap, fmt);
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        vsnprintf_s(buff, len, len, fmt, ap);
+#else
         vsnprintf(buff, len, fmt, ap);
+#endif
         va_end(ap);
 
         /*

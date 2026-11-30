@@ -3296,7 +3296,7 @@ static void read_map(struct mapc_context *ctx, fs_file fin)
         if (t == T_BEG)
             read_ent(ctx, fin);
 
-    if (ctx->static_geom_count > 0 && fp->bc > 0)
+    if (ctx->static_geom_count > 0)
     {
         if (fp->bc == 0)
         {

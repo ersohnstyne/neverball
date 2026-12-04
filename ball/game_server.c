@@ -2383,7 +2383,7 @@ static void game_server_iter(float dt)
      * incoherence problems after timer expires.
      */
 
-    if (status == GAME_TIME) return;
+    if (status == GAME_TIME || !server_state) return;
 
     /* HACK: Shift offset back from where was in use. */
 
@@ -2397,6 +2397,11 @@ static void game_server_iter(float dt)
         else time_extra += dt;
     }
 #endif
+
+    /* CBF mode */
+
+    if (config_get_d(CONFIG_INPUT_EBF) && status == GAME_NONE)
+        if (!st_global_loop()) return;
 
 #ifdef MAPC_INCLUDES_CHKP
     if (checkpoints_busy) v_cpy(g, GRAVITY_BUSY);

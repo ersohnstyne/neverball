@@ -1693,6 +1693,9 @@ static int abandon_action(int tok, int val)
         return r;
 
     case ABANDON_YES:
+        if (curr_status() == GAME_NONE)
+            progress_stat(GAME_NONE);
+
 #ifdef CONFIG_INCLUDES_ACCOUNT
         if (!abandon_confirm_powerup &&
             (powerup_get_coin_multiply() > 1.0f ||

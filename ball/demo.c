@@ -78,28 +78,24 @@ static int demo_fp_state;
 
 static int demo_header_read(fs_file fp, struct demo *d, int fp_ten)
 {
-    int t;
-
     struct tm date = {0};
     char datestr[DATELEN];
 
     const int demo_src_magic   = get_index(fp);
     const int demo_src_version = get_index(fp);
 
-    t = get_index(fp);
-
 #ifdef CMD_NBRX
-    if (demo_src_magic == DEMO_MAGIC && t &&
+    if (demo_src_magic == DEMO_MAGIC &&
         ((!fp_ten &&
           (demo_src_version >= DEMO_VERSION_MIN && demo_src_version <= 9)) ||
          (fp_ten &&
           (demo_src_version >= 10 && demo_src_version <= DEMO_VERSION))))
 #else
-    if (demo_src_magic == DEMO_MAGIC && t &&
+    if (demo_src_magic == DEMO_MAGIC &&
         (demo_src_version >= DEMO_VERSION_MIN && demo_src_version <= DEMO_VERSION))
 #endif
     {
-        d->timer = t;
+        d->timer = get_index(fp);
 
         d->coins  = get_index(fp);
         d->status = get_index(fp);
@@ -120,7 +116,10 @@ static int demo_header_read(fs_file fp, struct demo *d, int fp_ten)
                   &date.tm_hour,
                   &date.tm_min,
                   &date.tm_sec) != 6)
+        {
+            log_errorf("Invalid replay date format!: %s\n", datestr);
             return (demo_fp_state = 0);
+        }
 
         date.tm_year -= 1900;
         date.tm_mon  -= 1;

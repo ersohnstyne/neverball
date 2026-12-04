@@ -16,6 +16,19 @@
 #define MAIN_SHARE_H
 
 /**
+ * Event handle input between frames
+ */
+struct main_loop_ebf
+{
+    unsigned int used : 1;
+    unsigned int done : 1;
+
+    int iter;
+};
+
+extern struct main_loop_ebf mainloop_ebf;
+
+/**
  * Used for linux or win32 cli main entry function point
  */
 int main_share(int, char **);

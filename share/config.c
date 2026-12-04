@@ -121,6 +121,7 @@ int CONFIG_ANISO;
 int CONFIG_BACKGROUND;
 int CONFIG_SHADOW;
 int CONFIG_AUDIO_BUFF;
+int CONFIG_INPUT_EBF;
 int CONFIG_TILTING_FLOOR;
 int CONFIG_MOUSE_SENSE;
 int CONFIG_MOUSE_RESPONSE;
@@ -142,6 +143,7 @@ int CONFIG_SOUND_VOLUME;
 int CONFIG_MUSIC_VOLUME;
 int CONFIG_NARRATOR_VOLUME;
 int CONFIG_TRANSITIONS;
+int CONFIG_REPLAY_ORDER_BY;
 int CONFIG_JOYSTICK;
 int CONFIG_JOYSTICK_AUTOCALIB_AXIS;
 int CONFIG_JOYSTICK_RESPONSE;
@@ -321,6 +323,7 @@ static struct
     { &CONFIG_BACKGROUND,     "background",   1 },
     { &CONFIG_SHADOW,         "shadow",       1 },
     { &CONFIG_AUDIO_BUFF,     "audio_buff",   AUDIO_BUFF_HI },
+    { &CONFIG_INPUT_EBF,      "input_ebf",    0 },
     { &CONFIG_TILTING_FLOOR,  "tilting_floor", 1 },
     { &CONFIG_MOUSE_SENSE,    "mouse_sense",  300 },
     { &CONFIG_MOUSE_RESPONSE, "mouse_response", 50 },
@@ -344,6 +347,7 @@ static struct
     { &CONFIG_MUSIC_VOLUME,     "music_volume",    5 },  /* Switchball default config value: 4; NB default config value: 6 */
     { &CONFIG_NARRATOR_VOLUME,  "narrator_volume", 10 },
     { &CONFIG_TRANSITIONS,      "transitions", 1 },
+    { &CONFIG_REPLAY_ORDER_BY,  "replay_order_by", 0 },
 
     { &CONFIG_JOYSTICK,                "joystick",                1 },
     { &CONFIG_JOYSTICK_AUTOCALIB_AXIS, "joystick_autocalib_axis", 1 },

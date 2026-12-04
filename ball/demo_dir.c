@@ -121,9 +121,17 @@ Array demo_dir_scan(void)
     Array items;
 
     if ((items = fs_dir_scan("Replays", scan_item)))
-        array_sort(items, cmp_items);
+        demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
 
     return items;
+}
+
+void demo_dir_sort(Array items, int order_by)
+{
+    if (order_by == 1)
+        array_sort(items, cmp_items_by_mtime);
+    else
+        array_sort(items, cmp_items_by_path);
 }
 
 void demo_dir_load(Array items, int lo, int hi)

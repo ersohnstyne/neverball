@@ -45,6 +45,8 @@
 
 #include "st_pause.h"
 
+#include "main_share.h"
+
 /*---------------------------------------------------------------------------*/
 
 static int speedbar_hud_id;
@@ -141,13 +143,22 @@ static void hud_fps(void)
     float ms_latency = 1.0f / video_perf();
 
     last_fps = flerp(last_fps, video_perf(), ms_latency * 4);
-
+    
+    if (config_get_d(CONFIG_INPUT_EBF))
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-    sprintf_s(perf_attr, sizeof (perf_attr),
+        sprintf_s(perf_attr, sizeof (perf_attr),
 #else
-    sprintf(perf_attr,
+        sprintf(perf_attr,
 #endif
-            "FPS: %d (%.3f ms)", ROUND(last_fps), 1.0f / last_fps);
+                "FPS: %d (%.3f ms); CBF: %d",
+                ROUND(last_fps), 1.0f / last_fps, MAX(mainloop_ebf.iter - 1, 0));
+    else
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+        sprintf_s(perf_attr, sizeof (perf_attr),
+#else
+        sprintf(perf_attr,
+#endif
+                "FPS: %d (%.3f ms)", ROUND(last_fps), 1.0f / last_fps);
 
     gui_set_label(fps_id, perf_attr);
 

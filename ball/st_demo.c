@@ -122,6 +122,12 @@ struct state st_demo_look;
 #define DEMO_STEP 8
 
 static Array demo_items;
+/*
+ * This variable name will be redirected to demo_items for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `demo_items` to `items`.
+ */
+#define items demo_items
 
 static int is_opened = 0;
 
@@ -132,6 +138,8 @@ static int availibility = 0;
 
 static int selected    = 0;
 static int last_viewed = 0;
+
+static int order_by_id = 0;
 
 static int allow_exact_versions = 0;
 
@@ -205,6 +213,7 @@ enum
 {
     DEMO_PLAY = GUI_LAST,
     DEMO_SELECT,
+    DEMO_ORDER_BY,
     DEMO_UPGRADE_LIMIT,
     DEMO_DELETE
 };
@@ -233,6 +242,8 @@ static int win32_demo_is_video_file(const char *filename)
 #endif
 
 static void demo_select(int i);
+
+static int demo_manual_hotreload = 0;
 
 static int demo_action(int tok, int val)
 {
@@ -272,6 +283,14 @@ static int demo_action(int tok, int val)
 
         case DEMO_SELECT:
             demo_select(val);
+            break;
+
+        case DEMO_ORDER_BY:
+            config_tgl_d(CONFIG_REPLAY_ORDER_BY);
+            demo_dir_sort(demo_items, config_get_d(CONFIG_REPLAY_ORDER_BY));
+            first = 0;
+            demo_manual_hotreload = 1;
+            return goto_state(&st_demo);
             break;
 
         case DEMO_PLAY:
@@ -710,7 +729,7 @@ static int gui_demo_status(int id)
             if ((ld = gui_vstack(kd)))
             {
                 gui_filler(ld);
-                
+
                 name_id   = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
                 player_id = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
                 date_id   = gui_label(ld, "XXXXXXXXXXXXXXXXXXXX", GUI_SML, 0, 0);
@@ -754,7 +773,7 @@ static void gui_demo_update_status(int i)
         return;
 
     /* They must be selected into the replay */
-    
+
     if (!DEMO_CHECK_GET(d, demo_items, i < total ? i : 0))
     {
 #if (_WIN32 && _MSC_VER)
@@ -1050,7 +1069,6 @@ static int demo_restricted_buttn(int b, int d)
 
 /*---------------------------------------------------------------------------*/
 
-static int demo_manual_hotreload = 0;
 static int demo_hotreload = 0;
 
 #if ENABLE_MOON_TASKLOADER!=0
@@ -1146,6 +1164,14 @@ static int demo_gui(void)
 
                 gui_filler(jd);
                 gui_space(jd);
+
+                order_by_id = gui_state(jd, _("A-Z"), GUI_TNY, DEMO_ORDER_BY, 1);
+
+                if (config_get_d(CONFIG_REPLAY_ORDER_BY) == 1)
+                    gui_toggle(order_by_id);
+
+                gui_space(jd);
+
                 gui_navig(jd, total, first, DEMO_STEP);
             }
 

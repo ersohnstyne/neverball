@@ -605,6 +605,11 @@ static int handle_key_dn(SDL_Event *e)
 
     int dir = -1;
 
+#ifdef _DEBUG
+    //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
+        //log_printf("Input Events between frame (%d): st_keybd(%d, %d)\n", mainloop_ebf.iter - 1, c, 1);
+#endif
+
     /* SDL made me do it. */
 #ifndef __EMSCRIPTEN__
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3!=1
@@ -733,6 +738,11 @@ static int handle_key_up(SDL_Event *e)
     int c = SDL_GET_KEYSYM(e); // Was: e->key.keysym.sym
 
     int dir = -1;
+
+#ifdef _DEBUG
+    //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
+        //log_printf("Input Events between frame (%d): st_keybd(%d, %d)\n", mainloop_ebf.iter - 1, c, 0);
+#endif
 
     if (KEY_IS_PAUSE(c))
         return st_keybd(c, 0);
@@ -1180,6 +1190,8 @@ static int clamp_stick_axis(int val)
 
 static int main_loop_nowindowfocused = 0;
 
+struct main_loop_ebf mainloop_ebf;
+
 static int goto_pause(void)
 {
     if (config_putt())
@@ -1195,9 +1207,21 @@ static int goto_pause(void)
 
 static int loop(void)
 {
+    if (!config_get_d(CONFIG_INPUT_EBF) &&
+        mainloop_ebf.iter >= 1 && mainloop_ebf.used)
+        return 1;
+    else if (config_get_d(CONFIG_INPUT_EBF) &&
+             mainloop_ebf.iter >= 1 && !mainloop_ebf.used)
+    {
+        mainloop_ebf.used = 1;
+        return 1;
+    }
+
+    mainloop_ebf.iter++;
+
 #if defined(__GAMECUBE__) && defined(__WII__)
     if (handleSysQuit || handleSysShutdown || handleSysReset)
-        return 0;
+        goto main_loop_ebf_done;
 
     u16 gcButtonsPressed;
     u16 gcButtonsReleased;
@@ -1270,12 +1294,12 @@ static int loop(void)
     ctrlStickY = -clamp_stick_axis(PAD_StickY(0));
     if (ctrlStickX != prevCtrlStickX)
     {
-        st_stick(0, (float)(ctrlStickX << 8));
+        st_stick(0, (float) (ctrlStickX << 8));
         prevCtrlStickX = ctrlStickX;
     }
     if (ctrlStickY != prevCtrlStickY)
     {
-        st_stick(1, (float)(ctrlStickY << 8));
+        st_stick(1, (float) (ctrlStickY << 8));
         prevCtrlStickY = ctrlStickY;
     }
 
@@ -1283,12 +1307,12 @@ static int loop(void)
     cStickY = -clamp_stick_axis(PAD_SubStickY(0));
     if (cStickX != prevCStickX)
     {
-        st_stick(2, (float)(cStickX) / 50.0);
+        st_stick(2, (float) (cStickX) / 50.0);
         prevCStickX = cStickX;
     }
     if (cStickY != prevCStickY)
     {
-        st_stick(3, (float)(cStickY) / 50.0);
+        st_stick(3, (float) (cStickY) / 50.0);
         prevCStickY = cStickY;
     }
 
@@ -1410,7 +1434,7 @@ static int loop(void)
         switch (e.type)
         {
             case SDL_QUIT:
-                return 0;
+                goto main_loop_ebf_done;
 
 #ifdef __EMSCRIPTEN__
             case SDL_USEREVENT:
@@ -1459,16 +1483,28 @@ static int loop(void)
                 dx = ROUND(dx * video.device_scale);
                 dy = ROUND(dy * video.device_scale);
 
+#ifdef _DEBUG
+                //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
+                    //log_printf("Input Events between frame (%d): st_point(%d, %d, %d, %d)\n", mainloop_ebf.iter - 1, ax, ay, dx, dy);
+#endif
+
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__)
                 if (opt_touch)       st_touch(&opt_touch_event);
                 else if (!opt_touch)
 #endif
                     st_point(ax, ay, dx, dy);
+
                 break;
 
             case SDL_MOUSEBUTTONDOWN:
                 video_has_touch = 0;
+
+#ifdef _DEBUG
+                //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
+                    //log_printf("Input Events between frame (%d): st_click(%d, %d)\n", mainloop_ebf.iter - 1, e.button.button, 1);
+#endif
+
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__)
                 if (opt_touch)       d = st_touch(&opt_touch_event);
@@ -1479,6 +1515,12 @@ static int loop(void)
 
             case SDL_MOUSEBUTTONUP:
                 video_has_touch = 0;
+
+#ifdef _DEBUG
+                //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
+                    //log_printf("Input Events between frame (%d): st_click(%d, %d)\n", mainloop_ebf.iter - 1, e.button.button, 0);
+#endif
+
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__)
                 if (opt_touch)       d = st_touch(&opt_touch_event);
@@ -1694,8 +1736,16 @@ static int loop(void)
         }
     }
 
+    if (!d && !mainloop_ebf.done)
+        mainloop_ebf.done = 1;
+
     return d;
 #endif
+
+main_loop_ebf_done:
+
+    mainloop_ebf.done = 1;
+    return 0;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1871,9 +1921,11 @@ static void step(void *data)
 {
     struct main_loop *mainloop = (struct main_loop *) data;
 
-    int running = loop();
+    mainloop_ebf.iter = 0;
+    int running = !mainloop_ebf.done && loop();
+    mainloop_ebf.used = 0;
 
-    if (main_loop_nowindowfocused)
+    if (main_loop_nowindowfocused && running)
     {
 #ifndef __EMSCRIPTEN__
         audio_suspend();
@@ -1953,7 +2005,11 @@ static void step(void *data)
 
             while (mainloop->motionblur_leftover > expected_dt && running)
             {
-                if (first_frame && running) running = loop();
+                if (first_frame && running) {
+                    mainloop_ebf.iter = 0;
+                    running = !mainloop_ebf.done && loop();
+                    mainloop_ebf.used = 0;
+                }
 
                 const float blur_alpha = mainloop->motionblur_leftover > expected_dt ?
                                          ((float) (expected_dt / mainloop->motionblur_leftover)) :
@@ -1962,9 +2018,10 @@ static void step(void *data)
                 video_motionblur_alpha_set(CLAMP(0, blur_alpha, 1));
 
                 Uint32 fixed_dt = MIN(mainloop->motionblur_leftover, expected_dt);
-
-                step_primary_screen(mainloop->now + (dt - mainloop->motionblur_leftover),
-                                    fixed_dt, first_frame);
+                
+                if (running)
+                    step_primary_screen(mainloop->now + (dt - mainloop->motionblur_leftover),
+                                        fixed_dt, first_frame);
 
                 mainloop->motionblur_leftover -= expected_dt;
 
@@ -1972,12 +2029,15 @@ static void step(void *data)
             }
 
             if (running) {
-                running = loop();
+                mainloop_ebf.iter = 0;
+                running = !mainloop_ebf.done && loop();
+                mainloop_ebf.used = 0;
 
                 video_motionblur_alpha_set(1);
-
-                step_primary_screen(mainloop->now + (dt - mainloop->motionblur_leftover),
-                                    mainloop->motionblur_leftover, 0);
+                
+                if (running)
+                    step_primary_screen(mainloop->now + (dt - mainloop->motionblur_leftover),
+                                        mainloop->motionblur_leftover, 0);
 
                 mainloop->motionblur_leftover = 0;
             }
@@ -1987,7 +2047,8 @@ static void step(void *data)
             video_motionblur_alpha_set(1);
 #endif
 
-            step_primary_screen(now, dt, 1);
+            if (running)
+                step_primary_screen(now, dt, 1);
 
 #if ENABLE_MOTIONBLUR!=0
         }
@@ -2007,12 +2068,11 @@ static void step(void *data)
 
         mainloop->now = now;
 
-        if (config_get_d(CONFIG_NICE))
+        if (main_loop_nowindowfocused && running)
+            SDL_Delay(40);
+        else if (config_get_d(CONFIG_NICE))
             SDL_Delay((1.0f / 60.0f) * 1000);
     }
-
-    if (main_loop_nowindowfocused)
-        SDL_Delay(40);
 
     mainloop->done = !running;
 

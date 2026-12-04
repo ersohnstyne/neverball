@@ -38,6 +38,8 @@
 
 #include "dir.h"
 #include "common.h"
+#include "strbuf/joinstr.h"
+#include "log.h"
 
 /*
  * HACK: Thank god using FindFirstFileA by Microsoft Elite Developers!
@@ -64,12 +66,42 @@
 #pragma message(__FILE__ ": Using code compilation: GCC + G++")
 #endif
 
+struct dir_item *dir_item_new(void)
+{
+    return calloc(1, sizeof (struct dir_item));
+}
+
+void dir_item_free(struct dir_item **item_ptr)
+{
+    if (item_ptr && *item_ptr)
+    {
+        struct dir_item *item = (struct dir_item *) *item_ptr;
+
+        if (item->path)
+        {
+            // That's a bug.
+            log_printf("Potential leak: freeing a dir item with a path\n");
+        }
+
+        if (item->data)
+        {
+            // That's also a bug.
+            log_printf("Potential leak: freeing a dir item with data\n");
+        }
+
+        free(item);
+        item = NULL;
+
+        *item_ptr = NULL;
+    }
+}
+
 /*
- * Enumerate files in a system directory. Returns a List of allocated filenames.
+ * Enumerate files in a system directory. Returns a List of allocated dir_items.
  */
 List dir_list_files(const char *path)
 {
-    List files = NULL;
+    List list = NULL;
 
 #if ENABLE_OPENDRIVEAPI!=0
     OpenDriveAPI_PDIR          dir;
@@ -84,11 +116,31 @@ List dir_list_files(const char *path)
             if (strcmp(ent.dir_ent_d_name, ".") == 0 || strcmp(ent.dir_ent_d_name, "..") == 0)
                 continue;
 
-            if (!(name = strdup(find_data.cFileName)))
+            struct dir_item *item = dir_item_new();
+
+            if (!item)
                 continue;
 
-            if (!list_push(&files, name))
-                free(name);
+            item->path = strdup(ent.dir_ent_d_name);
+
+            if (!item->path)
+            {
+                log_errorf("dir_list_files: strdup failure\n");
+                dir_item_free(&item);
+                continue;
+            }
+
+            STRBUF full = joinstr_3(path, "/", ent.dir_ent_d_name);
+
+            item->mtime = file_mtime(CSTR(full));
+
+            if (!list_push(&list, item))
+            {
+                free(item->path);
+                item->path = NULL;
+
+                dir_item_free(&item);
+            }
         }
 
         opendriveapi_closedir(dir);
@@ -103,7 +155,9 @@ List dir_list_files(const char *path)
     if ((hFind = FindFirstFileA(out_path, &find_data)) != INVALID_HANDLE_VALUE)
     {
         do {
-            char *name;
+            /* vvv BEFORE REPLACE vvv */
+
+            /*char *name;
 
             if (strcmp(find_data.cFileName, ".")  == 0 ||
                 strcmp(find_data.cFileName, "..") == 0)
@@ -118,14 +172,55 @@ List dir_list_files(const char *path)
                 continue;
 
             if (stat(tmp_real, &_buf) == 0)
-                if (!list_push(&files, name))
-                    free(name);
+                if (!list_push(&list, name))
+                    free(name);*/
+
+            /* ^^^ BEFORE REPLACE ^^^ */
+
+            /* vvv AFTER REPLACE vvv */
+
+            if (strcmp(find_data.cFileName, ".") == 0 || strcmp(find_data.cFileName, "..") == 0)
+                continue;
+
+            if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                continue;
+
+            struct dir_item *item = dir_item_new();
+
+            if (!item)
+                continue;
+
+            item->path = strdup(find_data.cFileName);
+
+            if (!item->path)
+            {
+                log_errorf("dir_list_files: strdup failure\n");
+                dir_item_free(&item);
+                continue;
+            }
+
+            STRBUF full = joinstr_3(path, "\\", find_data.cFileName);
+
+            item->mtime = file_mtime(CSTR(full));
+
+            if (!list_push(&list, item))
+            {
+                free(item->path);
+                item->path = NULL;
+
+                dir_item_free(&item);
+            }
+
+            /* ^^^ AFTER REPLACE ^^^ */
         }
         while (FindNextFileA(hFind, &find_data));
 
         FindClose(hFind);
         hFind = 0;
     }
+#ifndef NDEBUG
+    else log_errorf("Win32 C++: Invalid handle!: %s\\*\n", path);
+#endif
 #else
     DIR *dir;
     if ((dir = opendir(path)))
@@ -134,7 +229,9 @@ List dir_list_files(const char *path)
 
         while ((ent = readdir(dir)))
         {
-            char *name;
+            /* vvv BEFORE REPLACE vvv */
+
+            /*char *name;
 
             if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
                 continue;
@@ -142,49 +239,104 @@ List dir_list_files(const char *path)
             if (!(name = strdup(ent->d_name)))
                 continue;
 
-            if (!list_push(&files, name))
-                free(name);
+            if (!list_push(&list, name))
+                free(name);*/
+
+            /* ^^^ BEFORE REPLACE ^^^ */
+
+            /* vvv AFTER REPLACE vvv */
+            
+            struct dir_item *item = dir_item_new();
+
+            if (!item)
+                continue;
+
+            item->path = strdup(ent->d_name);
+
+            if (!item->path)
+            {
+                log_errorf("dir_list_files: strdup failure\n");
+                dir_item_free(&item);
+                continue;
+            }
+
+            STRBUF full = joinstr_3(path, "\\", ent->d_name);
+
+            item->mtime = file_mtime(CSTR(full));
+
+            if (!list_push(&list, item))
+            {
+                free(item->path);
+                item->path = NULL;
+
+                dir_item_free(&item);
+            }
+
+            /* ^^^ AFTER REPLACE ^^^ */
         }
 
         closedir(dir);
     }
 #endif
 
-    return files;
+    return list;
 }
 
 /*
  * Free the allocated filenames and the List cells.
  */
-void dir_list_free(List files)
+void dir_list_free(List list)
 {
-    while (files)
+    while (list)
     {
-        free(files->data);
-        files->data = NULL;
-        files = list_rest(files);
+        /* vvv BEFORE REPLACE vvv */
+
+        /*free(list->data);
+        list->data = NULL;
+        list = list_rest(list);*/
+
+        /* ^^^ BEFORE REPLACE ^^^ */
+
+        /* vvv AFTER REPLACE vvv */
+
+        if (list->data)
+        {
+            struct dir_item *item = list->data;
+
+            free(item->path);
+            item->path = NULL;
+
+            dir_item_free(&item);
+
+            list->data = NULL;
+        }
+
+        list = list_rest(list);
+
+        /* ^^^ AFTER REPLACE ^^^ */
     }
 }
 
 /*
  * Add a struct dir_item to the given Array.
  */
-static struct dir_item *add_item(Array items, const char *dir, const char *name)
+static struct dir_item *add_item(Array items, const char *dir, struct dir_item *i_item)
 {
-    struct dir_item *item;
+    struct dir_item *o_item;
 
-    if (!items || !name || !*name)
+    if (!items || !i_item)
         return NULL;
 
-    item = array_add(items);
+    o_item = array_add(items);
 
-    if (!item)
+    if (!o_item)
         return NULL;
 
-    item->path = path_join(dir && *dir ? dir : "", name);
-    item->data = NULL;
+    o_item->path = path_join(dir && *dir ? dir : "", i_item->path);
+    o_item->mtime = i_item->mtime;
+    o_item->data = NULL;
 
-    return item;
+    return o_item;
 }
 
 /*

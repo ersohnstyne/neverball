@@ -1368,20 +1368,20 @@ void progress_stop(void)
 {
     PROGRESS_DEBUG_CHECK_IS_INIT_FUNC_VOID;
 
-    int d = 0;
+    int d;
 
     /* Cannot save replay in home room. */
 
     if (mode == MODE_NONE || replay) return;
 
     if (level)
-    {
 #ifdef MAPC_INCLUDES_CHKP
-        d = curr_time_elapsed() - checkpoints_respawn_time_elapsed() <= 0.0f;
+        d = curr_time_elapsed() - checkpoints_respawn_time_elapsed() == 0.0f;
 #else
-        d = curr_time_elapsed() <= 0.0f;
+        d = curr_time_elapsed() == 0.0f;
 #endif
-    }
+    else
+        d = 0;
 
     demo_play_stop(d);
 }

@@ -142,15 +142,9 @@ Array demo_dir_scan(void)
 void demo_dir_sort(Array items, int order_by)
 {
     if (order_by == 1)
-<<<<<<< HEAD
-        array_sort(items, cmp_items_by_mtime);
-    else
-        array_sort(items, cmp_items_by_path);
-=======
         array_sort(items, cmp_items_by_path);
     else
         array_sort(items, cmp_items_by_mtime);
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 }
 
 void demo_dir_load(Array items, int lo, int hi)

@@ -141,7 +141,6 @@ static int last_viewed = 0;
 
 static int order_by_id = 0;
 
-<<<<<<< HEAD
 static int allow_exact_versions = 0;
 
 /*---------------------------------------------------------------------------*/
@@ -208,8 +207,6 @@ static void demo_shared_fade(float alpha)
     hud_set_alpha(alpha);
 }
 
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 /*---------------------------------------------------------------------------*/
 
 enum
@@ -217,11 +214,8 @@ enum
     DEMO_PLAY = GUI_LAST,
     DEMO_SELECT,
     DEMO_ORDER_BY,
-<<<<<<< HEAD
     DEMO_UPGRADE_LIMIT,
     DEMO_DELETE
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 };
 
 #if _WIN32 && _MSC_VER
@@ -266,21 +260,8 @@ static int demo_action(int tok, int val)
             return exit_state(&st_demo);
             break;
 
-<<<<<<< HEAD
         case GUI_NEXT:
             first = MIN(first + DEMO_STEP, total - 1);
-=======
-    case DEMO_SELECT:
-        demo_select(val);
-        break;
-    
-    case DEMO_ORDER_BY:
-        config_tgl_d(CONFIG_REPLAY_ORDER_BY);
-        demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
-        first = 0;
-        goto_state(&st_demo);
-        break;
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
             return goto_state(&st_demo);
             break;
@@ -1182,10 +1163,7 @@ static int demo_gui(void)
                 else gui_label(jd, _("Select Replay"), GUI_SML, 0, 0);
 
                 gui_filler(jd);
-<<<<<<< HEAD
                 gui_space(jd);
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
                 order_by_id = gui_state(jd, _("A-Z"), GUI_TNY, DEMO_ORDER_BY, 1);
 

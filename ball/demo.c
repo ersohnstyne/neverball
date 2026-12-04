@@ -73,15 +73,8 @@ static const char *demo_name(const char *path)
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 int demo_requires_update;
 static int demo_fp_state;
-=======
-static int demo_header_read(fs_file fp, struct demo *d)
-{
-    int magic;
-    int version;
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
 static int demo_header_read(fs_file fp, struct demo *d, int fp_ten)
 {
@@ -91,7 +84,6 @@ static int demo_header_read(fs_file fp, struct demo *d, int fp_ten)
     const int demo_src_magic   = get_index(fp);
     const int demo_src_version = get_index(fp);
 
-<<<<<<< HEAD
 #ifdef CMD_NBRX
     if (demo_src_magic == DEMO_MAGIC &&
         ((!fp_ten &&
@@ -102,9 +94,6 @@ static int demo_header_read(fs_file fp, struct demo *d, int fp_ten)
     if (demo_src_magic == DEMO_MAGIC &&
         (demo_src_version >= DEMO_VERSION_MIN && demo_src_version <= DEMO_VERSION))
 #endif
-=======
-    if (magic == DEMO_MAGIC && version == DEMO_VERSION)
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     {
         d->timer = get_index(fp);
 

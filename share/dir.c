@@ -229,13 +229,10 @@ List dir_list_files(const char *path)
 
         while ((ent = readdir(dir)))
         {
-<<<<<<< HEAD
             /* vvv BEFORE REPLACE vvv */
 
             /*char *name;
 
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
             if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
                 continue;
 
@@ -244,7 +241,6 @@ List dir_list_files(const char *path)
             if (!item)
                 continue;
 
-<<<<<<< HEAD
             if (!list_push(&list, name))
                 free(name);*/
 
@@ -257,26 +253,16 @@ List dir_list_files(const char *path)
             if (!item)
                 continue;
 
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
             item->path = strdup(ent->d_name);
 
             if (!item->path)
             {
-<<<<<<< HEAD
                 log_errorf("dir_list_files: strdup failure\n");
-=======
-                log_printf("dir_list_files: strdup failure\n");
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
                 dir_item_free(&item);
                 continue;
             }
 
-<<<<<<< HEAD
             STRBUF full = joinstr_3(path, "\\", ent->d_name);
-=======
-            STRBUF full = joinstr_3(path, "/", ent->d_name);
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
             item->mtime = file_mtime(CSTR(full));
 
@@ -287,11 +273,8 @@ List dir_list_files(const char *path)
 
                 dir_item_free(&item);
             }
-<<<<<<< HEAD
 
             /* ^^^ AFTER REPLACE ^^^ */
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
         }
 
         closedir(dir);

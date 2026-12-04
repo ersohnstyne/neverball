@@ -387,7 +387,6 @@ static List zip_list_files(mz_zip_archive *zip, const char *path)
 
                 if (strcmp(path, dn) == 0)
                 {
-<<<<<<< HEAD
                     /* vvv BEFORE REPLACE vvv */
                     
                     /*char* copy = strdup(base_name(file_stat.m_filename));
@@ -411,18 +410,6 @@ static List zip_list_files(mz_zip_archive *zip, const char *path)
 
                     if (!list_push(&list, item))
                     {
-=======
-                    struct dir_item *item = dir_item_new();
-
-                    if (!item)
-                        continue;
-
-                    item->path = strdup(base_name(file_stat.m_filename));
-                    item->mtime = file_stat.m_time;
-                    
-                    if (!list_push(&list, item))
-                    {
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
                         free(item->path);
                         item->path = NULL;
                         dir_item_free(&item);
@@ -440,7 +427,6 @@ static void zip_list_free(List list)
 {
     while (list)
     {
-<<<<<<< HEAD
         /* vvv BEFORE REPLACE vvv */
 
         /*free(list->data);
@@ -451,8 +437,6 @@ static void zip_list_free(List list)
 
         /* vvv AFTER REPLACE vvv */
 
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
         if (list->data)
         {
             struct dir_item *item = list->data;
@@ -465,11 +449,8 @@ static void zip_list_free(List list)
         }
 
         list = list_rest(list);
-<<<<<<< HEAD
 
         /* ^^^ AFTER REPLACE ^^^ */
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     }
 }
 #endif
@@ -481,11 +462,7 @@ static void zip_list_free(List list)
  *
  * Target List is assumed to be pre-sorted.
  *
-<<<<<<< HEAD
- * List data is assumed to be heap-allocated.
-=======
  * Item data is assumed to be heap-allocated.
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
  */
 static void insert_items_into_list(List *outp, List in)
 {
@@ -588,7 +565,6 @@ static void free_files(List files)
 {
     while (files)
     {
-<<<<<<< HEAD
         /* vvv BEFORE REPLACE vvv */
 
         /*free(files->data);
@@ -602,11 +578,6 @@ static void free_files(List files)
         if (files->data)
         {
             struct dir_item* item = files->data;
-=======
-        if (files->data)
-        {
-            struct dir_item *item = files->data;
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
             free(item->path);
             item->path = NULL;

@@ -248,10 +248,15 @@ int  gui_root  (void);
 int  gui_image(int, const char *, int, int);
 int  gui_start(int, const char *, int, int, int);
 int  gui_state(int pd, const char *text, int size, int token, int value);
+<<<<<<< HEAD
 int  gui_start_icon_full(int, const char *, const GLubyte *, const char *, int, int, int, int, int);
 int  gui_state_icon_full(int, const char *, const GLubyte *, const char *, int, int, int, int, int);
 int  gui_start_icon_LH_full(int, const char *, const GLubyte *, const char *, int, int, int, int, int);
 int  gui_state_icon_LH_full(int, const char *, const GLubyte *, const char *, int, int, int, int, int);
+=======
+int  gui_start_icon(int, const char *, const GLubyte *, const char *, int, int, int);
+int  gui_state_icon(int, const char *, const GLubyte *, const char *, int, int, int);
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 int  gui_label(int, const char *, int, const GLubyte *, const GLubyte *);
 int  gui_multi(int, const char *, int, const GLubyte *, const GLubyte *);
 int  gui_title_header(int, const char *, int, const GLubyte *, const GLubyte *);

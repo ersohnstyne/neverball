@@ -352,6 +352,16 @@ time_t file_mtime(const char *path)
     return 0;
 }
 
+time_t file_mtime(const char *path)
+{
+    struct stat buf;
+
+    if (stat(path, &buf) == 0)
+        return buf.st_mtime;
+
+    return 0;
+}
+
 int file_size(const char *path)
 {
     struct stat buf;

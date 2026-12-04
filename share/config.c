@@ -340,6 +340,7 @@ static struct
     { &CONFIG_MOUSE_CAMERA_R,      "mouse_camera_r",      SDL_BUTTON_RIGHT },
     { &CONFIG_MOUSE_CANCEL_MENU,   "mouse_cancel_menu",   SDL_BUTTON_X1 },
 
+<<<<<<< HEAD
     { &CONFIG_NICE,             "nice",            0 },
     { &CONFIG_FPS,              "fps",             0 },
     { &CONFIG_MASTER_VOLUME,    "master_volume",   10 },
@@ -347,6 +348,13 @@ static struct
     { &CONFIG_MUSIC_VOLUME,     "music_volume",    5 },  /* Switchball default config value: 4; NB default config value: 6 */
     { &CONFIG_NARRATOR_VOLUME,  "narrator_volume", 10 },
     { &CONFIG_TRANSITIONS,      "transitions", 1 },
+=======
+    { &CONFIG_NICE,         "nice",         0 },
+    { &CONFIG_FPS,          "fps",          0 },
+    { &CONFIG_SOUND_VOLUME, "sound_volume", 10 },
+    { &CONFIG_MUSIC_VOLUME, "music_volume", 6 },
+    { &CONFIG_TRANSITIONS,  "transitions", 1 },
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     { &CONFIG_REPLAY_ORDER_BY,  "replay_order_by", 0 },
 
     { &CONFIG_JOYSTICK,                "joystick",                1 },

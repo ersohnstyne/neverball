@@ -47,6 +47,7 @@
  * - Ersohn Styne
  */
 
+<<<<<<< HEAD
 #if ENABLE_OPENDRIVEAPI!=0
 /*
  * https://gitea.stynegame.de/StyneGameHamburg/opendrivepi
@@ -97,10 +98,47 @@ void dir_item_free(struct dir_item **item_ptr)
 }
 
 /*
+=======
+struct dir_item *dir_item_new(void)
+{
+    return calloc(1, sizeof (struct dir_item));
+}
+
+void dir_item_free(struct dir_item **item_ptr)
+{
+    if (item_ptr && *item_ptr)
+    {
+        struct dir_item *item = *item_ptr;
+        
+        if (item->path)
+        {
+            // That's a bug.
+            log_printf("Potential leak: freeing a dir item with a path\n");
+        }
+
+        if (item->data)
+        {
+            // That's also a bug.
+            log_printf("Potential leak: freeing a dir item with data\n");
+        }
+
+        free(item);
+        item = NULL;
+
+        *item_ptr = NULL;
+    }
+}
+
+/*
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
  * Enumerate files in a system directory. Returns a List of allocated dir_items.
  */
 List dir_list_files(const char *path)
 {
+<<<<<<< HEAD
+=======
+    DIR *dir;
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     List list = NULL;
 
 #if ENABLE_OPENDRIVEAPI!=0
@@ -229,16 +267,22 @@ List dir_list_files(const char *path)
 
         while ((ent = readdir(dir)))
         {
+<<<<<<< HEAD
             /* vvv BEFORE REPLACE vvv */
 
             /*char *name;
 
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
             if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
                 continue;
 
-            if (!(name = strdup(ent->d_name)))
+            struct dir_item *item = dir_item_new();
+
+            if (!item)
                 continue;
 
+<<<<<<< HEAD
             if (!list_push(&list, name))
                 free(name);*/
 
@@ -251,16 +295,26 @@ List dir_list_files(const char *path)
             if (!item)
                 continue;
 
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
             item->path = strdup(ent->d_name);
 
             if (!item->path)
             {
+<<<<<<< HEAD
                 log_errorf("dir_list_files: strdup failure\n");
+=======
+                log_printf("dir_list_files: strdup failure\n");
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
                 dir_item_free(&item);
                 continue;
             }
 
+<<<<<<< HEAD
             STRBUF full = joinstr_3(path, "\\", ent->d_name);
+=======
+            STRBUF full = joinstr_3(path, "/", ent->d_name);
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 
             item->mtime = file_mtime(CSTR(full));
 
@@ -271,8 +325,11 @@ List dir_list_files(const char *path)
 
                 dir_item_free(&item);
             }
+<<<<<<< HEAD
 
             /* ^^^ AFTER REPLACE ^^^ */
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
         }
 
         closedir(dir);
@@ -289,6 +346,7 @@ void dir_list_free(List list)
 {
     while (list)
     {
+<<<<<<< HEAD
         /* vvv BEFORE REPLACE vvv */
 
         /*free(list->data);
@@ -299,6 +357,8 @@ void dir_list_free(List list)
 
         /* vvv AFTER REPLACE vvv */
 
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
         if (list->data)
         {
             struct dir_item *item = list->data;
@@ -312,8 +372,11 @@ void dir_list_free(List list)
         }
 
         list = list_rest(list);
+<<<<<<< HEAD
 
         /* ^^^ AFTER REPLACE ^^^ */
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     }
 }
 
@@ -332,7 +395,11 @@ static struct dir_item *add_item(Array items, const char *dir, struct dir_item *
     if (!o_item)
         return NULL;
 
+<<<<<<< HEAD
     o_item->path = path_join(dir && *dir ? dir : "", i_item->path);
+=======
+    o_item->path = path_join(dir ? dir : "", i_item->path);
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     o_item->mtime = i_item->mtime;
     o_item->data = NULL;
 

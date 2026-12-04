@@ -20,6 +20,7 @@
 #include "demo.h"
 #include "demo_dir.h"
 #include "fs.h"
+#include "config.h"
 
 #if _DEBUG && _MSC_VER
 #ifndef _CRTDBG_MAP_ALLOC
@@ -95,7 +96,19 @@ static int scan_item(struct dir_item *item)
 #endif
 }
 
-static int cmp_items(const void *A, const void *B)
+static int cmp_items_by_mtime(const void *A, const void *B)
+{
+    const struct dir_item *a = A, *b = B;
+
+    if (strcmp(base_name_sans(a->path, ".nbr"), USER_REPLAY_FILE) == 0)
+        return -1;
+    if (strcmp(base_name_sans(b->path, ".nbr"), USER_REPLAY_FILE) == 0)
+        return +1;
+
+    return b->mtime - a->mtime;
+}
+
+static int cmp_items_by_path(const void *A, const void *B)
 {
     const struct dir_item *a = A, *b = B;
 
@@ -129,9 +142,15 @@ Array demo_dir_scan(void)
 void demo_dir_sort(Array items, int order_by)
 {
     if (order_by == 1)
+<<<<<<< HEAD
         array_sort(items, cmp_items_by_mtime);
     else
         array_sort(items, cmp_items_by_path);
+=======
+        array_sort(items, cmp_items_by_path);
+    else
+        array_sort(items, cmp_items_by_mtime);
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
 }
 
 void demo_dir_load(Array items, int lo, int hi)

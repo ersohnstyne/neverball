@@ -1375,11 +1375,15 @@ void progress_stop(void)
     if (mode == MODE_NONE || replay) return;
 
     if (level)
+<<<<<<< HEAD
 #ifdef MAPC_INCLUDES_CHKP
         d = curr_time_elapsed() - checkpoints_respawn_time_elapsed() == 0.0f;
 #else
         d = curr_time_elapsed() == 0.0f;
 #endif
+=======
+        d = (curr_time_elapsed() == 0.0f);
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     else
         d = 0;
 

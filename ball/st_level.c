@@ -1624,6 +1624,7 @@ int goto_abandon(void)
     if (curr_status() == GAME_NONE)
         progress_stat(GAME_NONE);
 
+<<<<<<< HEAD
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
     if (campaign_hardcore())
     {
@@ -1635,6 +1636,8 @@ int goto_abandon(void)
 #endif
 
     audio_music_stop();
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
     progress_stop();
     return goto_exit();
 }
@@ -1695,6 +1698,7 @@ static int abandon_action(int tok, int val)
     case ABANDON_YES:
         if (curr_status() == GAME_NONE)
             progress_stat(GAME_NONE);
+<<<<<<< HEAD
 
 #ifdef CONFIG_INCLUDES_ACCOUNT
         if (!abandon_confirm_powerup &&
@@ -1710,6 +1714,8 @@ static int abandon_action(int tok, int val)
 
         abandon_back = NULL;
         progress_stat(GAME_NONE);
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57
         progress_stop();
         audio_music_stop();
         return goto_exit();
@@ -1963,6 +1969,7 @@ struct state st_abandon = {
     abandon_keybd,
     abandon_buttn
 };
+<<<<<<< HEAD
 
 struct state st_level_signin_required = {
     level_signin_required_enter,
@@ -1989,3 +1996,5 @@ struct state st_level_superwaifu = {
     level_superwaifu_keybd,
     level_superwaifu_buttn
 };
+=======
+>>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57

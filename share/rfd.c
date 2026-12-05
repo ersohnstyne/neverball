@@ -193,7 +193,7 @@ void rfd_load(void)
                 {
                     if (strcmp(key, option_d[i].name) == 0)
                     {
-                        rfd_set_d(val, i);
+                        rfd_set_d(atoi(val), i);
 
                         break;
                     }

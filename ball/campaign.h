@@ -26,7 +26,7 @@
 
 #define CAMPAIGN_FILE "campaign.txt"
 
-#define MAXLVL 30
+#define MAXLVL_CAMPAIGN 30
 
 /*---------------------------------------------------------------------------*/
 

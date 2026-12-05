@@ -660,43 +660,43 @@ static int level_gui(void)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                     if (curr_mode() == MODE_CAMPAIGN)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s%s: %s",
+                        sprintf_s(setattr, sizeof (setattr), "%s: %s",
 #else
-                        sprintf(setattr, "%s%s: %s",
+                        sprintf(setattr, "%s: %s",
 #endif
-                                         hp, ln, mode_to_str(MODE_CAMPAIGN, 1));
+                                         hp, mode_to_str(MODE_CAMPAIGN, 1));
                     else if (curr_mode() == MODE_HARDCORE)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s: %s",
+                        sprintf_s(setattr, sizeof (setattr), "%s %s: %s",
 #else
-                        sprintf(setattr, "%s %s%s: %s", 
+                        sprintf(setattr, "%s %s: %s", 
 #endif
-                                          set_name(curr_set()), hp, ln, mode_to_str(MODE_HARDCORE, 1));
+                                          set_name(curr_set()), hp, mode_to_str(MODE_HARDCORE, 1));
                     else
 #endif
                     if (curr_mode() == MODE_CHALLENGE)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s: %s",
+                        sprintf_s(setattr, sizeof (setattr), "%s %s: %s",
 #else
-                        sprintf(setattr, "%s %s%s: %s",
+                        sprintf(setattr, "%s %s: %s",
 #endif
-                                         set_name(curr_set()), hp, ln, mode_to_str(MODE_CHALLENGE, 1));
+                                         set_name(curr_set()), hp, mode_to_str(MODE_CHALLENGE, 1));
 #ifdef LEVELGROUPS_INCLUDES_ZEN
                     else if (curr_mode() == MODE_ZEN)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s: %s", 
+                        sprintf_s(setattr, sizeof (setattr), "%s %s: %s",
 #else
-                        sprintf(setattr, "%s %s%s: %s",
+                        sprintf(setattr, "%s %s: %s",
 #endif
-                                         set_name(curr_set()), hp, ln, mode_to_str(MODE_ZEN, 1));
+                                         set_name(curr_set()), hp, mode_to_str(MODE_ZEN, 1));
 #endif
                     else if (curr_mode() != MODE_STANDALONE)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                        sprintf_s(setattr, sizeof (setattr), "%s %s%s",
+                        sprintf_s(setattr, sizeof (setattr), "%s %s",
 #else
-                        sprintf(setattr, "%s %s%s",
+                        sprintf(setattr, "%s %s",
 #endif
-                                         set_name(curr_set()), hp, ln);
+                                         set_name(curr_set()), hp);
                     else
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                         sprintf_s(setattr, sizeof (setattr), _("Standalone Level"));
@@ -1988,3 +1988,4 @@ struct state st_level_superwaifu = {
     shared_click,
     level_superwaifu_keybd,
     level_superwaifu_buttn
+};

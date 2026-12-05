@@ -444,20 +444,20 @@ static int goal_gui(void)
                                 {
                                     balls_id = gui_count(md, 1000, GUI_MED);
                                     gui_label(md, _("Balls"), GUI_SML,
-                                        GUI_COLOR_WHT);
+                                                              GUI_COLOR_WHT);
                                 }
                             }
                             if ((md = gui_harray(ld)))
                             {
                                 score_id = gui_count(md, 1000, GUI_MED);
                                 gui_label(md, _("Score"), GUI_SML,
-                                    GUI_COLOR_WHT);
+                                                          GUI_COLOR_WHT);
                             }
                             if ((md = gui_harray(ld)))
                             {
                                 coins_id = gui_count(md, 1000, GUI_MED);
                                 gui_label(md, _("Coins"), GUI_SML,
-                                    GUI_COLOR_WHT);
+                                                          GUI_COLOR_WHT);
                             }
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
@@ -469,30 +469,87 @@ static int goal_gui(void)
                             gui_set_count(coins_id, coins);
                         }
 
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
+#if defined(LEVELGROUPS_INCLUDES_CAMPAIGN) && defined(CONFIG_INCLUDES_ACCOUNT)
+                        if (!campaign_used() && account_get_d(ACCOUNT_PRODUCT_BONUS) == 0)
+#elif defined(LEVELGROUPS_INCLUDES_CAMPAIGN)
                         if (!campaign_used())
+#elif defined(CONFIG_INCLUDES_ACCOUNT)
+                        if (account_get_d(ACCOUNT_PRODUCT_BONUS) == 0)
+#else
+#pragma message("WARNING: Preprocessor definitions LEVELGROUPS_INCLUDES_CAMPAIGN or CONFIG_INCLUDES_ACCOUNT is not enabled!")
 #endif
+                        {
+                            int lvl_index = 0;
 
-#ifdef CONFIG_INCLUDES_ACCOUNT
-                            if (account_get_d(ACCOUNT_PRODUCT_BONUS) == 0)
-#endif
-                                if ((ld = gui_harray(kd)))
+                            int b_progress = 0, b_count = 0, b_locked_streak = 0,
+                                b_unlocked[MAXLVL_SET];
+                            char b_text[MAXLVL_SET][15];
+
+                            int b_index = 0;
+
+                            for (lvl_index = 0; lvl_index < MAXLVL_SET; lvl_index++)
+                                b_unlocked[b_index] = -1;
+
+                            for (lvl_index = 0; lvl_index < MAXLVL_SET; lvl_index++)
+                            {
+                                if (b_locked_streak > 3) break;
+
+                                const struct level *l;
+
+                                memset(b_text[b_index], 0, sizeof(b_text[b_index]));
+
+                                if ((l = get_level(lvl_index)) && level_bonus(l))
                                 {
-                                    const struct level *l;
+                                    const char *lvl_text = level_name(l);
 
-                                    gui_label(ld, "", GUI_SML, 0, 0);
+                                    SAFECPY(b_text[b_index], lvl_text ? lvl_text : "");
+                                    b_unlocked[b_index] = level_opened(l) ? 1 : 0;
+                                    b_index++;
 
-                                    for (int j = MAXLVL - 1; j >= 0; j--)
-                                        if ((l = get_level(j)) && level_bonus(l))
-                                        {
-                                            const GLubyte *c = (level_opened(l) ?
-                                                                gui_grn : gui_gry);
-
-                                            gui_label(ld, level_name(l), GUI_SML, c, c);
-                                        }
-
-                                    gui_label(ld, "", GUI_SML, 0, 0);
+                                    if (!b_unlocked[b_index])
+                                        b_locked_streak++;
                                 }
+                            }
+
+                            if ((ld = gui_harray(kd)))
+                            {
+                                const struct level *l;
+
+                                gui_label(ld, "", GUI_SML, 0, 0);
+
+                                /* vvv BEFORE REPLACE vvv */
+
+                                /*for (int j = MAXLVL_SET - 1; j >= 0; j--)
+                                    if ((l = get_level(j)) && level_bonus(l))
+                                    {
+                                        const GLubyte *c = (level_opened(l) ?
+                                                            gui_grn : gui_gry);
+
+                                        gui_label(ld, level_name(l), GUI_SML, c, c);
+                                    }*/
+
+                                /* ^^^ BEFORE REPLACE ^^^ */
+
+                                /* vvv AFTER REPLACE vvv */
+
+                                for (; b_index >= 0; b_index--)
+                                {
+                                    if (b_index < 0 || b_count >= 9) break;
+                                    if (b_unlocked[b_index] < 0 || b_index >= MAXLVL_SET)
+                                        continue;
+
+                                    const GLubyte *c = (b_unlocked[b_index] ?
+                                                        gui_grn : gui_gry);
+                                    gui_label(ld, b_text[b_index], GUI_SML, c, c);
+
+                                    b_count++;
+                                }
+
+                                /* ^^^ AFTER REPLACE ^^^ */
+
+                                gui_label(ld, "", GUI_SML, 0, 0);
+                            }
+                        }
 
                         gui_set_rect(kd, GUI_ALL);
                     }

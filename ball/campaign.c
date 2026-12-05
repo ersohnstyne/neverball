@@ -114,7 +114,7 @@ static int autocam_count = 0;
  * PennySchloss dynamically adds build-in electricity like
  * airport to your entities. Simple player start are no longer allowed.
  */
-static struct level campaign_lvl_v[MAXLVL];
+static struct level campaign_lvl_v[MAXLVL_CAMPAIGN];
 
 #define put_score  staticlocal_campaign_put_times
 #define get_score  staticlocal_campaign_get_times
@@ -455,7 +455,7 @@ static int campaign_load_v1(fs_file fin)
 
         campaign_count = 0;
 
-        while (campaign_count < MAXLVL && read_line(&campaign_levelpath[campaign_count], fin))
+        while (campaign_count < MAXLVL_CAMPAIGN && read_line(&campaign_levelpath[campaign_count], fin))
             campaign_count++;
 
         return 1;
@@ -506,7 +506,7 @@ static int campaign_load_v2(fs_file fin)
         }
         else if (sscanf_s(buf, "level %n", &n) >= 0 && n > 0)
         {
-            if (campaign_count < MAXLVL)
+            if (campaign_count < MAXLVL_CAMPAIGN)
             {
                 if (campaign_levelpath[campaign_count])
                     free(campaign_levelpath[campaign_count]);
@@ -546,7 +546,7 @@ static int campaign_load_v2(fs_file fin)
         }
         else if (sscanf(buf, "level %n", &n) >= 0 && n > 0)
         {
-            if (campaign_count < MAXLVL)
+            if (campaign_count < MAXLVL_CAMPAIGN)
             {
                 if (campaign_levelpath[campaign_count])
                     free(campaign_levelpath[campaign_count]);

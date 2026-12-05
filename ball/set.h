@@ -24,7 +24,14 @@
 
 #define BOOST_FILE "boost-rushes.txt"
 
-#define MAXLVL_SET 300
+#define MAXLVL_SET 600
+
+/*
+ * This preprocessor definition name will be redirected to MAXLVL_SET for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `MAXLVL_SET` to `MAXLVL`.
+ */
+#define MAXLVL MAXLVL_SET
 
 #define SET_UNLOCKABLE_EDITION 2
 

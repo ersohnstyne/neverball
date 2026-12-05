@@ -86,7 +86,7 @@ struct set
     /* Level info                                                            */
 
     int   count;                        /* Number of levels                  */
-    char *level_name_v[MAXLVL_SET];     /* List of level file names          */
+    char *level_name_v[MAXLVL];         /* List of level file names          */
 };
 
 #define SET_GET(a, i) ((struct set *) array_get((a), (i)))
@@ -715,7 +715,7 @@ static int set_load_v1(struct set *s, fs_file fin)
             if (tmp_hs_coins[i] != 0) s->time_score.coins[i] = tmp_hs_coins[i];
         }
 
-        while (s->count < MAXLVL_SET && read_line(&level_name, fin))
+        while (s->count < MAXLVL && read_line(&level_name, fin))
         {
             strip_spaces(level_name);
 
@@ -798,7 +798,7 @@ static int set_load_v2(struct set *s, fs_file fin)
         }
         else if (sscanf_s(buf, "level %n", &n) >= 0 && n > 0)
         {
-            if (s->count < MAXLVL_SET)
+            if (s->count < MAXLVL)
             {
                 s->level_name_v[s->count] = dupe_string(buf + n);
                 s->count++;
@@ -866,7 +866,7 @@ static int set_load_v2(struct set *s, fs_file fin)
         }
         else if (sscanf(buf, "level %n", &n) >= 0 && n > 0)
         {
-            if (s->count < MAXLVL_SET)
+            if (s->count < MAXLVL)
             {
                 s->level_name_v[s->count] = dupe_string(buf + n);
                 s->count++;
@@ -1597,54 +1597,6 @@ static void set_load_levels(void)
         "LXXXVI", "LXXXVII", "LXXXVIII", "LXXXIX", "XC",    /* 86 - 90  */
         "XCI",    "XCII",    "XCIII",    "XCIV",   "XCV",   /* 91 - 95  */
         "XCVI",   "XCVII",   "XCVIII",   "XCIX",   "C",     /* 96 - 100 */
-
-        "CI",   "CII",   "CIII",   "CIV",   "CV",           /* 101 - 105 */
-        "CVI",  "CVII",  "CVIII",  "CIX",   "CX",           /* 106 - 110 */
-        "CXI",  "CXII",  "CXIII",  "CXIV",  "CXV",          /* 111 - 115 */
-        "CXVI", "CXVII", "CXVIII", "CXIX",  "CXX",          /* 116 - 120 */
-        "CXXI", "CXXII", "CXXIII", "CXXIV", "CXXV",         /* 121 - 125 */
-
-        "CXXVI",  "CXXVII",  "CXXVIII",  "CXXIX",  "CXXX",  /* 126 - 130 */
-        "CXXXI",  "CXXXII",  "CXXXIII",  "CXXXIV", "CXXXV", /* 131 - 135 */
-        "CXXXVI", "CXXXVII", "CXXXVIII", "CXIL",   "CXL",   /* 136 - 140 */
-        "CXLI",   "CXLII",   "CXLIII",   "CXLIV",  "CXLV",  /* 141 - 145 */
-        "CXLVI",  "CXLVII",  "CXLVIII",  "CIL",    "CL",    /* 146 - 150 */
-
-        "CLI",   "CLII",   "CLIII",   "CLIV",   "CLV",      /* 151 - 155 */
-        "CLVI",  "CLVII",  "CLVIII",  "CLIX",   "CLX",      /* 156 - 160 */
-        "CLXI",  "CLXII",  "CLXIII",  "CLXIV",  "CLXV",     /* 161 - 165 */
-        "CLXVI", "CLXVII", "CLXVIII", "CLXIX",  "CLXX",     /* 166 - 170 */
-        "CLXXI", "CLXXII", "CLXXIII", "CLXXIV", "CLXXV",    /* 171 - 175 */
-
-        "CLXXVI",  "CLXXVII",  "CLXXVIII",  "CLXXIX",  "CLXXX",  /* 176 - 180 */
-        "CLXXXI",  "CLXXXII",  "CLXXXIII",  "CLXXXIV", "CLXXXV", /* 181 - 185 */
-        "CLXXXVI", "CLXXXVII", "CLXXXVIII", "CLXXXIX", "CXC",    /* 186 - 190 */
-        "CXCI",    "CXCII",    "CXCIII",    "CXCIV",   "CXCV",   /* 191 - 195 */
-        "CXCVI",   "CXCVII",   "CXCVIII",   "CXCIX",   "CC",     /* 196 - 200 */
-
-        "CCI",   "CCII",   "CCIII",   "CCIV",   "CCV",   /* 201 - 205 */
-        "CCVI",  "CCVII",  "CCVIII",  "CCIX",   "CCX",   /* 206 - 210 */
-        "CCXI",  "CCXII",  "CCXIII",  "CCXIV",  "CCXV",  /* 211 - 215 */
-        "CCXVI", "CCXVII", "CCXVIII", "CCXIX",  "CCXX",  /* 216 - 220 */
-        "CCXXI", "CCXXII", "CCXXIII", "CCXXIV", "CCXXV", /* 221 - 225 */
-
-        "CCXXVI",  "CCXXVII",  "CCXXVIII",  "CCXXIX",  "CCXXX",  /* 226 - 230 */
-        "CCXXXI",  "CCXXXII",  "CCXXXIII",  "CCXXXIV", "CCXXXV", /* 231 - 235 */
-        "CCXXXVI", "CCXXXVII", "CCXXXVIII", "CCXIL",   "CCXL",   /* 236 - 240 */
-        "CCXLI",   "CCXLII",   "CCXLIII",   "CCXLIV",  "CCXLV",  /* 241 - 245 */
-        "CCXLVI",  "CCXLVII",  "CCXLVIII",  "CCIL",    "CCL",    /* 246 - 250 */
-
-        "CCLI",   "CCLII",   "CCLIII",   "CCLIV",   "CCLV",      /* 251 - 255 */
-        "CCLVI",  "CCLVII",  "CCLVIII",  "CCLIX",   "CCLX",      /* 256 - 260 */
-        "CCLXI",  "CCLXII",  "CCLXIII",  "CCLXIV",  "CCLXV",     /* 261 - 265 */
-        "CCLXVI", "CCLXVII", "CCLXVIII", "CCLXIX",  "CCLXX",     /* 266 - 270 */
-        "CCLXXI", "CCLXXII", "CCLXXIII", "CCLXXIV", "CCLXXV",    /* 271 - 275 */
-
-        "CCLXXVI",  "CCLXXVII",  "CCLXXVIII",  "CCLXXIX",  "CCLXXX",  /* 276 - 280 */
-        "CCLXXXI",  "CCLXXXII",  "CCLXXXIII",  "CCLXXXIV", "CCLXXXV", /* 281 - 285 */
-        "CCLXXXVI", "CCLXXXVII", "CCLXXXVIII", "CCLXXXIX", "CCXC",    /* 286 - 290 */
-        "CCXCI",    "CCXCII",    "CCXCIII",    "CCXCIV",   "CCXCV",   /* 291 - 295 */
-        "CCXCVI",   "CCXCVII",   "CCXCVIII",   "CCXCIX",   "CCC",     /* 296 - 300 */
     };
 
     struct set *s = SET_GET(sets, curr);
@@ -1661,7 +1613,7 @@ static void set_load_levels(void)
     /* Atomic Elbow tried to retreat! */
     int i_retreat = 0;
 
-    for (i = 0; i < MAXLVL_SET; i++)
+    for (i = 0; i < MAXLVL; i++)
         memset(&level_v[i], 0, sizeof (struct level));
 
     for (i = 0; i < s->count; i++)
@@ -1690,13 +1642,36 @@ static void set_load_levels(void)
 
             if (l->is_master)
             {
-                if (master >= 200) {
+                if (master >= 595) {
+                    SAFECPY(l->name, "M ♕♕♕");
+                } else if (master >= 496) {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     sprintf_s(l->name, sizeof (l->name),
 #else
                     sprintf(l->name,
 #endif
-                            "M ✯✯ %d", master - 199);
+                            "M ♕♕ %d", master - 495);
+                } else if (master >= 397) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "M ♕ %d", master - 396);
+                } else if (master >= 298) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "M ✯✯✯ %d", master - 297);
+                } else if (master >= 199) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "M ✯✯ %d", master - 198);
                 } else if (master >= 100) {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     sprintf_s(l->name, sizeof (l->name),
@@ -1717,18 +1692,79 @@ static void set_load_levels(void)
             }
             else if (l->is_bonus)
             {
-                SAFECPY(l->name, roman[bonus]);
-                bonus++;
-            }
-            else
-            {
-                if (regular >= 200) {
+                if (bonus >= 595) {
+                    SAFECPY(l->name, "♕♕♕");
+                } else if (regular >= 496) {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     sprintf_s(l->name, sizeof (l->name),
 #else
                     sprintf(l->name,
 #endif
-                            "✯✯ %d", regular - 199);
+                            "♕♕ %s", roman[bonus - 495]);
+                } else if (regular >= 397) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "♕ %s", roman[bonus - 396]);
+                } else if (bonus >= 298) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "✯✯✯ %s", roman[bonus - 297]);
+                } else if (bonus >= 199) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "✯✯ %s", roman[bonus - 198]);
+                } else if (bonus >= 100) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "✯ %s", roman[bonus - 99]);
+                } else SAFECPY(l->name, roman[bonus]);
+
+                bonus++;
+            }
+            else
+            {
+                if (regular >= 595) {
+                    SAFECPY(l->name, "♕♕♕");
+                } else if (regular >= 496) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "♕♕ %d", regular - 495);
+                } else if (regular >= 397) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "♕ %d", regular - 396);
+                } else if (regular >= 298) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "✯✯✯ %d", regular - 297);
+                } else if (regular >= 199) {
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                    sprintf_s(l->name, sizeof (l->name),
+#else
+                    sprintf(l->name,
+#endif
+                            "✯✯ %d", regular - 198);
                 } else if (regular >= 100) {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     sprintf_s(l->name, sizeof (l->name),

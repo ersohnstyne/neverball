@@ -46,9 +46,14 @@ sudo dnf install @development-tools SDL2-devel SDL2_ttf-devel libcurl-devel libj
 
 ## Compilation
 
-Package downloads is automatically disabled, if cURL package is not installed or missing.
-
 Compiled source object file will automatically kicked, when building the game from Microsoft Visual Studio 2026.
+
+Some features are disabled by default, if following packages is missing or not installed.
+
+| Package name  | State         | Uses automatically |
+|---------------|---------------|--------------------|
+| libintl       | Disabled      | ENABLE_NLS=0       |
+| libcurl       | Disabled      | ENABLE_FETCH=0     |
 
 Under Unix and Linux, simply run:
 

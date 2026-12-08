@@ -66,14 +66,20 @@ LIBGETTEXT_CHECK     := $(shell apt search $(LIBGETTEXT_PKGNAME) | grep installe
 LIBGETTEXT_DOINSTALL := 'apt-get install $(LIBGETTEXT_PKGNAME)'
 
 ifeq ($(PLATFORM),mingw)
-ENABLE_NLS := 0
+ifeq ($(LBITS),64)
+LIBGETTEXT_PKGNAME   := 'mingw-w64-x86_64-gettext'
 else
+LIBGETTEXT_PKGNAME   := 'mingw-w64-i686-gettext'
+endif
+LIBGETTEXT_CHECK     := $(shell pacman -Q | grep $(LIBGETTEXT_PKGNAME))
+LIBGETTEXT_DOINSTALL := 'pacman -Sy $(LIBGETTEXT_PKGNAME)'
+endif
+
 ifeq (, $(LIBGETTEXT_CHECK))
 ENABLE_NLS := 1
 else
 $(info No package $(LIBGETTEXT_PKGNAME) installed, so native language supports are disabled)
 ENABLE_NLS := 0
-endif
 endif
 
 # cURL (required dependencies)

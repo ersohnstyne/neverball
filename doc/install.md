@@ -12,12 +12,11 @@
 | libintl   | https://www.gnu.org/software/gettext/  |
 | libcurl   | https://curl.se/                       |
 
-You will also need to download OpenDriveAPI for each development platforms. This project code library is available from the OneDrive:
+You will also need to download OpenDriveAPI for each development platforms. This project code library is available from Gitea:
 
 | Name           |                                                           |
 | -------------- | --------------------------------------------------------- |
-| Source code    | https://1drv.ms/u/s!Airrmyu6L5eynGj7HtYcQU_0ERtA?e=9XU5Zp |
-| Windows 11 SDK | https://1drv.ms/u/s!Airrmyu6L5eynH3sBvBMPVLzPNEi?e=IEkpm8 |
+| Source code    | https://gitea.stynegame.de/StyneGameHamburg/opendriveapi  |
 
 By default during compilation, it is placed in the file, when running the script under Unix or Linux:
 

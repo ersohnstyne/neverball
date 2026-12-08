@@ -59,6 +59,25 @@ $(shell sh scripts/install-devel-linux.sh)
 endif
 endif
 
+# gettext (required dependencies)
+
+LIBGETTEXT_PKGNAME   := 'libcurl4-openssl-dev'
+LIBGETTEXT_CHECK     := $(shell apt search $(LIBGETTEXT_PKGNAME) | grep installed)
+LIBGETTEXT_DOINSTALL := 'apt-get install $(LIBGETTEXT_PKGNAME)'
+
+ifeq ($(PLATFORM),mingw)
+ENABLE_NLS := 0
+else
+ifeq (, $(LIBGETTEXT_CHECK))
+ENABLE_NLS := 1
+else
+$(info No package $(LIBGETTEXT_PKGNAME) installed, so native language supports are disabled)
+ENABLE_NLS := 0
+endif
+endif
+
+# cURL (required dependencies)
+
 LIBCURL_PKGNAME   := 'libcurl4-openssl-dev'
 LIBCURL_CHECK     := $(shell apt search $(LIBCURL_PKGNAME) | grep installed)
 LIBCURL_DOINSTALL := 'apt-get install $(LIBCURL_PKGNAME)'

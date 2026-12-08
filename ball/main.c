@@ -253,8 +253,9 @@ static char *opt_panorama;
 #define opt_usage \
     "Usage: %s [options ...]\n" \
     "Options:\n" \
-    "      --putt                launch Neverball\n" \
-    "      --ball                launch Neverputt\n" \
+    "      --online              launch game with online version\n" \
+    "      --ball                launch Neverball\n" \
+    "      --putt                launch Neverputt\n" \
     "  -h, --help                show this usage message.\n" \
     "  -p, --panorama            snap background file as panorama (Only, if Unity is supported).\n" \
     "  -v, --version             show version.\n" \
@@ -271,8 +272,9 @@ static char *opt_panorama;
 #define opt_usage \
     "Usage: %s [options ...]\n" \
     "Options:\n" \
-    "      --putt                launch Neverball\n" \
-    "      --ball                launch Neverputt\n" \
+    "      --online              launch game with online version\n" \
+    "      --ball                launch Neverball\n" \
+    "      --putt                launch Neverputt\n" \
     "  -h, --help                show this usage message.\n" \
     "  -v, --version             show version.\n" \
     "  -s, --screensaver         show screensaver.\n" \
@@ -292,8 +294,9 @@ static char *opt_panorama;
 #define opt_usage \
     "Usage: %s [options ...]\n" \
     "Options:\n" \
-    "      --putt                launch Neverball\n" \
-    "      --ball                launch Neverputt\n" \
+    "      --online              launch game with online version\n" \
+    "      --ball                launch Neverball\n" \
+    "      --putt                launch Neverputt\n" \
     "  -h, --help                show this usage message.\n" \
     "  -p, --panorama            snap background file as panorama (Only, if Unity is supported).\n" \
     "  -v, --version             show version.\n" \
@@ -308,8 +311,9 @@ static char *opt_panorama;
 #define opt_usage \
     "Usage: %s [options ...]\n" \
     "Options:\n" \
-    "      --putt                launch Neverball\n" \
-    "      --ball                launch Neverputt\n" \
+    "      --online              launch game with online version\n" \
+    "      --ball                launch Neverball\n" \
+    "      --putt                launch Neverputt\n" \
     "  -h, --help                show this usage message.\n" \
     "  -v, --version             show version.\n" \
     "  -s, --screensaver         show screensaver.\n" \
@@ -323,6 +327,7 @@ static char *opt_panorama;
 #endif
 
 static int opt_screensaver;
+static int opt_online;
 
 #define opt_error(option) \
     fprintf(stderr, "Option '%s' requires an argument.\n", option)
@@ -440,15 +445,9 @@ static void opt_init(int argc, char **argv)
         }
 #endif
 
-        if (strcmp(argv[i], "--putt") == 0)
+        if (strcmp(argv[i], "--online") == 0)
         {
-            opt_game = GAME_PUTT;
-            continue;
-        }
-
-        if (strcmp(argv[i], "--ball") == 0)
-        {
-            opt_game = GAME_BALL;
+            opt_online = 1;
             continue;
         }
 
@@ -463,7 +462,6 @@ static void opt_init(int argc, char **argv)
             opt_game = GAME_BALL;
             continue;
         }
-
 
         /* Perform magic on a single unrecognized argument. */
 
@@ -2344,6 +2342,11 @@ static int main_init(int argc, char *argv[])
     /* Force game at runtime. */
 
     config_set_d(CONFIG_GAME, opt_game);
+
+    /* Force enable online mode. */
+
+    if (opt_online)
+        config_set_d(CONFIG_ONLINE, 1);
 
     if (!fetch_enable(config_get_d(CONFIG_ONLINE)))
     {

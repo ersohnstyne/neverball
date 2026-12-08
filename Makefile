@@ -61,7 +61,7 @@ endif
 
 # gettext (required dependencies)
 
-LIBGETTEXT_PKGNAME   := 'libcurl4-openssl-dev'
+LIBGETTEXT_PKGNAME   := 'gettext'
 LIBGETTEXT_CHECK     := $(shell apt search $(LIBGETTEXT_PKGNAME) | grep installed)
 LIBGETTEXT_DOINSTALL := 'apt-get install $(LIBGETTEXT_PKGNAME)'
 

@@ -3124,8 +3124,13 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
         if (ctx->campaign_output) ctx->campaign_cost += 5;
         make_swch(ctx, k, v, c, 1);
     }
+#if NB_HAVE_PB_BOTH==1
     if (!strcmp(v[i], "game_switch") ||
-        !strcmp(v[i], "info_switch")) {
+        !strcmp(v[i], "info_switch"))
+#else
+    if (!strcmp(v[i], "game_switch"))
+#endif
+    {
         if (ctx->campaign_output) ctx->campaign_cost += 5;
         make_swch(ctx, k, v, c, 0);
     }
@@ -3144,8 +3149,13 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
 #endif
         make_ball(ctx, k, v, c, 1);
     }
+#if NB_HAVE_PB_BOTH==1
     if (!strcmp(v[i], "game_ball") ||
-        !strcmp(v[i], "info_ball")) {
+        !strcmp(v[i], "info_ball"))
+#else
+    if (!strcmp(v[i], "game_ball"))
+#endif
+    {
         if (ctx->campaign_output) ctx->campaign_cost += 408;
 
 #if SPECIFICATION_LEGACY_MODE
@@ -3168,8 +3178,13 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
             ctx->campaign_cost += 66;
         make_chkp(ctx, k, v, c, 1);
     }
+#if NB_HAVE_PB_BOTH==1
     if (!strcmp(v[i], "game_checkpoint") ||
-        !strcmp(v[i], "info_checkpoint")) {
+        !strcmp(v[i], "info_checkpoint"))
+#else
+    if (!strcmp(v[i], "game_checkpoint"))
+#endif
+    {
 #ifndef ENABLE_COMPLEX_SOL_ONLY
         if (ctx->campaign_output)
 #endif
@@ -3184,8 +3199,13 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
             ctx->campaign_cost += 413;
         make_goal(ctx, k, v, c, 1);
     }
+#if NB_HAVE_PB_BOTH==1
     if (!strcmp(v[i], "game_goal") ||
-        !strcmp(v[i], "info_goal")) {
+        !strcmp(v[i], "info_goal"))
+#else
+    if (!strcmp(v[i], "game_goal"))
+#endif
+    {
 #ifndef ENABLE_COMPLEX_SOL_ONLY
         if (ctx->campaign_output)
 #endif
@@ -3200,8 +3220,13 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
             ctx->campaign_cost += 5;
         make_jump(ctx, k, v, c, 1);
     }
+#if NB_HAVE_PB_BOTH==1
     if (!strcmp(v[i], "game_jump") ||
-        !strcmp(v[i], "info_jump")) {
+        !strcmp(v[i], "info_jump"))
+#else
+    if (!strcmp(v[i], "game_jump"))
+#endif
+    {
 
 #ifndef ENABLE_COMPLEX_SOL_ONLY
         if (ctx->campaign_output)
@@ -3211,14 +3236,16 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
     }
 
     /* Electricity */
-    if (!strcmp(v[i], "item_health_large")) {
+    if (!strcmp(v[i], "item_health_large") ||
+        !strcmp(v[i], "item_grow")) {
 #ifndef ENABLE_COMPLEX_SOL_ONLY
         if (ctx->campaign_output)
 #endif
             ctx->campaign_cost += 9;
         make_item(ctx, k, v, c);
     }
-    if (!strcmp(v[i], "item_health_small")) {
+    if (!strcmp(v[i], "item_health_small") ||
+        !strcmp(v[i], "item_shrink")) {
 #ifndef ENABLE_COMPLEX_SOL_ONLY
         if (ctx->campaign_output)
 #endif
@@ -3249,8 +3276,9 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
     }
 
     /* Others */
-    if (!strcmp(v[i], "light") ||
-        !strcmp(v[i], "item_coin"))                make_item(ctx, k, v, c);
+    if (!strcmp(v[i], "light")     ||
+        !strcmp(v[i], "item_coin") ||
+        !strcmp(v[i], "game_coin"))                make_item(ctx, k, v, c);
     if (!strcmp(v[i], "info_null"))                make_bill(ctx, k, v, c);
     if (!strcmp(v[i], "info_player_intermission")) make_view(ctx, k, v, c);
     if (!strcmp(v[i], "target_position"))          make_targ(ctx, k, v, c);

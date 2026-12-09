@@ -2806,6 +2806,8 @@ int main_share(int argc, char *argv[])
 
     /* Run the main game loop. */
 
+    mainloop_ebf.done = 0;
+
 #if _WIN64 && !(NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1)
     mainloop.start_time = SDL_GetTicks64();
 #else

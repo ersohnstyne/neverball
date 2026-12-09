@@ -417,8 +417,10 @@ static void opt_init(int argc, char **argv)
                 opt_error(argv[i]);
                 exit(EXIT_FAILURE);
             }
-            opt_level_multi = list_cons(strdup(argv[i + 1]), opt_level_multi);
-            log_printf("Added map level path to opt_level_multi: %s\n", argv[i + 1]);
+
+            if (list_push(&opt_level_multi, strdup(argv[i + 1])))
+                log_printf("Added map level path to opt_level_multi: %s\n", argv[i + 1]);
+
             i++;
         }
 

@@ -45,9 +45,9 @@
 #include "fs.h"
 
 #if ENABLE_OPENDRIVEAPI!=0
-/*
- * https://gitea.stynegame.de/StyneGameHamburg/opendrivepi
- */
+ /*
+  * https://gitea.stynegame.de/StyneGameHamburg/opendrivepi
+  */
 #include <opendriveapi.h>
 #elif _WIN32
 #if !defined(_MSC_VER)
@@ -59,10 +59,11 @@
 #else
 #pragma message(__FILE__ ": Using code compilation: Microsoft Visual Studio")
 #endif
+#include <io.h>       /* _access_s() */
 #elif defined(__linux__) || defined(__MINGW__) || defined(__EMSCRIPTEN__)
-/*
- * Relying on MinGW to provide, that uses from GetFileAttributes() (Windows.h).
- */
+ /*
+  * Relying on MinGW to provide, that uses from _access_s() (io.h).
+  */
 #include <unistd.h>   /* access() */
 
 #pragma message(__FILE__ ": Using code compilation: GCC + G++")
@@ -287,7 +288,12 @@ time_t make_time_from_utc(struct tm *tm)
 
 const char *date_to_str(time_t i)
 {
-    char str[21]; /* Was: sizeof ("dd.mm.YYYY HH:MM:SS") */
+    char str[sizeof ("dd.mm.YYYY HH:MM:SS")];
+
+#if _WIN32 && _MSC_VER
+    static_assert(sizeof ("dd.mm.YYYY HH:MM:SS") == sizeof (str), "Mismatched buffer size!");
+#endif
+
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
     struct tm output_tm;
     localtime_s(&output_tm, &i);
@@ -314,22 +320,10 @@ int file_exists(const char *path)
 {
 #if ENABLE_OPENDRIVEAPI!=0
     return opendriveapi_file_exists(path);
-#else
-#if _MSC_VER
-    DWORD file_attr = GetFileAttributesA(path);
-
-    if (file_attr & FILE_ATTRIBUTE_OFFLINE             ||
-        file_attr & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED ||
-        file_attr & FILE_ATTRIBUTE_NO_SCRUB_DATA)
-        return 0;
-
-    return (file_attr & FILE_ATTRIBUTE_NORMAL   ||
-            file_attr & FILE_ATTRIBUTE_ARCHIVE  ||
-            file_attr & FILE_ATTRIBUTE_READONLY ||
-            file_attr & FILE_ATTRIBUTE_HIDDEN) ? 1 : 0;
+#elif _MSC_VER
+    return (_access_s(path, 0) == 0);
 #else
     return (access(path, F_OK) == 0);
-#endif
 #endif
 }
 

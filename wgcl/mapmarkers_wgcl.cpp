@@ -137,7 +137,7 @@ static int mapmarkers_load_file(const char *path)
 
                 // FILENAME
 
-                strcpy_s(map_filename, 128, out_values[0]);
+                SAFECPY(map_filename, out_values[0]);
 
                 if (!(str_ends_with(map_filename, ".sol") || str_ends_with(map_filename, ".solx")))
                     data.supported = 0;
@@ -172,20 +172,29 @@ static int mapmarkers_load_file(const char *path)
                         data.py = pos[1];
                         data.pz = pos[2];
                     }
+
+                    for (i = 0; i < out_str_position.size() && i < 3; i++)
+                        out_str_position[i].clear();
+                    out_str_position.clear();
                 }
 
                 if (data.supported)
                 {
-                    markers_map_name = list_cons(strdup(map_filename), markers_map_name);
-                    markers_map_data = list_cons(NULL, markers_map_data);
+                    if (list_push(&markers_map_name, strdup(map_filename))) {
+                        int done = list_push(&markers_map_data, calloc(1, sizeof (data)));
 
-                    if (markers_map_data->data = calloc(1, sizeof (data))) {
-                        memcpy(markers_map_data->data, &data, sizeof (data));
+                        if (done && markers_map_data && markers_map_data->data)
+                            memcpy(markers_map_data->data, &data, sizeof (data));
+                        else list_rest(markers_map_name);
                     }
                 }
             }
 
             first = 0;
+
+            for (i = 0; i < out_str_values.size(); i++)
+                out_str_values[i].clear();
+            out_str_values.clear();
 
             free(out_line);
             out_line = NULL;
@@ -214,15 +223,13 @@ static int mapmarkers_load_csv(void)
                 strcmp(find_data.cFileName, "..") == 0)
                 continue;
 
-            char tmp_real[256];
-            sprintf_s(tmp_real, sizeof (tmp_real), "%s\\%s", "Map Markers", find_data.cFileName);
+            char tmp_real_1[256], tmp_real_2[256];
+            sprintf_s(tmp_real_1, sizeof (tmp_real_1), "%s\\%s", "Map Markers", find_data.cFileName);
+            sprintf_s(tmp_real_2, sizeof (tmp_real_2), "%s\\%s\\%s", fs_get_write_dir(), "Map Markers", find_data.cFileName);
 
-            if ((find_data.dwFileAttributes & FILE_ATTRIBUTE_NORMAL   ||
-                 find_data.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE  ||
-                 find_data.dwFileAttributes & FILE_ATTRIBUTE_READONLY ||
-                 find_data.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)) {
-                log_printf("WGCL Operator: Loading map marker file...: %s\n", tmp_real);
-                mapmarkers_load_file(tmp_real);
+            if (file_exists(tmp_real_2)) {
+                log_printf("WGCL Operator: Loading map marker file...: %s\n", tmp_real_1);
+                mapmarkers_load_file(tmp_real_1);
             }
         } while (FindNextFileA(hFind, &find_data));
 

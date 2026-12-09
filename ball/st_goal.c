@@ -517,21 +517,6 @@ static int goal_gui(void)
 
                                 gui_label(ld, "", GUI_SML, 0, 0);
 
-                                /* vvv BEFORE REPLACE vvv */
-
-                                /*for (int j = MAXLVL_SET - 1; j >= 0; j--)
-                                    if ((l = get_level(j)) && level_bonus(l))
-                                    {
-                                        const GLubyte *c = (level_opened(l) ?
-                                                            gui_grn : gui_gry);
-
-                                        gui_label(ld, level_name(l), GUI_SML, c, c);
-                                    }*/
-
-                                /* ^^^ BEFORE REPLACE ^^^ */
-
-                                /* vvv AFTER REPLACE vvv */
-
                                 for (; b_index >= 0; b_index--)
                                 {
                                     if (b_index < 0 || b_count >= 9) break;
@@ -544,8 +529,6 @@ static int goal_gui(void)
 
                                     b_count++;
                                 }
-
-                                /* ^^^ AFTER REPLACE ^^^ */
 
                                 gui_label(ld, "", GUI_SML, 0, 0);
                             }

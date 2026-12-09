@@ -581,8 +581,6 @@ static int level_gui(void)
                 int m = level_master(curr_level());
                 const char *hp = (ln && *ln >= '0' && *ln <= 9) ? "#" : "";
 
-                /* vvv AFTER REPLACE vvv */
-
                 char setattr[MAXSTR], lvlattr[MAXSTR];
 
                 if (t && *t && t[0])
@@ -711,8 +709,6 @@ static int level_gui(void)
                 if (gui_measure(lvlattr, font_size).w > max_w)
                     font_size = font_size == GUI_LRG && gui_measure(lvlattr, font_size).w <= max_w ? GUI_MED :
                                                                                                      GUI_SML;
-
-                /* ^^^ AFTER REPLACE ^^^ */
 
                 gui_title_header(kd, lvlattr,
                                      font_size,

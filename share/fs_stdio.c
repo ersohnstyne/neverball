@@ -14,6 +14,7 @@
 
 #if _WIN32
 #include <Windows.h>
+#include <io.h>
 #elif defined(__linux__) || defined(__MINGW__) || defined(__EMSCRIPTEN__)
 #include <unistd.h>
 #else
@@ -200,7 +201,7 @@ const char *fs_error(void)
 {
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
     char errstr[MAXSTR];
-    strerror_s(errstr, MAXSTR, errno);
+    strerror_s(errstr, sizeof (errstr), errno);
     return errstr;
 #else
     return strerror(errno);
@@ -387,19 +388,6 @@ static List zip_list_files(mz_zip_archive *zip, const char *path)
 
                 if (strcmp(path, dn) == 0)
                 {
-                    /* vvv BEFORE REPLACE vvv */
-                    
-                    /*char* copy = strdup(base_name(file_stat.m_filename));
-                    if (copy)
-                    {
-                        if (!list_push(&list, copy))
-                            free(copy);
-                    }*/
-
-                    /* ^^^ BEFORE REPLACE ^^^ */
-
-                    /* vvv AFTER REPLACE vvv */
-
                     struct dir_item *item = dir_item_new();
 
                     if (!item)
@@ -414,8 +402,6 @@ static List zip_list_files(mz_zip_archive *zip, const char *path)
                         item->path = NULL;
                         dir_item_free(&item);
                     }
-
-                    /* ^^^ AFTER REPLACE ^^^ */
                 }
             }
     }
@@ -427,30 +413,20 @@ static void zip_list_free(List list)
 {
     while (list)
     {
-        /* vvv BEFORE REPLACE vvv */
-
-        /*free(list->data);
-        list->data = NULL;
-        list = list_rest(list);*/
-
-        /* ^^^ BEFORE REPLACE ^^^ */
-
-        /* vvv AFTER REPLACE vvv */
-
         if (list->data)
         {
-            struct dir_item *item = list->data;
+            struct dir_item *item = (struct dir_item *) list->data;
 
-            free(item->path);
-            item->path = NULL;
-            dir_item_free(&item);
+            if (item) {
+                free(item->path);
+                item->path = NULL;
+                dir_item_free(&item);
+            }
 
             list->data = NULL;
         }
 
         list = list_rest(list);
-
-        /* ^^^ AFTER REPLACE ^^^ */
     }
 }
 #endif
@@ -565,30 +541,21 @@ static void free_files(List files)
 {
     while (files)
     {
-        /* vvv BEFORE REPLACE vvv */
-
-        /*free(files->data);
-        files->data = NULL;
-        files = list_rest(files);*/
-
-        /* ^^^ BEFORE REPLACE ^^^ */
-
-        /* vvv AFTER REPLACE vvv */
-
         if (files->data)
         {
-            struct dir_item* item = files->data;
+            struct dir_item *item = (struct dir_item *) files->data;
 
-            free(item->path);
-            item->path = NULL;
-            dir_item_free(&item);
+            if (item)
+            {
+                free(item->path);
+                item->path = NULL;
+                dir_item_free(&item);
+            }
 
             files->data = NULL;
         }
 
         files = list_rest(files);
-
-        /* ^^^ AFTER REPLACE ^^^ */
     }
 }
 

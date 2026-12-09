@@ -238,8 +238,8 @@ static const char *check_unlocked_demo(struct demo *raw_demo)
             case 3: log_errorf("%s: Current level status exceeds level status limit!: Current: GAME_FALL; Limit: GAME_TIME\n", raw_demo->path); break;
         } else
         if (limit == 1) switch (raw_demo->status) {
-            case 1: log_errorf("%s: Current level status exceeds level status limit!: Current: GAME_TIME; Limit: PUTT_GOAL\n", raw_demo->path); break;
-            case 3: log_errorf("%s: Current level status exceeds level status limit!: Current: GAME_FALL; Limit: PUTT_GOAL\n", raw_demo->path); break;
+            case 1: log_errorf("%s: Current level status exceeds level status limit!: Current: GAME_TIME; Limit: GAME_GOAL\n", raw_demo->path); break;
+            case 3: log_errorf("%s: Current level status exceeds level status limit!: Current: GAME_FALL; Limit: GAME_GOAL\n", raw_demo->path); break;
         }
     }
 #endif

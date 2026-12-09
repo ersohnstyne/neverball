@@ -252,7 +252,7 @@ static struct moon_taskloader_info *create_and_link_moon_taskloader_info(void)
     struct moon_taskloader_info *mtli = create_moon_taskloader_info();
 
     if (mtli)
-        moon_taskloader_list = list_cons(mtli, moon_taskloader_list);
+        list_push(&moon_taskloader_list, mtli);
 
     return mtli;
 }

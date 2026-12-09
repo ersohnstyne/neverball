@@ -68,6 +68,8 @@ void queue_free(Queue q)
     assert(queue_empty(q));
 #endif
 
+    while (queue_deq(q));
+
     if (queue_empty(q))
     {
         free(q->head); q->head = NULL;

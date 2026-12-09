@@ -81,12 +81,20 @@ void dir_item_free(struct dir_item **item_ptr)
         {
             // That's a bug.
             log_printf("Potential leak: freeing a dir item with a path\n");
+
+            // Force free path address pointer to be freed the dir item
+            free(item->path);
+            item->path = NULL;
         }
 
         if (item->data)
         {
             // That's also a bug.
             log_printf("Potential leak: freeing a dir item with data\n");
+
+            // Force free data address pointer to be freed the dir item.
+            free(item->data);
+            item->data = NULL;
         }
 
         free(item);
@@ -155,34 +163,7 @@ List dir_list_files(const char *path)
     if ((hFind = FindFirstFileA(out_path, &find_data)) != INVALID_HANDLE_VALUE)
     {
         do {
-            /* vvv BEFORE REPLACE vvv */
-
-            /*char *name;
-
-            if (strcmp(find_data.cFileName, ".")  == 0 ||
-                strcmp(find_data.cFileName, "..") == 0)
-                continue;
-
-            struct stat _buf;
-            char tmp_real[256];
-
-            sprintf_s(tmp_real, sizeof (tmp_real), "%s\\%s", path, find_data.cFileName);
-
-            if (!(name = strdup(find_data.cFileName)))
-                continue;
-
-            if (stat(tmp_real, &_buf) == 0)
-                if (!list_push(&list, name))
-                    free(name);*/
-
-            /* ^^^ BEFORE REPLACE ^^^ */
-
-            /* vvv AFTER REPLACE vvv */
-
             if (strcmp(find_data.cFileName, ".") == 0 || strcmp(find_data.cFileName, "..") == 0)
-                continue;
-
-            if (find_data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
                 continue;
 
             struct dir_item *item = dir_item_new();
@@ -210,8 +191,6 @@ List dir_list_files(const char *path)
 
                 dir_item_free(&item);
             }
-
-            /* ^^^ AFTER REPLACE ^^^ */
         }
         while (FindNextFileA(hFind, &find_data));
 
@@ -219,7 +198,7 @@ List dir_list_files(const char *path)
         hFind = 0;
     }
 #ifndef NDEBUG
-    else log_errorf("Win32 C++: Invalid handle!: %s\\*\n", path);
+    //else log_errorf("Win32 C++: Invalid handle!: %s\\*\n", path);
 #endif
 #else
     DIR *dir;
@@ -229,25 +208,6 @@ List dir_list_files(const char *path)
 
         while ((ent = readdir(dir)))
         {
-            /* vvv BEFORE REPLACE vvv */
-
-            /*char *name;
-
-            if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
-                continue;
-
-            struct dir_item *item = dir_item_new();
-
-            if (!item)
-                continue;
-
-            if (!list_push(&list, name))
-                free(name);*/
-
-            /* ^^^ BEFORE REPLACE ^^^ */
-
-            /* vvv AFTER REPLACE vvv */
-            
             struct dir_item *item = dir_item_new();
 
             if (!item)
@@ -273,8 +233,6 @@ List dir_list_files(const char *path)
 
                 dir_item_free(&item);
             }
-
-            /* ^^^ AFTER REPLACE ^^^ */
         }
 
         closedir(dir);
@@ -291,31 +249,21 @@ void dir_list_free(List list)
 {
     while (list)
     {
-        /* vvv BEFORE REPLACE vvv */
-
-        /*free(list->data);
-        list->data = NULL;
-        list = list_rest(list);*/
-
-        /* ^^^ BEFORE REPLACE ^^^ */
-
-        /* vvv AFTER REPLACE vvv */
-
         if (list->data)
         {
-            struct dir_item *item = list->data;
+            struct dir_item *item = (struct dir_item *) list->data;
 
-            free(item->path);
-            item->path = NULL;
-
-            dir_item_free(&item);
+            if (item)
+            {
+                free(item->path);
+                item->path = NULL;
+                dir_item_free(&item);
+            }
 
             list->data = NULL;
         }
 
         list = list_rest(list);
-
-        /* ^^^ AFTER REPLACE ^^^ */
     }
 }
 

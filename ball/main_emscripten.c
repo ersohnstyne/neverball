@@ -12,10 +12,13 @@
  * General Public License for more details.
  */
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include <stdlib.h>
 
 #include "main_share.h"
-
 #include "networking.h"
 
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
@@ -55,14 +58,6 @@ static void WGCL_CallMain_Real(void)
  * logged in with owned game. - Ersohn Styne
  */
 
-/*void WGCL_CallMain(const char* edition_id)
-{
-    server_policy_init();
-    server_policy_set_d(SERVER_POLICY_EDITION, atoi(edition_id));
-
-    WGCL_CallMain_Real();
-}*/
-
 void WGCL_CallMain(const int edition_id)
 {
     server_policy_init();
@@ -71,7 +66,32 @@ void WGCL_CallMain(const int edition_id)
     WGCL_CallMain_Real();
 }
 
-int main(int argc, char *argv[]) { return main_share(argc, argv); }
+void WGCL_PostUpdateRuntime(void)
+{
+#if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
+    EM_ASM({
+        systemsettings_requireupdate = false;
+
+        window.localStorage.setItem('wgcl_build_date', UTF8ToString($0));
+    }, __DATE__);
+#endif
+}
+
+int main(int argc, char *argv[])
+{
+#if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
+    EM_ASM({
+        var _output_build_date = window.localStorage.getItem('wgcl_build_date');
+
+        if (_output_build_date != undefined && _output_build_date != null)
+            systemsettings_requireupdate = _output_build_date != UTF8ToString($0);
+        else
+            window.localStorage.setItem('wgcl_build_date', UTF8ToString($0));
+    }, __DATE__);
+#endif
+
+    return main_share(argc, argv);
+}
 
 #endif
 

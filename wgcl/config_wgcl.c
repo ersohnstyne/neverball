@@ -680,6 +680,8 @@ void WGCL_SaveGameSystemSettings(void)
 
 void WGCL_TryPrepareSystemUpdate(void)
 {
+    if (curr_state() != &st_null) goto_state(&st_null);
+
 #ifdef __EMSCRIPTEN__
     package_quit();
 #endif

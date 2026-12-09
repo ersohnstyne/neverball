@@ -45,7 +45,6 @@ extern "C" {
 #include "fs.h"
 #include "log.h"
 #include "dir.h"
-<<<<<<< HEAD:share/lang_gettext.c
 #if __cplusplus
 }
 #endif
@@ -57,8 +56,6 @@ extern "C" {
 #include <crtdbg.h>
 #endif
 #endif
-=======
->>>>>>> 88da5e547fd360d6e8bad7aecbd2eb3906dfba57:share/lang.c
 
 /*---------------------------------------------------------------------------*/
 

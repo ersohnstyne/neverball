@@ -42,7 +42,7 @@ Merge two or more brushes into one (if allowed) in the menu "Selection", "CGS", 
 
 One may also substract, but exercise caution with this feature as it can do strange things, particularly with curves.
 
-Please refer to the [Editing recommendations](Editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
+Please refer to the [Editing recommendations](editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
 
 ## Textures
 
@@ -62,7 +62,7 @@ Increase/decrease the texture's size by adjusting the 'scale' value.
 
 The increment values are the numbers increased/decreased when clicking on the arrows.
 
-It is recommended to align brushes to the grid for easier texture placement. See [Editing recommendations](Editing.md) for details about texture placement.
+It is recommended to align brushes to the grid for easier texture placement. See [Editing recommendations](editing.md) for details about texture placement.
 
 See [Adding Material](Material.md) section if you want create new textures.
 
@@ -185,6 +185,7 @@ If you want your level sets to appear side by side in-game, avoid using your lev
 
 A level shot is a screen-shot of a level without the ball or any coins visible. It is used to preview a level in the level selection screen. There are two ways to acquire a level shot: per level, and per set.
 
+<<<<<<< HEAD
 If you take the per-level approach, you must follow these two rules:
 
   * set your game window to a 4:3 aspect ratio prior to taking any screenshots
@@ -195,11 +196,15 @@ Per-set level shots do both of these for your automatically.
 To acquire a single level shot, press `F10` at the level's intro screen. This will clear the HUD and all entities. Then, press `F12` to take a screen-shot normally. Rename the screen-shot as needed and resize it to a power-of-two width and height.
 
 TTo capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under *~/.neverball/Screenshots/shot-{set_id}*.
+=======
+If you take the per-level approach, you must follow these two rules :
 
-_NOTE: If the SOL file has the name "sol/foo.sol" then the resulting screen-shot will have the name "sol/foo.bmp". Thus, if your normal screen-shot directory is your home directory, you must ensure that $(HOME)/sol exists and that the level shots may be written there._
+  * set your game window to a 4:3 aspect ratio prior to taking any screenshots 
+  * once taken, resize your screenshots to a power-of-two width and height
+>>>>>>> 9066b1c3261fabafc90060c90162a6cd30915feb
 
-To appear properly in level selection screen, a level shot must have power-of-two size. Screen-shots generally don't, thus they must be non-uniformly scaled. 256x256 in jpg format is recommended. Both the size and format of the image are optional. 
+Per-set level shots do both of these for your automatically.
 
-The author uses the following ImageMagick command to convert an entire set of level shots to jpg. 
+To acquire a single level shot, press `F10` at the level's intro screen. This will clear the HUD and all entities. Then, press `F12` to take a screen-shot normally. Rename the screen-shot as needed and resize it to a power-of-two width and height. 
 
-    mogrify -resize 256x256! -format jpg -quality 95 *.png
+To capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under *~/.neverball/Screenshots/shot-{set_id}*.

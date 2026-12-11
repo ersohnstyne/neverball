@@ -15,8 +15,8 @@ Some important differences are as follows:
   * Neverball maps need not be closed. Neverball environments are generally entirely visible all of the time, so all the attention paid to visibility by Quake becomes unnecessary. Maps don't leak. 
   * Brushes are referred to as "lumps". They may overlap. In fact, it is sometimes advantageous to overlap lumps. 
   * Shaders do not modify geometry. The textures you apply are the textures that appear in Neverball. 
-  * No curves. Neverball physics doesn't consider them. See [Curve.c](Curve.md) for info on generating curves in Radiant.
-  * Most of Quake's entities are meaningless in Neverball. A few of them are used, but in modified form. See [Entities](Entities.md). 
+  * No curves. Neverball physics doesn't consider them. See [Curve.c](curve.md) for info on generating curves in Radiant.
+  * Most of Quake's entities are meaningless in Neverball. A few of them are used, but in modified form. See [Entities](entities.md). 
   * No lights. All lighting is dynamic.
 
 ## Creating Brushes
@@ -68,7 +68,7 @@ See [Adding Material](Material.md) section if you want create new textures.
 
 ## Entities
 
-Create [entities](Entities.md) with a right click in the desired location, then select the entity name from the contextual menu.
+Create [entities](entities.md) with a right click in the desired location, then select the entity name from the contextual menu.
 
 Press `N` to open the entities menu, and set up your entity; to add a key, type its name, its value and press enter.
 
@@ -154,7 +154,7 @@ Neverball levels are organized into sets which are defined in .txt files in the 
     +--- map-back/                 (animated backgrounds)
     |
     +--- shot-name_of_the_set/     (screenshots)
-
+    
 ### Set file
 
 To create a level set, you must create a set file.
@@ -185,9 +185,16 @@ If you want your level sets to appear side by side in-game, avoid using your lev
 
 A level shot is a screen-shot of a level without the ball or any coins visible. It is used to preview a level in the level selection screen. There are two ways to acquire a level shot: per level, and per set.
 
-To acquire a single level shot, press F12 at the level's intro screen. This will clear the HUD and all entities. Then, press F10 to take a screen-shot normally. Rename the screen-shot as needed and prepare it as described below. 
+If you take the per-level approach, you must follow these two rules:
 
-To capture level shots for an entire set, go to the set's selection screen and press F12. This will iterate through all levels and automatically take a screen-shot of each. The resulting BMP files will have the same name as the source SOL file as listed in the levels.txt file. 
+  * set your game window to a 4:3 aspect ratio prior to taking any screenshots
+  * once taken, reaize your screenshots to a power-of-two width and height
+
+Per-set level shots do both of these for your automatically.
+
+To acquire a single level shot, press `F10` at the level's intro screen. This will clear the HUD and all entities. Then, press `F12` to take a screen-shot normally. Rename the screen-shot as needed and resize it to a power-of-two width and height.
+
+TTo capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under *~/.neverball/Screenshots/shot-{set_id}*.
 
 _NOTE: If the SOL file has the name "sol/foo.sol" then the resulting screen-shot will have the name "sol/foo.bmp". Thus, if your normal screen-shot directory is your home directory, you must ensure that $(HOME)/sol exists and that the level shots may be written there._
 

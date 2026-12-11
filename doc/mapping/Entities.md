@@ -219,7 +219,7 @@ For portability, all filenames should use the "/" (forward slash) character as t
 
 ## info_null
 
-The *info_null* entity defines an animated billboard. Billboards are fundamental in the creation of backgrounds and ball skins, and are used to add visual details to a level. A description of *info_null* is available in the [background documentation](Backgrounds.md).
+The *info_null* entity defines an animated billboard. Billboards are fundamental in the creation of backgrounds and ball skins, and are used to add visual details to a level. A description of *info_null* is available in the [background documentation](backgrounds.md).
 
 Key     | Description
 --------|------------

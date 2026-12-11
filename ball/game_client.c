@@ -519,7 +519,8 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
 
     while (st_global_animating());
 
-    char *back_name = "", *grad_name = "";
+    const char *back_name = "", *grad_name = "";
+    int i;
 
     /* Load SOL/SOLX data. */
 
@@ -619,7 +620,7 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
     version.x = 0;
     version.y = 0;
 
-    for (int i = 0; i < gd.vary.base->dc; i++)
+    for (i = 0; i < gd.vary.base->dc; i++)
     {
         char *k = gd.vary.base->av + gd.vary.base->dv[i].ai;
         char *v = gd.vary.base->av + gd.vary.base->dv[i].aj;
@@ -674,13 +675,30 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
 
     /* Initialize background. */
 
-    back_init(grad_name);
-
     if (!sol_load_full(&gd.back, back_name, 0)) {
         sol_free_vary(&gd.vary);
         game_base_free(&client_base, NULL);
         return (gd.state = 0);
     }
+    
+    if (!(grad_name && *grad_name))
+        for (i = 0; i < gd.back.base.dc; ++i)
+        {
+            const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
+            const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
+
+            if (strcmp(k, "grad"))
+                grad_name = v;
+        }
+
+    if (grad_filename) {
+        free(grad_filename);
+        grad_filename = NULL;
+    }
+
+    grad_filename = strdup(grad_name);
+
+    back_init(grad_name);
 
     /* Initialize lighting. */
 
@@ -736,7 +754,8 @@ static struct game_base client_base;
 
 int game_client_init(const char *file_name)
 {
-    char *back_name = "", *grad_name = "";
+    const char *back_name = "", *grad_name = "";
+    int i;
 
     /*
      * --- CHECKPOINT DATA ---
@@ -859,7 +878,7 @@ int game_client_init(const char *file_name)
     version.x = 0;
     version.y = 0;
 
-    for (int i = 0; i < gd.vary.base->dc; i++)
+    for (i = 0; i < gd.vary.base->dc; i++)
     {
         char *k = gd.vary.base->av + gd.vary.base->dv[i].ai;
         char *v = gd.vary.base->av + gd.vary.base->dv[i].aj;
@@ -916,6 +935,22 @@ int game_client_init(const char *file_name)
 
     /* Initialize background. */
 
+    if (!sol_load_full(&gd.back, back_name, 0)) {
+        //sol_free_vary(&gd.vary);
+        //game_base_free(&client_base, NULL);
+        //return (gd.state = 0);
+    }
+
+    if (!(grad_name && *grad_name))
+        for (i = 0; i < gd.back.base.dc; ++i)
+        {
+            const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
+            const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
+
+            if (strcmp(k, "grad"))
+                grad_name = v;
+        }
+
     if (grad_filename) {
         free(grad_filename);
         grad_filename = NULL;
@@ -924,12 +959,6 @@ int game_client_init(const char *file_name)
     grad_filename = strdup(grad_name);
 
     back_init(grad_name);
-
-    if (!sol_load_full(&gd.back, back_name, 0)) {
-        //sol_free_vary(&gd.vary);
-        //game_base_free(&client_base, NULL);
-        //return (gd.state = 0);
-    }
 
     /* Initialize lighting. */
 

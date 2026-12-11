@@ -564,6 +564,9 @@ endif
 endif
 endif
 
+ALL_CFLAGS   += -DNB_HAVE_PB_BOTH=0
+ALL_CPPFLAGS += -DNB_HAVE_PB_BOTH=0
+
 #------------------------------------------------------------------------------
 
 ifeq ($(PLATFORM),mingw)

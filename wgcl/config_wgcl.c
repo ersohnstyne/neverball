@@ -678,12 +678,102 @@ void WGCL_SaveGameSystemSettings(void)
 
 /*---------------------------------------------------------------------------*/
 
+#if NB_HAVE_PB_BOTH==1
+#define NB_PB_BASEPACKAGE_TARGET_FILENAME "base-pennyball"
+#else
+#define NB_PB_BASEPACKAGE_TARGET_FILENAME "base-neverball"
+#endif
+
 void WGCL_TryPrepareSystemUpdate(void)
 {
     if (curr_state() != &st_null) goto_state(&st_null);
 
 #ifdef __EMSCRIPTEN__
+    /* First things first, quit package first. */
+
     package_quit();
+
+    const char path_name[5][256] = {
+        "Campaign",
+        "DLC",
+        "Replays"
+        "Scores",
+        "Screenshots"
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        char userdir_path[256];
+        char file_attr[256];
+
+#if ENABLE_OPENDRIVEAPI!=0
+        sprintf_s(userdir_path, sizeof (userdir_path), "%s/%s", fs_get_write_dir(), path_name[i]);
+
+        OpenDriveAPI_PDIR          dir;
+        struct OpenDriveAPI_DirEnt ent;
+
+        if ((dir = opendriveapi_opendir(userdir_path, &ent)))
+        {
+            while ((opendriveapi_readdir(dir, &ent)) != 0)
+            {
+                if (strcmp(ent.dir_ent_d_name, ".") == 0 || strcmp(ent.dir_ent_d_name, "..") == 0)
+                    continue;
+
+                if (strstr(ent.dir_ent_d_name, NB_PB_BASEPACKAGE_TARGET_FILENAME)) {
+#if _WIN32 && _MSC_VER
+                    sprintf_s(file_attr, sizeof (file_attr), "%s\\%s", path_name[i], ent.dir_ent_d_name);
+#else
+                    sprintf(file_attr, "%s/%s", path_name[i], ent.dir_ent_d_name);
+#endif
+                    fs_remove(file_attr);
+                }
+            }
+            opendriveapi_closedir(dir);
+        }
+#elif _WIN32 && _MSC_VER
+        sprintf_s(userdir_path, sizeof (userdir_path), "%s\\%s\\*", fs_get_write_dir(), path_name[i]);
+
+        WIN32_FIND_DATAA find_data;
+        HANDLE hFind;
+
+        if ((hFind = FindFirstFileA(userdir_path, &find_data)) != INVALID_HANDLE_VALUE)
+        {
+            do {
+                if (strcmp(find_data.cFileName, ".") == 0 ||
+                    strcmp(find_data.cFileName, "..") == 0)
+                    continue;
+
+                if (strstr(find_data.cFileName, NB_PB_BASEPACKAGE_TARGET_FILENAME)) {
+                    sprintf_s(file_attr, sizeof (file_attr), "%s\\%s", path_name[i], find_data.cFileName);
+                    fs_remove(file_attr);
+                }
+            } while (FindNextFileA(hFind, &find_data));
+
+            FindClose(hFind);
+            hFind = 0;
+        }
+#else
+        sprintf(userdir_path, "%s/%s", fs_get_write_dir(), path_name[i]);
+
+        DIR *dir;
+        if ((dir = opendir(userdir_path)))
+        {
+            struct dirent *ent;
+
+            while ((ent = readdir(dir)))
+            {
+                if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+                    continue;
+
+                if (strstr(ent->d_name, NB_PB_BASEPACKAGE_TARGET_FILENAME)) {
+                    sprintf(file_attr, "%s/%s", path_name[i], ent->d_name);
+                    fs_remove(file_attr);
+                }
+            }
+            closedir(dir);
+        }
+#endif
+    }
 #endif
 }
 

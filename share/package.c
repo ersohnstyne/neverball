@@ -196,6 +196,7 @@ static void unmount_duplicate_local_packages(const struct local_package *keep_lp
         if (test_lpkg != keep_lpkg && strcmp(test_lpkg->id, keep_lpkg->id) == 0)
         {
             unmount_package_file(test_lpkg->filename);
+            fs_remove(test_lpkg->filename);
             free_local_package(&test_lpkg);
 
             l->data = NULL;

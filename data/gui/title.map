@@ -5,12 +5,8 @@
 "version" "2.1"
 "shot" "shot-medium/title.jpg"
 "song" "bgm/title.ogg"
-<<<<<<< HEAD
 "back" "map-back/premium.sol"
 "grad" "back/premium.png"
-=======
-"back" "map-back/jupiter.sol"
->>>>>>> 9066b1c3261fabafc90060c90162a6cd30915feb
 "coin_hs" "40 28"
 "time_hs" "1200 2000"
 "goal_hs" "1750 4000"

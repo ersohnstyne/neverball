@@ -513,15 +513,12 @@ static struct game_base client_base;
 
 int game_client_load_moon_taskloader(void *data, void *execute_data)
 {
-<<<<<<< HEAD
     struct game_moon_taskloader_info *mtli = (struct game_moon_taskloader_info *) execute_data;
 
     if (!mtli) return 0;
 
     while (st_global_animating());
 
-=======
->>>>>>> 9066b1c3261fabafc90060c90162a6cd30915feb
     const char *back_name = "", *grad_name = "";
     int i;
 
@@ -678,7 +675,6 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
 
     /* Initialize background. */
 
-<<<<<<< HEAD
     if (!sol_load_full(&gd.back, back_name, 0)) {
         sol_free_vary(&gd.vary);
         game_base_free(&client_base, NULL);
@@ -703,9 +699,6 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
     grad_filename = strdup(grad_name);
 
     back_init(grad_name);
-=======
-    sol_load_full(&gd.back, back_name, 0);
->>>>>>> 9066b1c3261fabafc90060c90162a6cd30915feb
 
     if (!(grad_name && *grad_name))
         for (i = 0; i < gd.back.base.dc; ++i)

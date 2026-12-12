@@ -46,4 +46,8 @@ case "$TAG" in
 esac
 
 gh release create "${ARGS[@]}"
+<<<<<<< HEAD
 git push origin "refs/tags/${TAG}"
+=======
+git push origin "refs/tags/${TAG}"
+>>>>>>> 32d5d42af68d2c1111dd48a04bda8316a9181970

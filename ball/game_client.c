@@ -518,8 +518,8 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
     if (!mtli) return 0;
 
     while (st_global_animating());
-
-    const char *back_name = "", *grad_name = "";
+    
+    const char *back_name = "", *grad_name_override = "", *grad_name_fallback = "";
     int i;
 
     /* Load SOL/SOLX data. */
@@ -625,8 +625,8 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
         char *k = gd.vary.base->av + gd.vary.base->dv[i].ai;
         char *v = gd.vary.base->av + gd.vary.base->dv[i].aj;
 
-        if (strcmp(k, "back") == 0) back_name = v;
-        if (strcmp(k, "grad") == 0) grad_name = v;
+        if (strcmp(k, "back") == 0) back_name          = v;
+        if (strcmp(k, "grad") == 0) grad_name_override = v;
 
         if (strcmp(k, "version") == 0)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
@@ -681,14 +681,14 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
         return (gd.state = 0);
     }
     
-    if (!(grad_name && *grad_name))
+    if (!(grad_name_override && *grad_name_override))
         for (i = 0; i < gd.back.base.dc; ++i)
         {
             const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
             const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
 
             if (strcmp(k, "grad"))
-                grad_name = v;
+                grad_name_fallback = v;
         }
 
     if (grad_filename) {
@@ -696,21 +696,22 @@ int game_client_load_moon_taskloader(void *data, void *execute_data)
         grad_filename = NULL;
     }
 
-    grad_filename = strdup(grad_name);
+    /* Also check if it's in there! */
 
-    back_init(grad_name);
+    if (fs_exists(grad_name_override))
+    {
+        /* Override from level map */
 
-    if (!(grad_name && *grad_name))
-        for (i = 0; i < gd.back.base.dc; ++i)
-        {
-            const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
-            const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
+        grad_filename = strdup(grad_name_override);
+        back_init(grad_name_override);
+    }
+    else
+    {
+        /* Use fallback from map-back */
 
-            if (strcmp(k, "grad") == 0)
-                grad_name = v;
-        }
-
-    back_init(grad_name);
+        grad_filename = strdup(grad_name_fallback);
+        back_init(grad_name_fallback);
+    }
 
     /* Initialize lighting. */
 
@@ -766,7 +767,7 @@ static struct game_base client_base;
 
 int game_client_init(const char *file_name)
 {
-    const char *back_name = "", *grad_name = "";
+    const char *back_name = "", *grad_name_override = "", *grad_name_fallback = "";
     int i;
 
     /*
@@ -895,8 +896,8 @@ int game_client_init(const char *file_name)
         char *k = gd.vary.base->av + gd.vary.base->dv[i].ai;
         char *v = gd.vary.base->av + gd.vary.base->dv[i].aj;
 
-        if (strcmp(k, "back") == 0) back_name = v;
-        if (strcmp(k, "grad") == 0) grad_name = v;
+        if (strcmp(k, "back") == 0) back_name          = v;
+        if (strcmp(k, "grad") == 0) grad_name_override = v;
 
         if (strcmp(k, "version") == 0)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
@@ -953,14 +954,14 @@ int game_client_init(const char *file_name)
         //return (gd.state = 0);
     }
 
-    if (!(grad_name && *grad_name))
+    if (!(grad_name_override && *grad_name_override))
         for (i = 0; i < gd.back.base.dc; ++i)
         {
             const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
             const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
 
             if (strcmp(k, "grad"))
-                grad_name = v;
+                grad_name_fallback = v;
         }
 
     if (grad_filename) {
@@ -968,9 +969,22 @@ int game_client_init(const char *file_name)
         grad_filename = NULL;
     }
 
-    grad_filename = strdup(grad_name);
+    /* Also check if it's in there! */
 
-    back_init(grad_name);
+    if (fs_exists(grad_name_override))
+    {
+        /* Override from level map */
+
+        grad_filename = strdup(grad_name_override);
+        back_init(grad_name_override);
+    }
+    else
+    {
+        /* Use fallback from map-back */
+
+        grad_filename = strdup(grad_name_fallback);
+        back_init(grad_name_fallback);
+    }
 
     /* Initialize lighting. */
 

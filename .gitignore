@@ -31,7 +31,9 @@ autosave
 /locale
 
 # Legacy documentation files
+doc/install.txt
 doc/manual.txt
+!doc/install.md
 !doc/manual.md
 
 # Compiled campaign and custom mappers

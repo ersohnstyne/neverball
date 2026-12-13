@@ -964,6 +964,9 @@ desktops : $(DESKTOPS)
 
 TEST_TARG := tests/test$(X)
 
+# Exclude mapc's main() and objects already compiled directly in TEST_SRCS.
+TEST_MAPC_OBJS := $(filter-out share/mapc.o share/array.o share/common.o share/list.o share/vec3.o,$(MAPC_OBJS))
+
 TEST_SRCS := \
 	tests/test_main.c \
 	tests/test_array.c \
@@ -972,6 +975,7 @@ TEST_SRCS := \
 	tests/test_common.c \
 	tests/test_level.c \
 	tests/test_solid.c \
+	tests/test_mapc.c \
 	share/array.c \
 	share/common.c \
 	share/queue.c \
@@ -980,12 +984,15 @@ TEST_SRCS := \
 	share/solid_all.c \
 	share/solid_vary.c \
 	ball/level.c
-
-$(TEST_TARG) : $(TEST_SRCS)
-	$(CC) $(ALL_CFLAGS) -lshare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS)
+	
+$(TEST_TARG) : $(TEST_SRCS) $(TEST_MAPC_OBJS)
+	$(CC) $(ALL_CFLAGS) -lshare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS) $(MAPC_LIBS)
 
 test : $(TEST_TARG)
 	./$(TEST_TARG)
+	
+check-entities :
+	python3 scripts/check-entities.py
 
 clean-src :
 	@$(RM) $(BALL_TARG) $(PUTT_TARG) $(MAPC_TARG)
@@ -1044,7 +1051,7 @@ web-serve : web
 
 #------------------------------------------------------------------------------
 
-.PHONY : ball putt mapc publish test sols csols locales desktops clean-src clean-sols clean test web-web-serve bg-data bg-web bg-install
+.PHONY : all sols csols locales desktops clean-src clean test check-entities web web-serve bg-data bg-web bg-install
 
 -include $(BALL_DEPS) $(PUTT_DEPS) $(MAPC_DEPS) $(wildcard tests/*.d)
 

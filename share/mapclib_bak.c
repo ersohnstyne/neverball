@@ -477,7 +477,7 @@ int mapc_init(struct mapc_context **ctx_ptr)
     ctx->opt_file = NULL;
     ctx->opt_data = NULL;
     ctx->opt_debug_paths = 0;
-    ctx->opt_modelscale = 1;
+    ctx->opt_modelscale = 64;
 
 #if ENABLE_RADIANT_CONSOLE
     ctx->bcast_socket = NULL;
@@ -1927,6 +1927,118 @@ static void parse_angles(const char *val, float out_e[4])
     q_nrm(out_e, e);
 }
 
+/*
+ * Collects new and legacy path keys so precedence is independent of key order.
+ */
+struct path_targets
+{
+    const char *path;
+    const char *path_rot;
+    const char *legacy_path;
+    const char *legacy_path_rot;
+    const char *legacy_path_key;
+    const char *legacy_path_rot_key;
+};
+
+/*
+ * shifted=1 when "target" has another role, shifting legacy paths to target2/target3.
+ */
+static int parse_path_targets(struct path_targets* pt,
+    const char* k, const char* v, int shifted)
+{
+    if (strcmp(k, "target_path") == 0)
+    {
+        pt->path = v;
+        return 1;
+    }
+
+    if (strcmp(k, "target_path_rot") == 0)
+    {
+        pt->path_rot = v;
+        return 1;
+    }
+
+    if (!shifted)
+    {
+        if (strcmp(k, "target") == 0 || strcmp(k, "target1") == 0)
+        {
+            pt->legacy_path = v;
+            pt->legacy_path_key = k;
+            return 1;
+        }
+
+        if (strcmp(k, "target2") == 0)
+        {
+            pt->legacy_path_rot = v;
+            pt->legacy_path_rot_key = k;
+            return 1;
+        }
+    }
+    else
+    {
+        if (strcmp(k, "target2") == 0)
+        {
+            pt->legacy_path = v;
+            pt->legacy_path_key = k;
+            return 1;
+        }
+
+        if (strcmp(k, "target3") == 0)
+        {
+            pt->legacy_path_rot = v;
+            pt->legacy_path_rot_key = k;
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+ * Prefers target_path/target_path_rot over legacy keys and warns when both are set.
+ */
+static void select_path_targets(struct mapc_context *ctx,
+                                 const struct path_targets *pt,
+                                 const char *classname,
+                                 const char **out_path,
+                                 const char **out_path_rot)
+{
+    if (pt->path && pt->legacy_path)
+    {
+        char buf[MAXSTR];
+
+#if _WIN32
+        snprintf(buf, sizeof (buf),
+                 "%s: warning MAPCW: both \"%s\" and \"target_path\" set, using \"target_path\"\n",
+                 classname, pt->legacy_path_key);
+#else
+        snprintf(buf, sizeof (buf),
+                 "%s: both \"%s\" and \"target_path\" set, using \"target_path\"\n",
+                 classname, pt->legacy_path_key);
+#endif
+        MAPC_LOG_WARNING(ctx, buf);
+    }
+
+    if (pt->path_rot && pt->legacy_path_rot)
+    {
+        char buf[MAXSTR];
+
+#if _WIN32
+        snprintf(buf, sizeof (buf),
+                 "%s: warning MAPCW: both \"%s\" and \"target_path_rot\" set, using \"target_path_rot\"\n",
+                 classname, pt->legacy_path_key);
+#else
+        snprintf(buf, sizeof (buf),
+                 "%s: both \"%s\" and \"target_path_rot\" set, using \"target_path_rot\"\n",
+                 classname, pt->legacy_path_rot_key);
+#endif
+        MAPC_LOG_WARNING(ctx, buf);
+    }
+
+    *out_path = pt->path ? pt->path : pt->legacy_path;
+    *out_path_rot = pt->path_rot ? pt->path_rot : pt->legacy_path_rot;
+}
+
 static void make_path(struct mapc_context *ctx,
                       char k[][MAXSTR],
                       char v[][MAXSTR], int c)
@@ -1936,6 +2048,9 @@ static void make_path(struct mapc_context *ctx,
 #endif
     struct s_base *fp = &ctx->file;
     int i, pi = incp(ctx);
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     struct b_path *pp = fp->pv + pi;
 
@@ -1957,17 +2072,7 @@ static void make_path(struct mapc_context *ctx,
         if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
             make_ref(ctx, SYM_PATH, v[i], &pp->pi);
 
-        if (strcmp(k[i], "target2") == 0)
-        {
-            make_ref(ctx, SYM_PATH, v[i], &pp->p0);
-            pp->fl |= P_PARENTED;
-        }
-
-        if (strcmp(k[i], "target3") == 0)
-        {
-            make_ref(ctx, SYM_PATH, v[i], &pp->p1);
-            pp->fl |= P_PARENTED;
-        }
+        parse_path_targets(&pt, k[i], v[i], 1);
 
         if (strcmp(k[i], "state") == 0)
             pp->f = atoi(v[i]);
@@ -2025,6 +2130,20 @@ static void make_path(struct mapc_context *ctx,
             parse_angles(v[i], pp->e);
             pp->fl |= P_ORIENTED;
         }
+    }
+
+    select_path_targets(ctx, &pt, "path_corner", &path, &path_rot);
+
+    if (path)
+    {
+        make_ref(ctx, SYM_PATH, path, &pp->p0);
+        pp->fl |= P_PARENTED;
+    }
+
+    if (path_rot)
+    {
+        make_ref(ctx, SYM_PATH, path_rot, &pp->p0);
+        pp->fl |= P_PARENTED;
     }
 }
 
@@ -2084,6 +2203,10 @@ static void make_body(struct mapc_context *ctx,
     float z = 0.f;
 
     struct b_body *bp = fp->bv + bi;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
+    const char *classname = "func_train";
 
     bp->p0 = -1;
     bp->p1 = -1;
@@ -2092,13 +2215,17 @@ static void make_body(struct mapc_context *ctx,
 
     for (i = 0; i < c; i++)
     {
-        if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &bp->p0);
+        if (strcmp(k[i], "classname") == 0)
+            classname = v[i];
 
-        else if (strcmp(k[i], "target2") == 0)
+        /* Skip make_dict fallback so worldspawn does not store path keys. */
+        if (parse_path_targets(&pt, k[i], v[i], 0))
+            continue;
+
+        if (strcmp(k[i], "target2") == 0)
             make_ref(ctx, SYM_PATH, v[i], &bp->p1);
 
-        else if (strcmp(k[i], "material") == 0)
+        if (strcmp(k[i], "material") == 0)
             mi = read_mtrl(ctx, v[i]);
 
         else if (strcmp(k[i], "model") == 0)
@@ -2114,6 +2241,13 @@ static void make_body(struct mapc_context *ctx,
         else if (ctx->read_dict_entries && strcmp(k[i], "classname") != 0)
             make_dict(ctx, k[i], v[i]);
     }
+
+    select_path_targets(ctx, &pt, classname, &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &bp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &bp->p1);
 
     bp->l0 = l0;
     bp->lc = fp->lc - l0;
@@ -2148,10 +2282,10 @@ static void make_model(struct mapc_context *ctx,
     int has_e = 0;
     int has_angles = 0;
 
-    int has_target = 0;
-    int has_target2 = 0;
-    char target[MAXSTR] = "";
-    char target2[MAXSTR] = "";
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
+
     char model[MAXSTR] = "";
 
     float x = 0.f;
@@ -2160,17 +2294,10 @@ static void make_model(struct mapc_context *ctx,
 
     for (i = 0; i < c; i++)
     {
-        if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
-        {
-            SAFECPY(target, v[i]);
-            has_target = 1;
-        }
-        else if (strcmp(k[i], "target2") == 0)
-        {
-            SAFECPY(target2, v[i]);
-            has_target2 = 1;
-        }
-        else if (strcmp(k[i], "material") == 0)
+        if (parse_path_targets(&pt, k[i], v[i], 0))
+            continue;
+
+        if (strcmp(k[i], "material") == 0)
         {
             mi = read_mtrl(ctx, v[i]);
         }
@@ -2208,13 +2335,15 @@ static void make_model(struct mapc_context *ctx,
     if (!*model)
         return;
 
+    select_path_targets(ctx, &pt, "misc_model", &path, &path_rot);
+
     read_obj(ctx, model, mi);
 
     p[0] = +x / SCALE;
     p[1] = +z / SCALE;
     p[2] = -y / SCALE;
 
-    if (has_target)
+    if (path)
     {
         int bi = incb(ctx);
         struct b_body *bp = fp->bv + bi;
@@ -2227,9 +2356,10 @@ static void make_model(struct mapc_context *ctx,
         bp->g0 = fp->ic;
         bp->gc = fp->gc - g0;
 
-        make_ref(ctx, SYM_PATH, target, &bp->p0);
-        if (has_target2)
-            make_ref(ctx, SYM_PATH, target2, &bp->p1);
+        make_ref(ctx, SYM_PATH, path, &bp->p0);
+
+        if (path_rot)
+            make_ref(ctx, SYM_PATH, path_rot, &bp->p0);
 
         for (i = 0; i < bp->gc; i++)
             fp->iv[inci(ctx)] = g0++;
@@ -2283,6 +2413,10 @@ static void make_item(struct mapc_context *ctx,
     int i, hi = inch(ctx);
 
     struct b_item *hp = fp->hv + hi;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
+    const char *classname = "item";
 
     hp->p[0] = 0.f;
     hp->p[1] = 0.f;
@@ -2297,6 +2431,8 @@ static void make_item(struct mapc_context *ctx,
     {
         if (strcmp(k[i], "classname") == 0)
         {
+            classname = v[i];
+
             if (strcmp(v[i], "light") == 0 ||
                 strcmp(v[i], "item_coin") == 0)
                 hp->t = ITEM_COIN;
@@ -2331,18 +2467,21 @@ static void make_item(struct mapc_context *ctx,
             hp->p[2] = -y / SCALE;
         }
 
-        if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &hp->p0);
+        parse_path_targets(&pt, k[i], v[i], 0);
 
-        else if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &hp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->item_e[hi]);
             ctx->item_has_e[hi] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt, classname, &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &hp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &hp->p0);
 
     if (hp->t == ITEM_COIN && hp->n == 0)
         hp->n = 1;
@@ -2359,6 +2498,9 @@ static void make_bill(struct mapc_context *ctx,
     int i, ri = incr(ctx);
 
     struct b_bill *rp = fp->rv + ri;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     memset(rp, 0, sizeof (struct b_bill));
     rp->t = 1.0f;
@@ -2428,18 +2570,21 @@ static void make_bill(struct mapc_context *ctx,
             rp->p[2] = -y / SCALE;
         }
 
-        if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &rp->p0);
+        parse_path_targets(&pt, k[i], v[i], 0);
 
-        else if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &rp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->bill_e[ri]);
             ctx->bill_has_e[ri] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt, "info_null", &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &rp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &rp->p1);
 }
 
 static void make_goal(struct mapc_context *ctx,
@@ -2453,6 +2598,9 @@ static void make_goal(struct mapc_context *ctx,
     int i, zi = incz(ctx);
 
     struct b_goal *zp = fp->zv + zi;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     zp->p[0] = 0.f;
     zp->p[1] = 0.f;
@@ -2489,18 +2637,23 @@ static void make_goal(struct mapc_context *ctx,
             zp->p[2] = -(y)                      / SCALE;
         }
 
-        if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &zp->p0);
+        parse_path_targets(&pt, k[i], v[i], 0);
 
-        else if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &zp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->goal_e[zi]);
             ctx->goal_has_e[zi] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt,
+                         is_legacy ? "info_player_deathmatch" : "game_goal",
+                         &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &zp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &zp->p1);
 
     if (!is_legacy && !ctx->goal_has_e[zi])
     {
@@ -2560,6 +2713,9 @@ static void make_jump(struct mapc_context *ctx,
     int i, ji = incj(ctx);
 
     struct b_jump *jp = fp->jv + ji;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     jp->p[0] = 0.f;
     jp->p[1] = 0.f;
@@ -2602,18 +2758,23 @@ static void make_jump(struct mapc_context *ctx,
             jp->p[2] = -y / SCALE;
         }
 
-        if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &jp->p0);
+        parse_path_targets(&pt, k[i], v[i], 1);
 
-        if (strcmp(k[i], "target3") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &jp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->jump_e[ji]);
             ctx->jump_has_e[ji] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt,
+                         is_legacy ? "target_teleporter" : "game_jump",
+                         &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &jp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &jp->p1);
 
     if (!is_legacy && !ctx->jump_has_e[ji])
     {
@@ -2632,6 +2793,9 @@ static void make_swch(struct mapc_context *ctx,
     int i, xi = incx(ctx);
 
     struct b_swch *xp = fp->xv + xi;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     xp->p[0] = 0.f;
     xp->p[1] = 0.f;
@@ -2688,18 +2852,23 @@ static void make_swch(struct mapc_context *ctx,
             xp->p[2] = -y / SCALE;
         }
 
-        if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &xp->p0);
+        parse_path_targets(&pt, k[i], v[i], 1);
 
-        else if (strcmp(k[i], "target3") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &xp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->swch_e[xi]);
             ctx->swch_has_e[xi] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt,
+                         is_legacy ? "info_camp" : "game_switch",
+                         &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &xp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &xp->p1);
 
     if (!is_legacy && !ctx->swch_has_e[xi])
     {
@@ -2838,6 +3007,9 @@ static void make_chkp(struct mapc_context *ctx,
     int i, ci = incc(ctx);
 
     struct b_chkp *cp = fp->cv + ci;
+    struct path_targets pt = { 0 };
+    const char *path = NULL;
+    const char *path_rot = NULL;
 
     cp->p[0] = 0.f;
     cp->p[1] = 0.f;
@@ -2874,18 +3046,23 @@ static void make_chkp(struct mapc_context *ctx,
             cp->p[2] = -(y) / SCALE;
         }
 
-        if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &cp->p0);
+        parse_path_targets(&pt, k[i], v[i], 1);
 
-        else if (strcmp(k[i], "target3") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &cp->p1);
-
-        else if (strcmp(k[i], "angles") == 0)
+        if (strcmp(k[i], "angles") == 0)
         {
             parse_angles(v[i], ctx->chkp_e[ci]);
             ctx->chkp_has_e[ci] = 1;
         }
     }
+
+    select_path_targets(ctx, &pt,
+                         is_legacy ? "info_player_checkpoint" : "game_checkpoint",
+                         &path, &path_rot);
+
+    if (path)
+        make_ref(ctx, SYM_PATH, path, &cp->p0);
+    if (path_rot)
+        make_ref(ctx, SYM_PATH, path_rot, &cp->p1);
 
     if (!is_legacy && !ctx->chkp_has_e[ci])
     {
@@ -3306,7 +3483,7 @@ static void read_map(struct mapc_context *ctx, fs_file fin)
         if (t == T_BEG)
             read_ent(ctx, fin);
 
-    if (ctx->static_geom_count > 0 && fp->bc > 0)
+    if (ctx->static_geom_count > 0)
     {
         if (fp->bc == 0)
         {

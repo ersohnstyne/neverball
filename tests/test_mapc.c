@@ -392,8 +392,5 @@ int test_mapc_all(void)
     RUN_TEST("test_mapc_target_path_precedence_and_warning", test_mapc_target_path_precedence_and_warning, pass);
 
     return pass;
-<<<<<<< HEAD
 }
 =======
-}
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095

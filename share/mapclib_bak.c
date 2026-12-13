@@ -2142,7 +2142,7 @@ static void make_path(struct mapc_context *ctx,
 
     if (path_rot)
     {
-        make_ref(ctx, SYM_PATH, path_rot, &pp->p0);
+        make_ref(ctx, SYM_PATH, path_rot, &pp->p1);
         pp->fl |= P_PARENTED;
     }
 }
@@ -2221,9 +2221,6 @@ static void make_body(struct mapc_context *ctx,
         /* Skip make_dict fallback so worldspawn does not store path keys. */
         if (parse_path_targets(&pt, k[i], v[i], 0))
             continue;
-
-        if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &bp->p1);
 
         if (strcmp(k[i], "material") == 0)
             mi = read_mtrl(ctx, v[i]);

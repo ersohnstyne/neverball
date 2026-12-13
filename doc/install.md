@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 # Neverball 
-=======
-# Neverball
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ## Requirements
 
@@ -13,7 +9,6 @@
 | libvorbis | https://xiph.org/vorbis                |
 | libpng    | https://libpng.org/pub/png/libpng.html |
 | libjpeg   | https://ijg.org                        |
-<<<<<<< HEAD
 | libintl   | https://www.gnu.org/software/gettext/  |
 | libcurl   | https://curl.se/                       |
 
@@ -35,35 +30,20 @@ Under Msys2 for Windows, it is placed in the file:
 | --------- | ---------------------------------------- |
 | Msys2     | `install-deps-msys2-<architecture>.sh`   |
 
-Any kind of different platforms like WINE for Fedora does not supported.
-=======
-| libcurl   | optional, see below                    |
-| libintl   | optional, see below                    |
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
-
 ### Ubuntu / Debian
 
 ```shell
-<<<<<<< HEAD
-sudo apt install build-essential libsdl2-dev libsdl2-ttf-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libvorbis-dev
-=======
 sudo apt install build-essential gettext libsdl2-dev libsdl2-ttf-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libvorbis-dev
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 ```
 
 ### Fedora
 
 ```shell
-<<<<<<< HEAD
-sudo dnf install @development-tools SDL2-devel SDL2_ttf-devel libcurl-devel libjpeg-turbo-devel libpng-devel libvorbis-devel
-=======
 sudo dnf install @development-tools gettext-devel SDL2-devel SDL2_ttf-devel libcurl-devel libjpeg-turbo-devel libpng-devel libvorbis-devel
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 ```
 
 ## Compilation
 
-<<<<<<< HEAD
 Compiled source object file will automatically kicked, when building the game from Microsoft Visual Studio 2026.
 
 Some features are disabled by default, if following packages is missing or not installed.
@@ -73,8 +53,6 @@ Some features are disabled by default, if following packages is missing or not i
 | libintl       | Disabled      | ENABLE_NLS=0       |
 | libcurl       | Disabled      | ENABLE_FETCH=0     |
 
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 Under Unix and Linux, simply run:
 
 ```shell

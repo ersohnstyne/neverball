@@ -1962,13 +1962,8 @@ struct path_targets
 /*
  * shifted=1 when "target" has another role, shifting legacy paths to target2/target3.
  */
-<<<<<<< HEAD
-static int parse_path_targets(struct path_targets* pt,
-    const char* k, const char* v, int shifted)
-=======
 static int parse_path_targets(struct path_targets *pt,
                               const char *k, const char *v, int shifted)
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 {
     if (strcmp(k, "target_path") == 0)
     {
@@ -2031,7 +2026,6 @@ static void select_path_targets(struct mapc_context *ctx,
     {
         char buf[MAXSTR];
 
-<<<<<<< HEAD
 #if _WIN32
         snprintf(buf, sizeof (buf),
                  "%s: warning MAPCW: both \"%s\" and \"target_path\" set, using \"target_path\"\n",
@@ -2042,19 +2036,12 @@ static void select_path_targets(struct mapc_context *ctx,
                  classname, pt->legacy_path_key);
 #endif
         MAPC_LOG_WARNING(ctx, buf);
-=======
-        snprintf(buf, sizeof (buf),
-                 "%s: both \"%s\" and \"target_path\" set, using \"target_path\"\n",
-                 classname, pt->legacy_path_key);
-        WARNING(ctx, buf);
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
     }
 
     if (pt->path_rot && pt->legacy_path_rot)
     {
         char buf[MAXSTR];
 
-<<<<<<< HEAD
 #if _WIN32
         snprintf(buf, sizeof (buf),
                  "%s: warning MAPCW: both \"%s\" and \"target_path_rot\" set, using \"target_path_rot\"\n",
@@ -2065,12 +2052,6 @@ static void select_path_targets(struct mapc_context *ctx,
                  classname, pt->legacy_path_rot_key);
 #endif
         MAPC_LOG_WARNING(ctx, buf);
-=======
-        snprintf(buf, sizeof (buf),
-                 "%s: both \"%s\" and \"target_path_rot\" set, using \"target_path_rot\"\n",
-                 classname, pt->legacy_path_rot_key);
-        WARNING(ctx, buf);
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
     }
 
     *out_path = pt->path ? pt->path : pt->legacy_path;
@@ -2180,11 +2161,7 @@ static void make_path(struct mapc_context *ctx,
 
     if (path_rot)
     {
-<<<<<<< HEAD
-        make_ref(ctx, SYM_PATH, path_rot, &pp->p0);
-=======
         make_ref(ctx, SYM_PATH, path_rot, &pp->p1);
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
         pp->fl |= P_PARENTED;
     }
 }
@@ -2263,12 +2240,6 @@ static void make_body(struct mapc_context *ctx,
         /* Skip make_dict fallback so worldspawn does not store path keys. */
         if (parse_path_targets(&pt, k[i], v[i], 0))
             continue;
-<<<<<<< HEAD
-
-        if (strcmp(k[i], "target2") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &bp->p1);
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
         if (strcmp(k[i], "material") == 0)
             mi = read_mtrl(ctx, v[i]);
@@ -2330,7 +2301,6 @@ static void make_model(struct mapc_context *ctx,
     struct path_targets pt = { 0 };
     const char *path = NULL;
     const char *path_rot = NULL;
-<<<<<<< HEAD
 
     char model[MAXSTR] = "";
 
@@ -3176,8 +3146,7 @@ static void make_legacy(struct mapc_context *ctx,
     int has_target2 = 0;
     char target[MAXSTR] = "";
     char target2[MAXSTR] = "";
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
+
     char model[MAXSTR] = "";
 
     float x = 0.f;
@@ -3186,7 +3155,6 @@ static void make_legacy(struct mapc_context *ctx,
 
     for (i = 0; i < c; i++)
     {
-<<<<<<< HEAD
         if (strcmp(k[i], "target") == 0 || strcmp(k[i], "target1") == 0)
         {
             SAFECPY(target, v[i]);
@@ -3202,21 +3170,6 @@ static void make_legacy(struct mapc_context *ctx,
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
             sscanf_s(v[i], "%f %f %f", &x, &y, &z);
 #else
-=======
-        if (parse_path_targets(&pt, k[i], v[i], 0))
-            continue;
-
-        if (strcmp(k[i], "material") == 0)
-        {
-            mi = read_mtrl(ctx, v[i]);
-        }
-        else if (strcmp(k[i], "model") == 0)
-        {
-            SAFECPY(model, v[i]);
-        }
-        else if (strcmp(k[i], "origin") == 0)
-        {
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
             sscanf(v[i], "%f %f %f", &x, &y, &z);
 #endif
         else if (strcmp(k[i], "angle") == 0)
@@ -3242,31 +3195,18 @@ static void make_legacy(struct mapc_context *ctx,
         }
     }
 
-<<<<<<< HEAD
     mi = read_mtrl(ctx, materialname);
     read_obj(ctx, modelname, mi);
-=======
-    if (!*model)
-        return;
-
-    select_path_targets(ctx, &pt, "misc_model", &path, &path_rot);
-
-    read_obj(ctx, model, mi);
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
     p[0] = +x / SCALE;
     p[1] = +z / SCALE;
     p[2] = -y / SCALE;
 
-<<<<<<< HEAD
     if (strcmp(specification_type, "ball") == 0
      || strcmp(specification_type, "goal") == 0)
         p[1] = +(is_legacy ? z - 24 : z) / SCALE;
 
     if (has_target)
-=======
-    if (path)
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
     {
         int bi = incb(ctx);
         struct b_body *bp = fp->bv + bi;
@@ -3324,457 +3264,7 @@ static void make_legacy(struct mapc_context *ctx,
         }
     }
 }
-<<<<<<< HEAD
 #endif
-=======
-
-static void make_item(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c)
-{
-    struct s_base *fp = &ctx->file;
-    int i, hi = inch(ctx);
-
-    struct b_item *hp = fp->hv + hi;
-    struct path_targets pt = { 0 };
-    const char *path = NULL;
-    const char *path_rot = NULL;
-    const char *classname = "item";
-
-    hp->p[0] = 0.f;
-    hp->p[1] = 0.f;
-    hp->p[2] = 0.f;
-
-    hp->t = ITEM_NONE;
-    hp->n = 0;
-
-    hp->p0 = hp->p1 = -1;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "classname") == 0)
-        {
-            classname = v[i];
-
-            if (strcmp(v[i], "light") == 0 ||
-                strcmp(v[i], "item_coin") == 0)
-                hp->t = ITEM_COIN;
-            else if (strcmp(v[i], "item_health_large") == 0)
-                hp->t = ITEM_GROW;
-            else if (strcmp(v[i], "item_health_small") == 0)
-                hp->t = ITEM_SHRINK;
-            else if (strcmp(v[i], "item_clock") == 0)
-                hp->t = ITEM_CLOCK;
-        }
-
-        if (strcmp(k[i], "light") == 0 || strcmp(k[i], "value") == 0)
-            sscanf(v[i], "%d", &hp->n);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            hp->p[0] = +x / SCALE;
-            hp->p[1] = +z / SCALE;
-            hp->p[2] = -y / SCALE;
-        }
-
-        parse_path_targets(&pt, k[i], v[i], 0);
-
-        if (strcmp(k[i], "angles") == 0)
-        {
-            parse_angles(v[i], ctx->item_e[hi]);
-            ctx->item_has_e[hi] = 1;
-        }
-    }
-
-    select_path_targets(ctx, &pt, classname, &path, &path_rot);
-
-    if (path)
-        make_ref(ctx, SYM_PATH, path, &hp->p0);
-    if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &hp->p1);
-
-    if (hp->t == ITEM_COIN && hp->n == 0)
-        hp->n = 1;
-}
-
-static void make_bill(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c)
-{
-    struct s_base *fp = &ctx->file;
-    int i, ri = incr(ctx);
-
-    struct b_bill *rp = fp->rv + ri;
-    struct path_targets pt = { 0 };
-    const char *path = NULL;
-    const char *path_rot = NULL;
-
-    memset(rp, 0, sizeof (struct b_bill));
-    rp->t = 1.0f;
-
-    rp->p0 = rp->p1 = -1;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "width") == 0)
-            sscanf(v[i], "%f %f %f", rp->w, rp->w + 1, rp->w + 2);
-        if (strcmp(k[i], "height") == 0)
-            sscanf(v[i], "%f %f %f", rp->h, rp->h + 1, rp->h + 2);
-
-        if (strcmp(k[i], "xrot") == 0)
-            sscanf(v[i], "%f %f %f", rp->rx, rp->rx + 1, rp->rx + 2);
-        if (strcmp(k[i], "yrot") == 0)
-            sscanf(v[i], "%f %f %f", rp->ry, rp->ry + 1, rp->ry + 2);
-        if (strcmp(k[i], "zrot") == 0)
-            sscanf(v[i], "%f %f %f", rp->rz, rp->rz + 1, rp->rz + 2);
-
-        if (strcmp(k[i], "time") == 0)
-            sscanf(v[i], "%f", &rp->t);
-        if (strcmp(k[i], "dist") == 0)
-            sscanf(v[i], "%f", &rp->d);
-        if (strcmp(k[i], "flag") == 0)
-            sscanf(v[i], "%d", &rp->fl);
-
-        if (strcmp(k[i], "image") == 0)
-        {
-            rp->mi = read_mtrl(ctx, v[i]);
-            fp->mv[rp->mi].fl |= M_CLAMP_S | M_CLAMP_T;
-        }
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            rp->p[0] = +x / SCALE;
-            rp->p[1] = +z / SCALE;
-            rp->p[2] = -y / SCALE;
-        }
-
-        parse_path_targets(&pt, k[i], v[i], 0);
-
-        if (strcmp(k[i], "angles") == 0)
-        {
-            parse_angles(v[i], ctx->bill_e[ri]);
-            ctx->bill_has_e[ri] = 1;
-        }
-    }
-
-    select_path_targets(ctx, &pt, "info_null", &path, &path_rot);
-
-    if (path)
-        make_ref(ctx, SYM_PATH, path, &rp->p0);
-    if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &rp->p1);
-}
-
-static void make_goal(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c, int is_legacy)
-{
-    struct s_base *fp = &ctx->file;
-    int i, zi = incz(ctx);
-
-    struct b_goal *zp = fp->zv + zi;
-    struct path_targets pt = { 0 };
-    const char *path = NULL;
-    const char *path_rot = NULL;
-
-    zp->p[0] = 0.f;
-    zp->p[1] = 0.f;
-    zp->p[2] = 0.f;
-    zp->r    = 0.75;
-
-    zp->p0 = zp->p1 = -1;
-    ctx->goal_is_legacy[zi] = is_legacy;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "radius") == 0)
-            sscanf(v[i], "%f", &zp->r);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            zp->p[0] = +(x)                     / SCALE;
-            zp->p[1] = +(is_legacy ? z - 24 : z) / SCALE;
-            zp->p[2] = -(y)                     / SCALE;
-        }
-
-        parse_path_targets(&pt, k[i], v[i], 0);
-
-        if (strcmp(k[i], "angles") == 0)
-        {
-            parse_angles(v[i], ctx->goal_e[zi]);
-            ctx->goal_has_e[zi] = 1;
-        }
-    }
-
-    select_path_targets(ctx, &pt,
-                         is_legacy ? "info_player_deathmatch" : "game_goal",
-                         &path, &path_rot);
-
-    if (path)
-        make_ref(ctx, SYM_PATH, path, &zp->p0);
-    if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &zp->p1);
-
-    if (!is_legacy && !ctx->goal_has_e[zi])
-    {
-        zp->p[1] -= GOAL_HALF_EXTENT / SCALE;
-    }
-}
-
-static void make_view(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c)
-{
-    struct s_base *fp = &ctx->file;
-    int i, wi = incw(ctx);
-
-    struct b_view *wp = fp->wv + wi;
-
-    wp->p[0] = 0.f;
-    wp->p[1] = 0.f;
-    wp->p[2] = 0.f;
-    wp->q[0] = 0.f;
-    wp->q[1] = 0.f;
-    wp->q[2] = 0.f;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "target") == 0)
-            make_ref(ctx, SYM_TARG, v[i], ctx->targ_wi + wi);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            wp->p[0] = +x / SCALE;
-            wp->p[1] = +z / SCALE;
-            wp->p[2] = -y / SCALE;
-        }
-    }
-}
-
-static void make_jump(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c, int is_legacy)
-{
-    struct s_base *fp = &ctx->file;
-    int i, ji = incj(ctx);
-
-    struct b_jump *jp = fp->jv + ji;
-    struct path_targets pt = { 0 };
-    const char *path = NULL;
-    const char *path_rot = NULL;
-
-    jp->p[0] = 0.f;
-    jp->p[1] = 0.f;
-    jp->p[2] = 0.f;
-    jp->q[0] = 0.f;
-    jp->q[1] = 0.f;
-    jp->q[2] = 0.f;
-    jp->r    = 0.5;
-
-    jp->p0 = jp->p1 = -1;
-    ctx->jump_is_legacy[ji] = is_legacy;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "radius") == 0)
-            sscanf(v[i], "%f", &jp->r);
-
-        if (strcmp(k[i], "target") == 0)
-            make_ref(ctx, SYM_TARG, v[i], ctx->targ_ji + ji);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            jp->p[0] = +x / SCALE;
-            jp->p[1] = +z / SCALE;
-            jp->p[2] = -y / SCALE;
-        }
-
-        parse_path_targets(&pt, k[i], v[i], 1);
-
-        if (strcmp(k[i], "angles") == 0)
-        {
-            parse_angles(v[i], ctx->jump_e[ji]);
-            ctx->jump_has_e[ji] = 1;
-        }
-    }
-
-    select_path_targets(ctx, &pt,
-                         is_legacy ? "target_teleporter" : "game_jump",
-                         &path, &path_rot);
-
-    if (path)
-        make_ref(ctx, SYM_PATH, path, &jp->p0);
-    if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &jp->p1);
-
-    if (!is_legacy && !ctx->jump_has_e[ji])
-    {
-        jp->p[1] -= JUMP_HALF_EXTENT / SCALE;
-    }
-}
-
-static void make_swch(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c, int is_legacy)
-{
-    struct s_base *fp = &ctx->file;
-    int i, xi = incx(ctx);
-
-    struct b_swch *xp = fp->xv + xi;
-    struct path_targets pt = { 0 };
-    const char *path = NULL;
-    const char *path_rot = NULL;
-
-    xp->p[0] = 0.f;
-    xp->p[1] = 0.f;
-    xp->p[2] = 0.f;
-    xp->r    = 0.5;
-    xp->pi   = 0;
-    xp->t    = 0;
-    xp->f    = 0;
-    xp->i    = 0;
-
-    xp->p0 = xp->p1 = -1;
-    ctx->swch_is_legacy[xi] = is_legacy;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "radius") == 0)
-            sscanf(v[i], "%f", &xp->r);
-
-        if (strcmp(k[i], "target") == 0)
-            make_ref(ctx, SYM_PATH, v[i], &xp->pi);
-
-        if (strcmp(k[i], "timer") == 0)
-            sscanf(v[i], "%f", &xp->t);
-
-        if (strcmp(k[i], "state") == 0)
-            xp->f = atoi(v[i]);
-
-        if (strcmp(k[i], "invisible") == 0)
-            xp->i = atoi(v[i]);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            xp->p[0] = +x / SCALE;
-            xp->p[1] = +z / SCALE;
-            xp->p[2] = -y / SCALE;
-        }
-
-        parse_path_targets(&pt, k[i], v[i], 1);
-
-        if (strcmp(k[i], "angles") == 0)
-        {
-            parse_angles(v[i], ctx->swch_e[xi]);
-            ctx->swch_has_e[xi] = 1;
-        }
-    }
-
-    select_path_targets(ctx, &pt,
-                         is_legacy ? "info_camp" : "game_switch",
-                         &path, &path_rot);
-
-    if (path)
-        make_ref(ctx, SYM_PATH, path, &xp->p0);
-    if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &xp->p1);
-
-    if (!is_legacy && !ctx->swch_has_e[xi])
-    {
-        xp->p[1] -= SWCH_HALF_EXTENT / SCALE;
-    }
-}
-
-static void make_targ(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c)
-{
-    int i;
-
-    ctx->targ_p[ctx->targ_n][0] = 0.f;
-    ctx->targ_p[ctx->targ_n][1] = 0.f;
-    ctx->targ_p[ctx->targ_n][2] = 0.f;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "targetname") == 0)
-            make_sym(ctx, SYM_TARG, v[i], ctx->targ_n);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            ctx->targ_p[ctx->targ_n][0] = +x / SCALE;
-            ctx->targ_p[ctx->targ_n][1] = +z / SCALE;
-            ctx->targ_p[ctx->targ_n][2] = -y / SCALE;
-        }
-    }
-
-    if (++ctx->targ_n == MAXW)
-        overflow(ctx, "target");
-}
-
-static void make_ball(struct mapc_context *ctx,
-                      char k[][MAXSTR],
-                      char v[][MAXSTR], int c, int is_legacy)
-{
-    struct s_base *fp = &ctx->file;
-    int i, ui = incu(ctx);
-
-    struct b_ball *up = fp->uv + ui;
-
-    up->p[0] = 0.0f;
-    up->p[1] = 0.0f;
-    up->p[2] = 0.0f;
-    up->r    = 0.25f;
-
-    for (i = 0; i < c; i++)
-    {
-        if (strcmp(k[i], "radius") == 0)
-            sscanf(v[i], "%f", &up->r);
-
-        if (strcmp(k[i], "origin") == 0)
-        {
-            float x = 0.f, y = 0.f, z = 0.f;
-
-            sscanf(v[i], "%f %f %f", &x, &y, &z);
-
-            up->p[0] = +(x)                     / SCALE;
-            up->p[1] = +(is_legacy ? z - 24 : z) / SCALE;
-            up->p[2] = -(y)                     / SCALE;
-        }
-    }
-
-    if (is_legacy)
-        up->p[1] += up->r + SMALL;
-}
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 /*---------------------------------------------------------------------------*/
 

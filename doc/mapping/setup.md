@@ -1,16 +1,29 @@
 # Setup
 
-## Setting up the level editor on Windows
+## Setting up TrenchBroom for Pennyball + Neverball mapping
 
 Here's a quick guide on setting up everything you need to start making levels.
 
-1. Grab the [latest Neverball build][neverball-new]. Make sure it works. If you are not ready, you can [keep the old Neverball build][neverball] for now.
-2. Visit [Ingar's NetRadiant site][radiant] and grab an appropriate NetRadiant build. Get the 32-bit build, as the 64-bit build is unstable and tends to crash.
-3. Install the Neverball gamepack for Radiant: Navigate to the `NeverballPack` folder in `neverball`, select `games` and `neverball.game` and copy those two to your `netradiant` folder.
-4. Launch NetRadiant using `radiant.exe`. In the *Global Preferences* window that appears select *Neverball*, then, if asked, set the engine path to the location of your `neverball` directory. If you don't receive the prompt, you should set the engine path later, in *Edit->Preferences->Settings->Paths*. At this point Radiant should launch. If it crashes, which may happen on occasion, just start it again. You may also want to disable desktop composition in `radiant.exe` properties, which seems to resolve a few visual issues and may help with the crashes.
+1. Grab the most recent build. There are two games to do this:
+    - On Pennyball for Windows, grab the [most recent build from the WGCL's website](https://pennyball.stynegame.de/download) and extract the `.zip` archive. Make sure you have the role `Mapper` on your account.
+    - On Neverball for Windows, grab the [most recent build](https://neverball.org/download/) and extract from the `.zip` archive.
+    - On macOS, drag `Neverball.app` to your Applications folder.
+2. Grab the most recent [TrenchBroom build](https://github.com/TrenchBroom/TrenchBroom/releases/latest).
+3. Locate the TrenchBroom custom games folder by following these steps:
+    - Launch TrenchBroom.
+    - Click **New map...**
+    - Click **Open preferences...**
+    - Click the small folder icon at the bottom of the games list. ![Open custom game configurations folder](img/trenchbroom.png)
+4. Get the `TrenchBroom` folder from Pennyball or Neverball. Copy this folder onto the TrenchBroom custom games folder and rename it as follows:
+    - If you're using Pennyball for Windows: rename it to `Pennyball`.
+    - If you're using Neverball for Windows or macOS: rename it to `Neverball`.
+5. Restart TrenchBroom to make it pick up the Neverball game config, navigate once again to **New map...** -> **Open preferences...**, locate in the list, and do the following:
+    - Configure the game path. This path must be set to either Pennyball or Neverball `data` folder.
+        - On Windows, the `data` folder is inside the extracted `.zip` folder.
+        - On macOS, the `data` folder is inside the `Neverball.app` bundle; use **Cmd+Shift+G** in Finder to go to `/Applications/Neverball.app/`. The `data` folder is under `Contents/Resources/data`. ![TrenchBroom preferences](img/tb-config.png)
+    - Configure the `mapc` location under **Compilation Tools**.
+        - On Windows, `mapc.exe` is inside the extracted `.zip` folder.
+        - On macOS, `mapc` is in the `Neverball.app` bundle under `Contents/MacOS/mapc`.
+    - Click **Configure engines...** to configure Pennyball and Pennyputt or Neverball and Neverputt executable locations. They are located in the same folder as `mapc`. ![TrenchBroom game engine preferences](img/tb-engines.png)
 
-To confirm that things are working, at this point you can hit *Ctrl+S* to save the (currently empty) map. Make sure to save it under `Documents\My Games\Neverball\`, for instance, as `Documents\My Games\Neverball\Maps\empty.map`. Then, in the *Build* menu, select *Neverball: compile+play*. Ignore any firewall and BSP monitoring warnings. Neverball should launch and you should arrive at a black screen that says *Standalone level*, which is your completely empty map. If you get this far, everything is set up properly and you're ready to start mapping.
-
-[neverball-new]: https://drive.google.com/file/d/1xHGWuAjGIYmXtqUQTMPH9n7PbWuyfKGE/view?usp=sharing
-[neverball]: http://neverball.org/download.php
-[radiant]: http://ingar.intranifty.net/gtkradiant/
+To confirm that things are working, at this point you can go back to the starting screen of TrenchBroom, click **New map...**, select either **Pennyball** or **Neverball** and click **OK**. If the game config works, you should see a list of game objects in the **Entity Inspector** and textures in the **Face Inspector**. Then, as a final test, save your map somewhere on your system and, in the **Run** menu, select **Compile Map...**. This will open the compile dialog. Click **Compile**. The game should launch and you should arrive at a black screen that says *Standalone level*, which is your nearly empty map. If you get this far, everything is set up properly and you're ready to start mapping.

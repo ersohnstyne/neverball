@@ -59,30 +59,17 @@ Under Unix and Linux, simply run:
 make
 ```
 
-<<<<<<< HEAD
 ### Windows (Visual Studio 2026 / MSYS2)
 
 Under Windows, either build from the Visual Studio 2026 solution, or install the MSYS2 environment and run:
 
 ```shell
 make CRT_SECURE_NO_WARNINGS=1 ALTERNATIVE_BUILDENV=Msys2
-=======
-### Windows (MSYS2)
-
-Under Windows, install the MSYS2 environment and run:
-
-```shell
-make
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 ```
 
 ### Cross-compilation for Windows (Fedora example)
 
-<<<<<<< HEAD
 Cross-compilation for Windows is also supported. On Fedora Linux, run:
-=======
-Cross-compilation for Windows is supported. On Fedora Linux:
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ```shell
 make sols clean-src
@@ -91,7 +78,6 @@ mingw32-make -o sols PLATFORM=mingw
 
 ## Optional features
 
-<<<<<<< HEAD
 Optional features can be enabled at compile time by passing one or more additional arguments to make. Most of these features require additional libraries to be installed.
 
 ### Microsoft Elite Development Lifecycle for Windows
@@ -133,9 +119,6 @@ make ENABLE_FS=physfs
 - May causes some bugs or crashes.
 
 Dependency: PhysicsFS: https://icculus.org/physfs/
-=======
-Optional features can be enabled at compile time by passing one or more additional arguments to `make`. Most of these features require additional libraries to be installed.
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ### Native language support
 
@@ -149,7 +132,6 @@ make ENABLE_NLS=0
 - Requires an additional library on non-GLIBC systems.
 - Dependency: libintl (GNU gettext): https://www.gnu.org/software/gettext/
 
-<<<<<<< HEAD
 ### Editions for Windows and Linux
 
 Recipes for Disaster Edition:
@@ -172,8 +154,6 @@ make ENABLE_IAP=paypal
 - Requires libcurl for Windows or Linux (see below).
 - Dependency: Paypal Developer: https://developer.paypal.com/, libcurl: https://curl.se/libcurl/
 
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 ### Package downloads
 
 Use libcurl for package downloads (enabled by default). Set this to any other value (e.g. `ENABLE_FETCH=0`) to disable downloads:
@@ -184,7 +164,6 @@ make ENABLE_FETCH=curl
 
 - Dependency: libcurl: https://curl.se/libcurl
 
-<<<<<<< HEAD
 Use Google Drive with libcurl for package downloads on same time:
 
 ```shell
@@ -194,8 +173,6 @@ make ENABLE_FETCH=curl_gdrive
 - Requires libcurl for Windows or Linux.
 - Set this to Google Drive only, if you don't have custom website URL (e.g., ENABLE_FETCH=curl_gdrive_only).
 
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 ### Tilt input devices
 
 Nintendo Wii Remote support on Linux:
@@ -204,11 +181,7 @@ Nintendo Wii Remote support on Linux:
 make ENABLE_TILT=wii
 ```
 
-<<<<<<< HEAD
 Depencency: BlueZ: https://www.bluez.org/, libwiimote https://libwiimote.sourceforge.net/
-=======
-- Dependencies: BlueZ (https://www.bluez.org), libwiimote (https://libwiimote.sourceforge.net)
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 Hillcrest Labs Loop support:
 
@@ -216,37 +189,17 @@ Hillcrest Labs Loop support:
 make ENABLE_TILT=loop
 ```
 
-<<<<<<< HEAD
 Dependency: libusb-1.0: https://libusb.org/wiki/Libusb1.0, libfreespace: https://libfreespace.hillcrestlabs.com/
 
 ### Head-mounted display (HMD)
 
 Head-mounted display support (including the Oculus Rift).
-=======
-- Dependencies: libusb-1.0 (http://libusb.org/wiki/Libusb1.0), libfreespace (https://github.com/hcrest/libfreespace)
-
-Leap Motion support on Linux:
-
-```shell
-make ENABLE_TILT=leapmotion
-```
-
-- Dependency: Leap Motion V2 SDK: https://developer.leapmotion.com
-
-### Head-mounted display (HMD)
-
-OpenHMD support (including the Oculus Rift):
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ```shell
 make ENABLE_HMD=openhmd
 ```
 
-<<<<<<< HEAD
 Dependency: OpenHMD: https://openhmd.net/
-=======
-- Dependency: OpenHMD: http://openhmd.net
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 Oculus Rift support:
 
@@ -254,11 +207,7 @@ Oculus Rift support:
 make ENABLE_HMD=libovr
 ```
 
-<<<<<<< HEAD
 Dependency: Oculus SDK: https://developer.oculusvr.com/
-=======
-- Dependency: Oculus SDK: https://developer.oculusvr.com
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ### Radiant console output
 
@@ -268,7 +217,6 @@ Map compiler output to Radiant console:
 make ENABLE_RADIANT_CONSOLE=1
 ```
 
-<<<<<<< HEAD
 Dependency: SDL2_net: https://www.libsdl.org/projects/SDL_net/
 
 ## Installation
@@ -276,15 +224,6 @@ Dependency: SDL2_net: https://www.libsdl.org/projects/SDL_net/
 By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/pennyball`.
 
 To be able to use the NetRadiant level editor, the game data and binaries must be installed in the same location. Distributions that wish to package Pennyball, and their shared data separately should take care to use symlinks and launcher scripts to support this.
-=======
-- Dependency: SDL2_net: https://github.com/libsdl-org/SDL_net
-
-## Installation
-
-By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/neverball`.
-
-To be able to use the NetRadiant level editor, the game data and binaries must be installed in the same location. Distributions that wish to package Neverball, Neverputt, and their shared data separately should take care to use symlinks and launcher scripts to support this.
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 ## Distribution
 
@@ -293,7 +232,6 @@ The `dist` subdirectory contains some miscellaneous files:
 - `.desktop` files
 - high resolution icons in PNG, SVG and ICO formats
 
-<<<<<<< HEAD
 ## Editions
 
 If you've recently logged in into [Pennyball + Neverball Game Core Launcher](https://pennyball.stynegame.de), run this command:
@@ -314,7 +252,3 @@ Visit Discord Server [**Pennyball + Neverball**](https://discord.gg/qnJR263Hm2) 
 | Server Datacenter | `make EDITION=server_datacenter` |
 
 🌐 *Web: https://neverball.org/*
-=======
-Web: https://neverball.org
-
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095

@@ -393,4 +393,3 @@ int test_mapc_all(void)
 
     return pass;
 }
-=======

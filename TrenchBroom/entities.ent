@@ -6,12 +6,9 @@
 <group name="func_train" color="0 0.5 0.8">
 Defines the geometry of a moving object.  Think of it as a container or a grouping mechanism for lumps, rather than an object in-and-of itself.
 
-<<<<<<< HEAD
 The moving object does not replace your Radiant's entities, but should be a higher-fidelity version that follows these design guidelines:
 * Neverball entity design specifications
 
-=======
->>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <target key="target_path" name="Path">Path that the train will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the train, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
 <target key="target" name="Path (legacy)">Legacy alias for target_path.</target>

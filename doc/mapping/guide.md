@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Pennyball mapping guide
 
 ## Requirements
@@ -6,6 +7,16 @@
   * TrenchBroom - https://trenchbroom.github.io
 
 ## Pennyball + Neverball mapping vs Quake mapping
+=======
+# Neverball mapping guide
+
+## Requirements
+
+  * Neverball - https://neverball.org
+  * TrenchBroom - https://trenchbroom.github.io
+
+## Neverball mapping vs Quake mapping
+>>>>>>> f215a9334d28407235e99073f444af8aba4b2671
 
 For those familiar with Quake engine mapping, go ahead and forget most of it. Pennyball + Neverball mapping has significantly fewer restrictions than Quake mapping. 
 
@@ -14,14 +25,23 @@ Some important differences are as follows:
   * The scale differs. In Quake there are 8 units to a foot. In Pennyball + Neverball there are 64 units to a meter. The default major grid in radiant marks 64 units, so meters are easy to work with. 
   * Pennyball + Neverball maps need not be closed. Neverball environments are generally entirely visible all of the time, so all the attention paid to visibility by Quake becomes unnecessary. Maps don't leak. 
   * Brushes are referred to as "lumps". They may overlap. In fact, it is sometimes advantageous to overlap lumps. 
+<<<<<<< HEAD
   * Shaders do not modify geometry. The textures you apply are the textures that appear in Pennyball + Neverball. 
   * No curves. Physics doesn't consider them. See [curveball](https://neverball.org/blog/more-curves-yes-please) for info on generating curvy structures using brush geometry.
   * Most of Quake's entities are meaningless. A few of them are used, but in modified form. See [Entities](entities.md). 
+=======
+  * Shaders do not modify geometry. The textures you apply are the textures that appear in Neverball. 
+  * No curves. Neverball physics doesn't consider them. See [curveball](https://neverball.org/blog/more-curves-yes-please) for info on generating curvy structures using brush geometry.
+>>>>>>> f215a9334d28407235e99073f444af8aba4b2671
   * No lights. All lighting is dynamic.
 
 ## Editing Brushes
 
+<<<<<<< HEAD
 Please refer to the [Editing recommendations](Editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
+=======
+Please refer to the [Editing recommendations](editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
+>>>>>>> f215a9334d28407235e99073f444af8aba4b2671
 
 ## Textures
 
@@ -36,12 +56,21 @@ Create [entities](entities.md) with a right click in the desired location, then 
 Assume the map is named funkyball.map. Process it into a .sol with the following command. The first item specified is the input .map from Radiant, the second gives the location of the mtrl directory.
 
 ```
+<<<<<<< HEAD
     $mapc funkyball.map ~/neverball/data
 
     mtrl  vert  edge  side  texc  geom  lump  path  node
     10     552  1086   130   277   854   132     0    33
     body  coin  goal  view  jump  swch  ball  char  indx
     1       18     1     1     0     0     1    84  4286   115
+=======
+mapc funkyball.map ~/neverball/data
+
+  mtrl  vert  edge  side  texc  geom  lump  path  node
+    10   552  1086   130   277   854   132     0    33
+  body  coin  goal  view  jump  swch  ball  char  indx
+     1    18     1     1     0     0     1    84  4286   115
+>>>>>>> f215a9334d28407235e99073f444af8aba4b2671
 ```
 
 ## Adding maps to Pennyball + Neverball
@@ -99,4 +128,8 @@ Per-set level shots do both of these for your automatically.
 
 To acquire a single level shot, press `F10` at the level's intro screen. This will clear the HUD and all entities. Then, press `F12` to take a screen-shot normally. Rename the screen-shot as needed and resize it to a power-of-two width and height.
 
+<<<<<<< HEAD
 To capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under `~/.neverball/Screenshots/shot-<id>`.
+=======
+To capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under `~/.neverball/Screenshots/shot-<id>`.
+>>>>>>> f215a9334d28407235e99073f444af8aba4b2671

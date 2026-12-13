@@ -2375,7 +2375,7 @@ static void make_model(struct mapc_context *ctx,
         make_ref(ctx, SYM_PATH, path, &bp->p0);
 
         if (path_rot)
-            make_ref(ctx, SYM_PATH, path_rot, &bp->p0);
+            make_ref(ctx, SYM_PATH, path_rot, &bp->p1);
 
         for (i = 0; i < bp->gc; i++)
             fp->iv[inci(ctx)] = g0++;
@@ -2497,7 +2497,7 @@ static void make_item(struct mapc_context *ctx,
     if (path)
         make_ref(ctx, SYM_PATH, path, &hp->p0);
     if (path_rot)
-        make_ref(ctx, SYM_PATH, path_rot, &hp->p0);
+        make_ref(ctx, SYM_PATH, path_rot, &hp->p1);
 
     if (hp->t == ITEM_COIN && hp->n == 0)
         hp->n = 1;

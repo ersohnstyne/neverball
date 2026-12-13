@@ -382,4 +382,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     sys.exit(main())
+=======
+    sys.exit(main())
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095

@@ -984,13 +984,22 @@ TEST_SRCS := \
 	share/solid_all.c \
 	share/solid_vary.c \
 	ball/level.c
+<<<<<<< HEAD
 	
 $(TEST_TARG) : $(TEST_SRCS) $(TEST_MAPC_OBJS)
 	$(CC) $(ALL_CFLAGS) -lshare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS) $(MAPC_LIBS)
+=======
+
+$(TEST_TARG) : $(TEST_SRCS) $(TEST_MAPC_OBJS)
+	$(CC) $(ALL_CFLAGS) -Ishare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS) $(MAPC_LIBS)
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 test : $(TEST_TARG)
 	./$(TEST_TARG)
 	
+check-entities :
+	python3 scripts/check-entities.py
+
 check-entities :
 	python3 scripts/check-entities.py
 
@@ -1051,7 +1060,11 @@ web-serve : web
 
 #------------------------------------------------------------------------------
 
+<<<<<<< HEAD
 .PHONY : all sols csols locales desktops clean-src clean test check-entities web web-serve bg-data bg-web bg-install
+=======
+.PHONY : all sols locales desktops clean-src clean test check-entities web web-serve bg-data bg-web bg-install
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 
 -include $(BALL_DEPS) $(PUTT_DEPS) $(MAPC_DEPS) $(wildcard tests/*.d)
 

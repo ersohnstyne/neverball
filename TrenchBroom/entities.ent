@@ -6,9 +6,12 @@
 <group name="func_train" color="0 0.5 0.8">
 Defines the geometry of a moving object.  Think of it as a container or a grouping mechanism for lumps, rather than an object in-and-of itself.
 
+<<<<<<< HEAD
 The moving object does not replace your Radiant's entities, but should be a higher-fidelity version that follows these design guidelines:
 * Neverball entity design specifications
 
+=======
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <target key="target_path" name="Path">Path that the train will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the train, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
 <target key="target" name="Path (legacy)">Legacy alias for target_path.</target>
@@ -89,7 +92,10 @@ The switch does not replace your Radiant's entities, but should be a higher-fide
 <point name="info_null" color="0 0.5 0" box="-8 -8 -8 8 8 8" model="{'path': 'textures/' + image + '.png', 'scale': [width, height]}">
 A billboard.
 
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the billboard will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+=======
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <target key="target_path" name="Path">Path that the billboard will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the billboard, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the billboard (pitch, yaw, and roll).</angles>
@@ -105,7 +111,10 @@ The goal does not replace your Radiant's entities, but should be a higher-fideli
 * Neverball entity design specifications
 
 <real key="radius" name="Radius" value="0.75">Goal radius in meters.  The default radius is "0.75".  The ball must fall entirely within this radius to trigger a goal.</real>
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the goal will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+=======
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <target key="target_path" name="Path">Path that the goal will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the goal, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the goal (pitch, yaw, and roll).</angles>
@@ -119,7 +128,10 @@ The goal does not replace your Radiant's entities, but should be a higher-fideli
 * Neverball entity design specifications
 
 <real key="radius" name="Radius" value="0.75">Goal radius in meters.  The default radius is "0.75".  The ball must fall entirely within this radius to trigger a goal.</real>
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the goal will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+=======
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <target key="target_path" name="Path">Path that the goal will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the goal, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the goal (pitch, yaw, and roll).</angles>
@@ -160,6 +172,7 @@ The ball does not replace your Radiant's entities, but should be a higher-fideli
 <point name="item_grow" color="1 0 0" model="{'path': 'obj/editor/grow.obj', 'scale': 0.125}" box="-16 -16 -16 16 16 16">
 A grow coin.
 
+<<<<<<< HEAD
 It is preferable to use this entity in place of item_health_large.
 
 The grow coin does not replace your Radiant's entities, but should be a higher-fidelity version that follows these design guidelines:
@@ -196,6 +209,10 @@ The shrink coin does not replace your Radiant's entities, but should be a higher
 <target key="target" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the shrink coin will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the shrink coin, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the item, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the item (pitch, yaw, and roll).</angles>
 </point>
 
@@ -206,9 +223,14 @@ Defines a shrink coin.  This entity exists for backward compatibility; item_shri
 The shrink coin does not replace your Radiant's entities, but should be a higher-fidelity version that follows these design guidelines:
 * Neverball entity design specifications
 
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the shrink coin will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the shrink coin, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the item, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the item (pitch, yaw, and roll).</angles>
 </point>
 
@@ -225,9 +247,14 @@ A clock. Adds time to a level.
 
 <clock key="value" name="Preset bonus" value="0">Value of the clock.  Pink clock (small) = 5, turquoise clock (medium) = 15, orange clock (large) = 30.</clock>
 
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the clock will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the clock, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the item, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the item (pitch, yaw, and roll).</angles>
 </point>
 
@@ -247,9 +274,14 @@ A coin.
 It is preferable to use this entity in place of light.
 
 <coin key="value" name="Value" value="1">Value of the coin.  Yellow coin = 1, red coin = 5, blue coin = 10.</coin>
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the coin will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the coin, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the item, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the item (pitch, yaw, and roll).</angles>
 </point>
 
@@ -258,9 +290,14 @@ It is preferable to use this entity in place of light.
 A coin.  This entity exists for backward compatibility; item_coin is preferable.
 
 <coin key="light" name="Value" value="1">Value of the coin.  Yellow coin = 1, red coin = 5, blue coin = 10.</coin>
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the coin will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the coin, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the item will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the item, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the item (pitch, yaw, and roll).</angles>
 </point>
 
@@ -271,9 +308,16 @@ Imports an arbitrary polygonal model into a level.  It may be used to increase t
 misc_model entities define visible geometry, but not physical geometry.  So, if the ball is to bounce off of a misc_model entity, the entity should be placed within one or more invisible structural lumps.
 
 <model key="model" name="Model">Path to the model file.  The model must be in OBJ format authored in TrenchBroom map coordinates (64 units = 1 meter).  It must have triangular tessellation.  All vertices must have normals and texture coordinates.</model>
+<<<<<<< HEAD
 <target key="target" name="Path">Path that the model will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path" name="Path">Path that the model will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
 <target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the model, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+=======
+<target key="target_path" name="Path">Path that the model will travel along, starting from the linked path_corner. Both position and rotation are controlled by this path.</target>
+<target key="target_path_rot" name="Path (rotation)">An optional second path that controls the orientation of the model, but has no effect on position. This is useful when you want to control the position and orientation independently of each other.</target>
+<target key="target" name="Path (legacy)">Legacy alias for target_path.</target>
+<target key="target2" name="Path (rotation, legacy)">Legacy alias for target_path_rot.</target>
+>>>>>>> 64bab7fc5483d75428d986df1c3db30cd4e72095
 <angles key="angles" name="Orientation (pitch, yaw, roll)" value="0 0 0">Defines the orientation of the model (pitch, yaw, and roll).</angles>
 </point>
 

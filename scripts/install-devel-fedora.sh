@@ -6,15 +6,15 @@ set -Eeuo pipefail
 REQUIRED_PACKAGES=(
     gcc
     gcc-c++
-    binutils
+    binutils-devel
     filesystem
-    SDL2
-    SDL2_ttf
-    libpng
-    libjpeg-turbo
-    libvorbis
+    sdl2-compat-devel
+    SDL2_ttf-devel
+    libpng-devel
+    libjpeg-turbo-devel
+    libvorbis-devel
     curl
-    gettext
+    gettext-devel
 )
 
 # Ensure the script is running on Fedora

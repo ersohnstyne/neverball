@@ -1,6 +1,8 @@
 
 #------------------------------------------------------------------------------
 
+OS_ID := $(shell . /etc/os-release 2>/dev/null && printf '%s' "$$ID")
+
 # Build: devel, release
 BUILD := $(shell cat neverball-build.txt 2> /dev/null || echo release)
 
@@ -55,7 +57,11 @@ else
 $(shell sh scripts/install-deps-msys2-i686.sh)
 endif
 else
+ifeq ($(OS_ID),fedora)
+$(shell sh scripts/install-devel-fedora.sh)
+else
 $(shell sh scripts/install-devel-linux.sh)
+endif
 endif
 endif
 

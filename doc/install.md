@@ -24,11 +24,17 @@ By default during compilation, it is placed in the file, when running the script
 install-devel-linux.sh
 ```
 
+If you're using Fedora, it is placed in the file:
+
+```shell
+install-devel-fedora.sh
+```
+
 Under Msys2 for Windows, it is placed in the file:
 
-| Name      |                                          |
-| --------- | ---------------------------------------- |
-| Msys2     | `install-deps-msys2-<architecture>.sh`   |
+```shell
+install-deps-msys2-<architecture>.sh
+```
 
 ### Ubuntu / Debian
 

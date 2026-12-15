@@ -629,8 +629,6 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
             if (voices_queue_intensedanger)
             {
-                voices_music_intensedanger_amp = voices_music_intensedanger->amp;
-
                 if (voices_queue_intensedanger->name)
                     SAFECPY(voices_music_intensedanger_filename_expected, voices_queue_intensedanger->name);
 
@@ -655,6 +653,13 @@ static void audio_step(void *data, Uint8 *stream, int length)
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
             else voices_music_intensedanger = NULL;
 #endif
+        }
+        else if (voices_music_intensedanger->play)
+        {
+            if (voices_music_intensedanger->amp == voices_music_intensedanger_amp)
+                voices_music_intensedanger_amp = CLAMP(0, voices_music_intensedanger_amp + voices_music_intensedanger->damp, 1);
+            else
+                voices_music_intensedanger_amp = voices_music_intensedanger->amp;
         }
 
         /* If the track has faded out and transition ready, move to a queued track. */
@@ -756,8 +761,6 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
             if (voices_queue)
             {
-                voices_music_amp = voices_music->amp;
-
                 if (voices_queue->name)
                     SAFECPY(voices_music_filename_expected, voices_queue->name);
 
@@ -782,6 +785,13 @@ static void audio_step(void *data, Uint8 *stream, int length)
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
             else voices_music = NULL;
 #endif
+        }
+        else if (voices_music->play)
+        {
+            if (voices_music->amp == voices_music_amp)
+                voices_music_amp = CLAMP(0, voices_music_amp + voices_music->damp, 1);
+            else
+                voices_music_amp = voices_music->amp;
         }
 
         /* If the track has faded out and transition ready, move to a queued track. */

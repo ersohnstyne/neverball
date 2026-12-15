@@ -645,10 +645,12 @@ static void audio_step(void *data, Uint8 *stream, int length)
 #endif
                 voices_music_intensedanger       = voices_queue_intensedanger;
                 voices_music_intensedanger->play = 1;
+                voices_music_intensedanger->loop = 1;
                 voices_music_intensedanger->amp  = voices_music_intensedanger_amp;
                 voices_music_intensedanger->damp = voices_music_intensedanger_damp;
                 voices_queue_intensedanger = NULL;
                 SAFECPY(voices_queue_intensedanger_filename, "");
+                voices_music_intensedanger_loop = 1;
             }
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
             else voices_music_intensedanger = NULL;
@@ -777,10 +779,12 @@ static void audio_step(void *data, Uint8 *stream, int length)
 #endif
                 voices_music       = voices_queue;
                 voices_music->play = 1;
+                voices_music->loop = 1;
                 voices_music->amp  = voices_music_amp;
                 voices_music->damp = voices_music_damp;
                 voices_queue = NULL;
                 SAFECPY(voices_queue_filename, "");
+                voices_music_loop = 1;
             }
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
             else voices_music = NULL;

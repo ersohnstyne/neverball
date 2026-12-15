@@ -861,6 +861,9 @@ static int play_loop_enter(struct state *st, struct state *prev, int intent)
         ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
 
+    if (curr_clock() >= 1000)
+        audio_music_intensedanger_fade_out(0.5f);
+
     play_loop_touch_init();
 
     if ((prev != &st_play_ready &&
@@ -959,6 +962,10 @@ static void play_loop_timer(int id, float dt)
 #endif
 
     ST_PLAY_SYNC_SMOOTH_FIX_TIMER(smoothfix_slowdown_time);
+
+    if (curr_clock() < 1000)
+        audio_music_intensedanger_fade_in(0.5f);
+    else audio_music_intensedanger_fade_out(0.5f);
 
     game_lerp_pose_point_tick(dt);
 
@@ -1105,7 +1112,7 @@ static void play_loop_timer(int id, float dt)
         progress_livesplit_pause(0);
         progress_livesplit_step(dt);
 #endif
-        progress_step();
+        progress_step(dt);
     }
     else if (!play_freeze_all && !play_block_state)
     {

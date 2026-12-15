@@ -12,6 +12,10 @@
  * General Public License for more details.
  */
 
+#ifdef _DEBUG
+#include <assert.h>
+#endif
+
 #ifndef __EMSCRIPTEN__
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
 #define SDL_ENABLE_OLD_NAMES
@@ -80,6 +84,8 @@
 
 struct voice
 {
+    int transition_ready;
+
     OggVorbis_File  vf;
     float          amp;
     float         damp;
@@ -142,8 +148,28 @@ static struct voice *voice_cache[VOICE_CACHE_COUNT];
 static struct voice *voice_cache[VOICE_CACHE_COUNT];
 #endif
 
-static struct voice *voices_music     = NULL;
-static struct voice *voices_queue     = NULL;
+/* INTENSE DANGER! (BGM) */
+static char          voices_music_intensedanger_filename_expected[256];
+/* INTENSE DANGER! (BGM) */
+static char         *voices_music_intensedanger_filename = NULL;
+/* INTENSE DANGER! (BGM) */
+static float         voices_music_intensedanger_damp = 0.0f;
+/* INTENSE DANGER! (BGM) */
+static struct voice *voices_music_intensedanger = NULL;
+/* INTENSE DANGER! (BGM) */
+static struct voice *voices_queue_intensedanger = NULL;
+
+/* Normal BGM */
+static char          voices_music_filename_expected[256];
+/* Normal BGM */
+static char         *voices_music_filename = NULL;
+/* Normal BGM */
+static float         voices_music_damp = 0.0f;
+/* Normal BGM */
+static struct voice *voices_music = NULL;
+/* Normal BGM */
+static struct voice *voices_queue = NULL;
+
 static struct voice *voices_sfx       = NULL;
 static struct voice *voices_narrators = NULL;
 static struct voice *voices_ambient   = NULL;
@@ -159,15 +185,6 @@ static ov_callbacks callbacks = {
 
 #define LOGF_VOLUME(v) ((float) powf((v), 2.0f))
 #define LOG_VOLUME(v)  ((float) pow((double) (v), 2.0))
-
-/*
-#define MIX(d, s) {                           \
-        int T = (int) (d) + (int) (s);        \
-        if      (T >  32767) (d) =  32767;    \
-        else if (T < -32768) (d) = -32768;    \
-        else                 (d) = (short) T; \
-    }
-*/
 
 #define MIX(d, s) (d) = (short) CLAMP(-32768, (int) (d) + (int) (s), 32767)
 
@@ -224,7 +241,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], M); c++;
                     MIX(obuf[c], M); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -239,7 +255,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], L); c++;
                     MIX(obuf[c], R); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -270,7 +285,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], L); c++;
                     MIX(obuf[c], R); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -294,7 +308,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], L); c++;
                     MIX(obuf[c], R); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -329,7 +342,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], L); c++;
                     MIX(obuf[c], R); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -366,7 +378,6 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                     MIX(obuf[c], L); c++;
                     MIX(obuf[c], R); c++;
 
-                    V->amp += V->damp;
                     V->amp = CLAMP(0, V->amp + V->damp, 1);
                 }
 
@@ -381,7 +392,7 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
                 ov_raw_seek(&V->vf, 0);
                 n = 1;
             }
-            else
+            else if (!V->loop)
             {
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
                 AUDIO_VOICE_STEP_OBUF_SAFE_FREE(obuf);
@@ -422,6 +433,9 @@ static struct voice *voice_init(const char *filename, float a)
             if (strcmp(filename, voice_cache[i]->name) == 0)
             {
                 V = voice_cache[i];
+
+                V->transition_ready = 0;
+
                 V->amp  = a;
                 V->damp = 0;
                 V->play = 1;
@@ -454,6 +468,8 @@ static struct voice *voice_init(const char *filename, float a)
                 vorbis_info *info = ov_info(&V->vf, -1);
 
                 /* On success, configure the voice. */
+
+                V->transition_ready = 0;
 
                 V->amp  = a;
                 V->damp = 0;
@@ -556,7 +572,120 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
     memset(stream, 0, length);
 
-    /* Mix the background music. */
+    /* Mix the background music. (INTENSE DANGER BGM) */
+
+    if (voices_music_intensedanger)
+    {
+        if (voices_music_intensedanger->play && voices_music_intensedanger->damp > 0 &&
+            (!voices_music ? 1 : voices_music->damp < 0))
+            /* Wait for main background music. */;
+        else if (voices_music_intensedanger->play &&
+                 voice_step(voices_music_intensedanger, music_vol * incomecall_amp, stream, length))
+        {
+#if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
+            voices_music_intensedanger->play = 0;
+#else
+            voice_free(voices_music_intensedanger);
+#endif
+
+            if (voices_queue_intensedanger)
+            {
+                if (voices_queue_intensedanger->name)
+                    SAFECPY(voices_music_intensedanger_filename_expected, voices_queue_intensedanger->name);
+
+                if (voices_music_intensedanger_filename)
+                {
+                    free(voices_music_intensedanger_filename);
+                    voices_music_intensedanger_filename = NULL;
+                }
+
+                voices_music_intensedanger_filename = strdup(voices_queue_intensedanger->name);
+
+#if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
+                voice_free(voices_music_intensedanger);
+#endif
+                voices_music_intensedanger = voices_queue_intensedanger;
+                voices_queue_intensedanger = NULL;
+            }
+#if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
+            else
+            {
+                voices_music_intensedanger = NULL;
+#ifdef _DEBUG
+                assert(voices_music_intensedanger_filename);
+#endif
+            }
+#endif
+        }
+
+        /* If the track has faded out and transition ready, move to a queued track. */
+
+        if (voices_music_intensedanger && voices_music_intensedanger->transition_ready &&
+            voices_music_intensedanger->amp <= 0.0f && voices_music_intensedanger->damp < 0.0f &&
+            voices_queue_intensedanger)
+        {
+#if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
+            voices_music_intensedanger->play = 0;
+#else
+            voice_free(voices_music_intensedanger);
+#endif
+
+            if (voices_queue_intensedanger && voices_music_intensedanger->transition_ready)
+            {
+                if (voices_queue_intensedanger->name)
+                    SAFECPY(voices_music_intensedanger_filename_expected, voices_queue_intensedanger->name);
+
+                if (voices_music_intensedanger_filename)
+                {
+                    free(voices_music_intensedanger_filename);
+                    voices_music_intensedanger_filename = NULL;
+                }
+
+                voices_music_intensedanger_filename = strdup(voices_queue_intensedanger->name);
+
+#if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
+                voice_free(voices_music_intensedanger);
+#endif
+                voices_music_intensedanger = voices_queue_intensedanger;
+                voices_queue_intensedanger = NULL;
+            }
+        }
+    }
+
+    /* Track is not playing, so move to a queued track. */
+
+    else if (voices_queue_intensedanger && voices_music_intensedanger->transition_ready)
+    {
+        if (voices_queue_intensedanger->name)
+            SAFECPY(voices_music_intensedanger_filename_expected, voices_queue_intensedanger->name);
+
+        if (voices_music_intensedanger_filename)
+        {
+            free(voices_music_intensedanger_filename);
+            voices_music_intensedanger_filename = NULL;
+        }
+
+        voices_music_intensedanger_filename = strdup(voices_queue_intensedanger->name);
+
+        voices_music_intensedanger = voices_queue_intensedanger;
+        voices_queue_intensedanger = NULL;
+    }
+
+    /* Missing voice, restart! */
+
+    else if (!voices_music_intensedanger)
+    {
+        if (voices_music_intensedanger_filename &&
+            strcmp(voices_music_intensedanger_filename, voices_music_intensedanger_filename_expected) == 0)
+        {
+            if ((voices_music_intensedanger = voice_init(voices_music_intensedanger_filename, 0.0f)))
+                voices_music_intensedanger->damp = voices_music_intensedanger_damp;
+        }
+        else if ((voices_music_intensedanger = voice_init(voices_music_intensedanger_filename_expected, 0.0f)))
+            voices_music_intensedanger->damp = voices_music_intensedanger_damp;
+    }
+
+    /* Mix the background music. (Normal BGM) */
 
     if (voices_music)
     {
@@ -571,6 +700,17 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
             if (voices_queue)
             {
+                if (voices_queue->name)
+                    SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+                if (voices_music_filename)
+                {
+                    free(voices_music_filename);
+                    voices_music_filename = NULL;
+                }
+
+                voices_music_filename = strdup(voices_queue->name);
+
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
                 voice_free(voices_music);
 #endif
@@ -578,13 +718,21 @@ static void audio_step(void *data, Uint8 *stream, int length)
                 voices_queue = NULL;
             }
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF!=1
-            else voices_music = NULL;
+            else
+            {
+                voices_music = NULL;
+#ifdef _DEBUG
+                assert(voices_music_filename);
+#endif
+            }
 #endif
         }
 
-        /* If the track has faded out, move to a queued track. */
+        /* If the track has faded out and transition ready, move to a queued track. */
 
-        if (voices_music && voices_music->amp <= 0.0f && voices_music->damp < 0.0f && voices_queue)
+        if (voices_music && voices_music->transition_ready &&
+            voices_music->amp <= 0.0f && voices_music->damp < 0.0f &&
+            voices_queue)
         {
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
             voices_music->play = 0;
@@ -592,8 +740,19 @@ static void audio_step(void *data, Uint8 *stream, int length)
             voice_free(voices_music);
 #endif
 
-            if (voices_queue)
+            if (voices_queue && voices_music->transition_ready)
             {
+                if (voices_queue->name)
+                    SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+                if (voices_music_filename)
+                {
+                    free(voices_music_filename);
+                    voices_music_filename = NULL;
+                }
+
+                voices_music_filename = strdup(voices_queue->name);
+
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
                 voice_free(voices_music);
 #endif
@@ -605,10 +764,35 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
     /* Track is not playing, so move to a queued track. */
 
-    else if (voices_queue)
+    else if (voices_queue && voices_music->transition_ready)
     {
+        if (voices_queue->name)
+            SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+        if (voices_music_filename)
+        {
+            free(voices_music_filename);
+            voices_music_filename = NULL;
+        }
+
+        voices_music_filename = strdup(voices_queue->name);
+
         voices_music = voices_queue;
         voices_queue = NULL;
+    }
+
+    /* Missing voice, restart! */
+
+    else if (!voices_music)
+    {
+        if (voices_music_filename &&
+            strcmp(voices_music_filename, voices_music_filename_expected) == 0)
+        {
+            if ((voices_music_intensedanger = voice_init(voices_music_filename, 0.0f)))
+                voices_music_intensedanger->damp = voices_music_intensedanger_damp;
+        }
+        else if ((voices_music_intensedanger = voice_init(voices_music_filename_expected, 0.0f)))
+            voices_music_intensedanger->damp = voices_music_intensedanger_damp;
     }
 
     /* Mix the background ambient. */
@@ -792,7 +976,7 @@ void audio_free(void)
     }
 
     /* Free the voices. */
-    
+
 #if !defined(__WII__) && NB_PB_AUDIO_HIGH_PERF==1
     for (int i = 0; i < VOICE_CACHE_COUNT; i++)
     {
@@ -803,72 +987,37 @@ void audio_free(void)
         }
     }
 #else
-    if (voices_queue)
-    {
-        voice_quit(voices_queue);
-        voices_queue = NULL;
-    }
 
-    if (voices_music)
-    {
-        voice_quit(voices_music);
-        voices_music = NULL;
-    }
+    /* HACK: Compressed as macro function. - Ersohn Styne */
+#define AUDIO_QUIT_FREE_VOICES(_v)                                           \
+    do {                                                                     \
+        if (_v) {                                                            \
+            voice_quit(_v);                                                  \
+            _v = NULL;                                                       \
+        }                                                                    \
+        if (_v)                                                              \
+            log_errorf("Potentional leak: " #_v ": freeing voice buffer\n"); \
+        for (V = _v; V;) {                                                   \
+            struct voice *N = V ? V->next : NULL;                            \
+            voice_free(V);                                                   \
+            V = N;                                                           \
+        }                                                                    \
+    } while (0)
 
-    if (voices_ambient)
-    {
-        voice_quit(voices_ambient);
-        voices_ambient = NULL;
-    }
+    /* vvv AFTER REPLACE vvv */
 
-    if (voices_sfx)
-    {
-        voice_quit(voices_sfx);
-        voices_sfx = NULL;
-    }
+    AUDIO_QUIT_FREE_VOICES(voices_music_intensedanger);
+    AUDIO_QUIT_FREE_VOICES(voices_queue_intensedanger);
+    AUDIO_QUIT_FREE_VOICES(voices_music);
+    AUDIO_QUIT_FREE_VOICES(voices_queue);
+    AUDIO_QUIT_FREE_VOICES(voices_ambient);
+    AUDIO_QUIT_FREE_VOICES(voices_sfx);
+    AUDIO_QUIT_FREE_VOICES(voices_narrators);
 
-    if (voices_narrators)
-    {
-        voice_quit(voices_narrators);
-        voices_narrators = NULL;
-    }
+#undef AUDIO_QUIT_FREE_VOICES
 
-    for (V = voices_music; V;)
-    {
-        struct voice *N = V ? V->next : NULL;
-        voice_free(V);
-        V = N;
-    }
-
-    voices_music   = NULL;
-
-    for (V = voices_ambient; V;)
-    {
-        struct voice *N = V ? V->next : NULL;
-        voice_free(V);
-        V = N;
-    }
-
-    voices_ambient = NULL;
-
-    for (V = voices_sfx; V;)
-    {
-        struct voice *N = V ? V->next : NULL;
-        voice_free(V);
-        V = N;
-    }
-
-    voices_sfx = NULL;
-
-    for (V = voices_narrators; V;)
-    {
-        struct voice *N = V ? V->next : NULL;
-        voice_free(V);
-        V = N;
-    }
-
-    voices_narrators = NULL;
 #endif
+
     SDL_QuitSubSystem(SDL_INIT_AUDIO);
 
     audio_state = 0;
@@ -1066,31 +1215,20 @@ void audio_narrator_play(const char *filename)
 
 /*---------------------------------------------------------------------------*/
 
-static void audio_music_play(const char *filename, int loop)
+static struct voice *audio_music_play(const char *filename, int loop)
 {
+    struct voice *V_out = NULL;
+
     if (audio_state && !audio_paused)
     {
         if (!filename || !filename[0])
         {
             log_errorf("filename returned 0!\n");
-            return;
+            return V_out;
         }
 
-        while (lock_hold) {}
-        audio_music_stop();
-
-        lock_hold = 1;
-#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
-        SDL_LockAudioStream(audio_device_stream);
-#endif
-        {
-            if ((voices_music = voice_init(filename, 0.0f)))
-                voices_music->loop = loop;
-        }
-#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
-        SDL_UnlockAudioStream(audio_device_stream);
-#endif
-        lock_hold = 0;
+        if ((V_out = voice_init(filename, 0.0f)))
+            V_out->loop = loop;
     }
     else if (!audio_state && !audio_paused)
     {
@@ -1100,10 +1238,14 @@ static void audio_music_play(const char *filename, int loop)
         SDL_TriggerBreakpoint();
 #endif
     }
+
+    return V_out;
 }
 
-static void audio_music_queue(const char *filename, float t, int loop)
+static struct voice *audio_music_queue(struct voice *V_target, const char *filename, float t, int loop)
 {
+    struct voice *V_out = NULL;
+
     float clampedTime = CLAMP(0.001f, t, 1.0f);
 
     if (audio_state)
@@ -1114,12 +1256,15 @@ static void audio_music_queue(const char *filename, float t, int loop)
         SDL_LockAudioStream(audio_device_stream);
 #endif
         {
-            if ((voices_queue = voice_init(filename, 0.0f)))
+            if (V_target )
+                V_target->loop = 0;
+
+            if ((V_out = voice_init(filename, 0.0f)))
             {
-                voices_queue->loop = loop;
+                V_out->loop = loop;
 
                 if (clampedTime > 0.0f)
-                    voices_queue->damp = +1.0f / (AUDIO_RATE * clampedTime);
+                    V_out->damp = +1.0f / (AUDIO_RATE * clampedTime);
             }
         }
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
@@ -1135,21 +1280,56 @@ static void audio_music_queue(const char *filename, float t, int loop)
         SDL_TriggerBreakpoint();
 #endif
     }
+
+    return V_out;
 }
 
 void audio_music_stop(void)
 {
     if (audio_state)
     {
+        if (voices_music_intensedanger_filename)
+        {
+            free(voices_music_intensedanger_filename);
+            voices_music_intensedanger_filename = NULL;
+        }
+
+        if (voices_music_filename)
+        {
+            free(voices_music_filename);
+            voices_music_filename = NULL;
+        }
+
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
         if (voices_music)
             voice_free(voices_music);
+        if (voices_music_intensedanger)
+            voice_free(voices_music_intensedanger);
+        if (voices_queue)
+            voice_free(voices_queue);
+        if (voices_queue_intensedanger)
+            voice_free(voices_queue_intensedanger);
 #else
         while (lock_hold) {}
         lock_hold = 1;
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_LockAudioStream(audio_device_stream);
 #endif
+        if (voices_queue_intensedanger)
+        {
+            voice_free(voices_queue_intensedanger);
+            voices_queue_intensedanger = NULL;
+        }
+        if (voices_queue)
+        {
+            voice_free(voices_queue);
+            voices_queue = NULL;
+        }
+        if (voices_music_intensedanger)
+        {
+            voice_free(voices_music_intensedanger);
+            voices_music_intensedanger = NULL;
+        }
         if (voices_music)
         {
             voice_free(voices_music);
@@ -1167,6 +1347,8 @@ void audio_music_stop(void)
 
 void audio_music_fade_out(float t)
 {
+    audio_music_intensedanger_fade_out(t);
+
     float clamped_time = CLAMP(0.001f, t, 1.0f);
 
     while (lock_hold) {}
@@ -1175,6 +1357,7 @@ void audio_music_fade_out(float t)
     SDL_LockAudioStream(audio_device_stream);
 #endif
     {
+        voices_music_damp = -1.0f / (AUDIO_RATE * clamped_time);
         if (voices_music) voices_music->damp = -1.0f / (AUDIO_RATE * clamped_time);
     }
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
@@ -1183,7 +1366,7 @@ void audio_music_fade_out(float t)
     lock_hold = 0;
 }
 
-void audio_music_fade_in(float t)
+void audio_music_intensedanger_fade_out(float t)
 {
     float clamped_time = CLAMP(0.001f, t, 1.0f);
 
@@ -1193,7 +1376,48 @@ void audio_music_fade_in(float t)
     SDL_LockAudioStream(audio_device_stream);
 #endif
     {
+        voices_music_intensedanger_damp = -1.0f / (AUDIO_RATE * clamped_time);
+        if (voices_music_intensedanger) voices_music_intensedanger->damp = -1.0f / (AUDIO_RATE * clamped_time);
+    }
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_UnlockAudioStream(audio_device_stream);
+#endif
+    lock_hold = 0;
+}
+
+void audio_music_fade_in(float t)
+{
+    //audio_music_intensedanger_fade_in(t);
+
+    float clamped_time = CLAMP(0.001f, t, 1.0f);
+
+    while (lock_hold) {}
+    lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_LockAudioStream(audio_device_stream);
+#endif
+    {
+        voices_music_damp = +1.0f / (AUDIO_RATE * clamped_time);
         if (voices_music) voices_music->damp = +1.0f / (AUDIO_RATE * clamped_time);
+    }
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_UnlockAudioStream(audio_device_stream);
+#endif
+    lock_hold = 0;
+}
+
+void audio_music_intensedanger_fade_in(float t)
+{
+    float clamped_time = CLAMP(0.001f, t, 1.0f);
+
+    while (lock_hold) {}
+    lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_LockAudioStream(audio_device_stream);
+#endif
+    {
+        voices_music_intensedanger_damp = +1.0f / (AUDIO_RATE * clamped_time);
+        if (voices_music_intensedanger) voices_music_intensedanger->damp = +1.0f / (AUDIO_RATE * clamped_time);
     }
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
     SDL_UnlockAudioStream(audio_device_stream);
@@ -1228,18 +1452,306 @@ void audio_music_fade_to(float t, const char *filename, int loop)
         {
             /* Just fade music transitions! */
 
+            while (lock_hold) {}
+            lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+            {
+                if (voices_music) voices_music->transition_ready = 1;
+            }
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
+
             audio_music_fade_out(splitted_time);
-            audio_music_queue(filename, splitted_time, loop);
+
+            if (voices_queue) voice_free(voices_queue);
+            voices_queue = audio_music_queue(voices_music, filename, splitted_time, loop);
+            voices_queue->damp = +1.0f / (AUDIO_RATE * clamped_time);
+
+            while (lock_hold) {}
+            lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+            if (voices_queue->name)
+                SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+            if (voices_music_filename)
+            {
+                free(voices_music_filename);
+                voices_music_filename = NULL;
+            }
+
+            voices_music_filename = strdup(voices_queue->name);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
         }
     }
     else
     {
         /* Track is not playing, just start immediately. */
 
-        audio_music_play(filename, loop);
+        if (voices_queue) voice_free(voices_queue);
+
+        while (lock_hold) {}
+        lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_LockAudioStream(audio_device_stream);
+#endif
+        if (voices_music) voice_free(voices_music);
+        voices_music = audio_music_play(filename, loop);
+
+        if (voices_queue && voices_queue->name)
+            SAFECPY(voices_music_filename_expected, voices_music->name);
+
+        if (voices_music_filename)
+        {
+            free(voices_music_filename);
+            voices_music_filename = NULL;
+        }
+
+        voices_music_filename = strdup(voices_music->name);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_UnlockAudioStream(audio_device_stream);
+#endif
+        lock_hold = 0;
+
         audio_music_fade_in(clamped_time);
     }
 }
+
+void audio_music_intensedanger_fade_to(float t, const char *filename, int loop)
+{
+    float clamped_time = CLAMP(0.001f, t, 1.0f);
+    float splitted_time = clamped_time / 2.0f;
+
+    while (lock_hold) {}
+    lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_LockAudioStream(audio_device_stream);
+#endif
+    if (filename && *filename)
+        SAFECPY(voices_music_filename_expected, filename);
+
+    if (voices_music_intensedanger_filename)
+    {
+        free(voices_music_intensedanger_filename);
+        voices_music_intensedanger_filename = NULL;
+    }
+
+    voices_music_intensedanger_filename = strdup(filename);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+    SDL_UnlockAudioStream(audio_device_stream);
+#endif
+    lock_hold = 0;
+
+    if (voices_music_intensedanger)
+    {
+        if (voices_music_intensedanger->name && strcmp(filename, voices_music_intensedanger->name) == 0)
+        {
+            if (voices_queue_intensedanger)
+            {
+                voice_free(voices_queue_intensedanger);
+                voices_queue_intensedanger = NULL;
+            }
+
+            audio_music_intensedanger_fade_in(clamped_time);
+        }
+        else if (!voices_music_intensedanger->name || strcmp(filename, voices_music_intensedanger->name) != 0)
+        {
+            while (lock_hold) {}
+            lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+            {
+                if (voices_music_intensedanger) voices_music_intensedanger->transition_ready = 1;
+            }
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
+
+            audio_music_intensedanger_fade_out(splitted_time);
+
+            if (voices_queue_intensedanger) voice_free(voices_queue_intensedanger);
+            voices_queue_intensedanger = audio_music_queue(voices_music_intensedanger, filename, splitted_time, loop);
+            voices_queue_intensedanger->damp = +1.0f / (AUDIO_RATE * clamped_time);
+
+            while (lock_hold) {}
+            lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+            if (voices_queue_intensedanger && voices_queue_intensedanger->name)
+                SAFECPY(voices_music_filename_expected, voices_queue_intensedanger->name);
+
+            if (voices_music_intensedanger_filename)
+            {
+                free(voices_music_intensedanger_filename);
+                voices_music_intensedanger_filename = NULL;
+            }
+
+            voices_music_intensedanger_filename = strdup(voices_queue_intensedanger->name);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
+        }
+    }
+    else
+    {
+        if (voices_queue_intensedanger) voice_free(voices_queue_intensedanger);
+
+        while (lock_hold) {}
+        lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_LockAudioStream(audio_device_stream);
+#endif
+        if (voices_music_intensedanger) voice_free(voices_music_intensedanger);
+        voices_music_intensedanger = audio_music_play(filename, loop);
+
+        if (voices_music_intensedanger && voices_music_intensedanger->name)
+            SAFECPY(voices_music_filename_expected, voices_music_intensedanger->name);
+
+        if (voices_music_intensedanger_filename)
+        {
+            free(voices_music_intensedanger_filename);
+            voices_music_intensedanger_filename = NULL;
+        }
+
+        voices_music_intensedanger_filename = strdup(voices_music_intensedanger->name);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_UnlockAudioStream(audio_device_stream);
+#endif
+        lock_hold = 0;
+
+        audio_music_intensedanger_fade_in(clamped_time);
+    }
+}
+
+void audio_music_enq(const char *filename, int loop)
+{
+    float clamped_time = 0.001f;
+
+    if (voices_music)
+    {
+        if (voices_music->name && strcmp(filename, voices_music->name) == 0)
+        {
+            /* Enqueue with same filename not possible. */
+
+            if (voices_queue)
+            {
+                voice_free(voices_queue);
+                voices_queue = NULL;
+            }
+        }
+        else
+        {
+            if (voices_queue) voice_free(voices_queue);
+
+            while (lock_hold) {}
+            lock_hold = 1;
+
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+
+            if (voices_music) voices_music->loop = 0;
+
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
+
+            voices_queue = audio_music_queue(voices_music, filename, clamped_time, loop);
+        }
+    }
+    else
+    {
+        if (voices_queue) voice_free(voices_queue);
+
+        while (lock_hold) {}
+        lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_LockAudioStream(audio_device_stream);
+#endif
+        if (voices_music) voice_free(voices_music);
+        voices_music = audio_music_play(filename, loop);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_UnlockAudioStream(audio_device_stream);
+#endif
+        lock_hold = 0;
+
+        audio_music_fade_in(clamped_time);
+    }
+}
+
+void audio_music_enq_multi(const char *filename_normal, const char *filename_intense, int loop)
+{
+    float clamped_time = 0.001f;
+
+    audio_music_enq(filename_normal, loop);
+
+    if (voices_music_intensedanger)
+    {
+        if (voices_music_intensedanger->name && strcmp(filename_intense, voices_music_intensedanger->name) == 0)
+        {
+            /* Enqueue with same filename not possible. */
+
+            if (voices_queue_intensedanger)
+            {
+                voice_free(voices_queue_intensedanger);
+                voices_queue_intensedanger = NULL;
+            }
+        }
+        else
+        {
+            if (voices_queue_intensedanger) voice_free(voices_queue_intensedanger);
+
+            while (lock_hold) {}
+            lock_hold = 1;
+
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_LockAudioStream(audio_device_stream);
+#endif
+
+            if (voices_music_intensedanger) voices_music_intensedanger->loop = 0;
+
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+            SDL_UnlockAudioStream(audio_device_stream);
+#endif
+            lock_hold = 0;
+
+            voices_queue_intensedanger = audio_music_queue(voices_music_intensedanger, filename_intense, clamped_time, loop);
+        }
+    }
+    else
+    {
+        if (voices_queue_intensedanger) voice_free(voices_queue_intensedanger);
+
+        while (lock_hold) {}
+        lock_hold = 1;
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_LockAudioStream(audio_device_stream);
+#endif
+        if (voices_music_intensedanger) voice_free(voices_music_intensedanger);
+        voices_music_intensedanger = audio_music_play(filename_intense, loop);
+#if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+        SDL_UnlockAudioStream(audio_device_stream);
+#endif
+        lock_hold = 0;
+
+        audio_music_intensedanger_fade_in(clamped_time);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
 
 void audio_music_call_start(float t)
 {

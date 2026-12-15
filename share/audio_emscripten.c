@@ -222,6 +222,10 @@ void audio_music_fade_out(float t)
     }, clamped_time);
 }
 
+void audio_music_intensewarning_fade_out(float t)
+{
+}
+
 void audio_music_fade_in(float t)
 {
     float clamped_time = CLAMP(0.001f, t, 1.0f);
@@ -229,6 +233,10 @@ void audio_music_fade_in(float t)
     EM_ASM({
         Neverball.audioMusicFadeIn($0);
     }, clamped_time);
+}
+
+void audio_music_intensewarning_fade_in(float t)
+{
 }
 
 void audio_music_fade_to(float t, const char *filename, int loop)
@@ -299,6 +307,10 @@ void audio_music_fade_to(float t, const char *filename, int loop)
         }, filename, clamped_time);
     }
 #endif
+}
+
+void audio_music_intensewarning_fade_to(float t, const char *filename, int loop)
+{
 }
 
 void audio_music_stop(void)

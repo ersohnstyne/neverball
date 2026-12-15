@@ -304,9 +304,20 @@ struct progress
     float speedpercent;
 };
 
+struct progress_lightning
+{
+    int   score_hardened;
+    float score_smooth;
+
+    int   score_multiplier;
+
+    int   timer_extender_hardened;
+    float timer_extender_smooth;
+};
+
 static int is_init = 0;
 
-static int max_speed = 0;
+static int max_speed    = 0;
 static int exceed_speed = 0;
 
 static int replay = 0;
@@ -319,9 +330,11 @@ static int loading = 0; /* L = 76; 0 = Disabled */
 static int done    = 0;
 
 #ifdef MAPC_INCLUDES_CHKP
-static struct progress curr, prev, chkp;
+static struct progress           curr,       prev,       chkp;
+static struct progress_lightning gamer_curr, gamer_prev, gamer_chkp;
 #else
-static struct progress curr, prev;
+static struct progress           curr,       prev;
+static struct progress_lightning gamer_curr, gamer_prev;
 #endif
 
 /* Set stats. */
@@ -769,17 +782,34 @@ static int init_level(void)
                          curr_mode() != MODE_NONE ? demo_fp : NULL);
 
         lvl_warn_timer = curr_clock() <= 1000 && curr_time_limit() > 0;
-
-        audio_music_fade_to(1.0f, mode == MODE_CHALLENGE || mode == MODE_BOOST_RUSH
+        
+        const int progress_challenge_classic = mode == MODE_CHALLENGE || mode == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-                               || mode == MODE_HARDCORE
+                                            || mode == MODE_HARDCORE
 #else
-                               || mode == MODE_ROGUE
+                                            || mode == MODE_ROGUE
 #endif
-                               || mode == MODE_DAILY
-                                  ? "bgm/challenge_mbu.ogg" :
-                                  lvl_warn_timer ? "bgm/time-warning.ogg" :
-                                                   BGM_TITLE_MAP(level_song(level)), 1);
+                                            || mode == MODE_DAILY;
+
+/*#ifdef _DEBUG
+        const int progress_challenge_lightning = progress_challenge_classic;
+#else
+        const int progress_challenge_lightning = mode == MODE_LIGHTNING;
+#endif
+
+        if (progress_challenge_lightning)
+        {
+            audio_music_stop();
+            audio_music_fade_to(0.5f, "bgm/challenge_bjwld_lightning_main_start.ogg", 0);
+            audio_music_intensedanger_fade_to(0.5f, "bgm/challenge_bjwld_lightning_intense_start.ogg", 0);
+            audio_music_enq_multi("bgm/challenge_bjwld_lightning_main_loop.ogg", "bgm/challenge_bjwld_lightning_intense_loop.ogg", 1);
+        }
+        else*/
+            audio_music_fade_to(1.0f, progress_challenge_classic
+                                      ? "bgm/challenge_mbu.ogg" :
+                                      lvl_warn_timer ? "bgm/time-warning.ogg" :
+                                                       BGM_TITLE_MAP(level_song(level)), 1);
+
         loading = 0;
         game_switchball_toggle_ticks(1);
         return 1;
@@ -958,7 +988,7 @@ void progress_buy_balls(int amount)
     curr.balls += amount;
 }
 
-void progress_step(void)
+void progress_step(float dt)
 {
     if (!replay && status == GAME_NONE)
         status_oneuse = 1;
@@ -979,12 +1009,22 @@ void progress_step(void)
         if (curr_clock() > 1000 && curr_time_limit() > 0 && lvl_warn_timer)
         {
             lvl_warn_timer = 0;
-            audio_music_fade_to(.5f, BGM_TITLE_MAP(level_song(level)), 1);
+
+            if (mode == MODE_LIGHTNING)
+                audio_music_intensedanger_fade_out(0.5f);
+            else
+            {
+                audio_music_fade_to(.5f, BGM_TITLE_MAP(level_song(level)), 1);
+            }
         }
         else if (curr_clock() <= 1000 && curr_time_limit() > 0 && !lvl_warn_timer)
         {
             lvl_warn_timer = 1;
-            audio_music_fade_to(.1f, "bgm/time-warning.ogg", 1);
+
+            if (mode == MODE_LIGHTNING)
+                audio_music_intensedanger_fade_in(0.5f);
+            else
+                audio_music_fade_to(.1f, "bgm/time-warning.ogg", 1);
         }
     }
 

@@ -31,7 +31,15 @@ void audio_narrator_play(const char *);
 void audio_music_fade_to(float, const char *, int);
 void audio_music_fade_in(float);
 void audio_music_fade_out(float);
+
+void audio_music_intensedanger_fade_to(float, const char *, int);
+void audio_music_intensedanger_fade_in(float);
+void audio_music_intensedanger_fade_out(float);
+
 void audio_music_stop(void);
+
+void audio_music_enq(const char *, int);
+void audio_music_enq_multi(const char *, const char *, int);
 
 void audio_music_call_start(float);
 void audio_music_call_end(float);

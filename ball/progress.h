@@ -58,7 +58,7 @@ int  progress_extended(void);
 int  progress_loading(void);
 int  progress_play(struct level *);
 void progress_buy_balls(int);
-void progress_step(void);
+void progress_step(float dt);
 void progress_stat(int status);
 void progress_stop(void);
 void progress_exit(void);
@@ -150,6 +150,8 @@ enum
     MODE_CAMPAIGN   = 7,                 /* Campaign Mode   */
 #endif
     MODE_DAILY      = 8,                 /* Daily Mode      */
+
+    MODE_LIGHTNING  = 32,                /* Lightning Mode! */
 
     MODE_MAX
 };

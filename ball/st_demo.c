@@ -1622,6 +1622,7 @@ static int demo_play_enter(struct state *st, struct state *prev, int intent)
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
         EM_ASM({ Neverball.WGCLshowGameHUD(); });
 #endif
+
         return 0;
     }
 
@@ -1714,6 +1715,10 @@ static void demo_play_timer(int id, float dt)
 
     ST_PLAY_SYNC_SMOOTH_FIX_TIMER(smoothfix_slowdown_time);
 
+    if (curr_clock() < 1000)
+        audio_music_intensedanger_fade_in(0.5f);
+    else audio_music_intensedanger_fade_out(0.5f);
+
     float timescale = 1.0f;
     DEMO_UPDATE_SPEED(speed, timescale);
 
@@ -1757,11 +1762,11 @@ static void demo_play_timer(int id, float dt)
         int speed_old = speed;
 
 #ifndef NDEBUG
-        if (demo_timer_curr < 1000 && !demo_timer_warning)
+        /*if (demo_timer_curr < 1000 && !demo_timer_warning)
         {
             demo_timer_warning = 1;
             audio_music_fade_to(.1f, "bgm/time-warning.ogg", 1);
-        }
+        }*/
 #endif
 
         if      (demo_timer_curr < 1    && speed > SPEED_SLOWESTESTEST)
@@ -1802,7 +1807,7 @@ static void demo_play_timer(int id, float dt)
         if (demo_timer_warning && curr_status() != GAME_NONE)
             audio_music_fade_out(0.1f);
 
-        progress_step();
+        progress_step(dt);
         game_client_blend(demo_replay_blend());
     }
 
@@ -1939,6 +1944,7 @@ static int demo_end_action(int tok, int val)
                 demo_replay_stop(0);
             }
 
+            audio_music_stop();
             return exit_state(demo_paused ? &st_demo_play :
                                            (!standalone ? &st_demo : 0));
 
@@ -2150,6 +2156,7 @@ static int demo_del_action(int tok, int val)
         return 1;
 
     demo_replay_stop(tok == DEMO_DEL);
+    audio_music_stop();
     return exit_state(&st_demo);
 }
 

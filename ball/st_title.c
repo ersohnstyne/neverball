@@ -446,10 +446,8 @@ static unsigned int title_refresh_packages(void)
 static int title_action(int tok, int val)
 {
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
-           const char keyphrase[]               = "msxdev";
-    static char       queue[sizeof (keyphrase)] = "";
-
-    size_t queue_len = text_length(queue);
+    static const char cheatcode[] = "msxdev";
+    static unsigned char cheatcode_hits = 0;
 #endif
 
 #if !defined(__NDS__) && !defined(__3DS__) && \
@@ -586,23 +584,10 @@ static int title_action(int tok, int val)
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
         case GUI_CHAR:
 
-            /* Let the queue fill up. */
-
-            if (queue_len < sizeof (queue) - 1)
-            {
-                queue[queue_len]     = (char) val;
-                queue[queue_len + 1] = '\0';
-            }
-
-            /* Advance the queue before adding the new element. */
-
+            if ((char) val == cheatcode[cheatcode_hits])
+                cheatcode_hits++;
             else
-            {
-                for (int k = 1; k < queue_len; k++)
-                    queue[k - 1] = queue[k];
-
-                queue[queue_len - 1] = (char) val;
-            }
+                cheatcode_hits = 0u;
 
             /* Developer or Public */
             char os_env[MAXSTR], dev_env[MAXSTR];
@@ -784,7 +769,7 @@ static int title_action(int tok, int val)
 #endif
 
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
-            if (strcmp(queue, keyphrase) == 0)
+            if (cheatcode_hits >= MAXSTRLEN(cheatcode))
             {
                 title_check_balls_shown();
                 config_set_cheat();
@@ -828,8 +813,19 @@ static int title_action(int tok, int val)
     return 1;
 }
 
-static const char *pick_motd_text(void)
+static int title_splash_count;
+
+/*
+ * This variable name will be redirected to title_splash_count for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `title_splash_count` to `title_motd_count`.
+ */
+#define title_motd_count title_splash_count
+
+static const char *pick_splash_text(void)
 {
+    title_splash_count = 0;
+
     static const char *const splash_texts[] = {
 #if NB_HAVE_PB_BOTH==1
         // Minecraft Java 26.3
@@ -1296,21 +1292,51 @@ static const char *pick_motd_text(void)
         N_("The monkeys ran away."),
     };
 
+    title_splash_count = ARRAYSIZE(splash_texts);
+
     static int idx = -1;
 
     if (idx < 0)
-        idx = rand_between(0, ARRAYSIZE(splash_texts) - 1);
+        idx = rand_between(0, title_splash_count - 1);
 
     return splash_texts[idx];
 }
 
-static int show_motd_text(void)
+/*
+ * This function name will be redirected to pick_splash_text for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `pick_splash_text` to `pick_motd_text`.
+ */
+#define pick_motd_text pick_splash_text
+
+static int show_splash_text(void)
 {
     return 1;
 }
 
-static const float MOTD_DELAY = 2.4f;
-static const float MOTD_TIME = 2.4f;
+/*
+ * This function name will be redirected to show_splash_text for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `show_splash_text` to `show_motd_text`.
+ */
+#define show_motd_text show_splash_text
+
+static const float SPLASH_DELAY = 2.4f;
+static const float SPLASH_TIME = 2.4f;
+
+/*
+ * This variable name will be redirected to SPLASH_DELAY for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `SPLASH_DELAY` to `MOTD_DELAY`.
+ */
+#define MOTD_DELAY SPLASH_DELAY
+
+/*
+ * This variable name will be redirected to SPLASH_TIME for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `SPLASH_TIME` to `MOTD_TIME`.
+ */
+#define MOTD_TIME SPLASH_TIME
 
 static int title_gui_wgcl_version_enabled;
 

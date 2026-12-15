@@ -618,15 +618,31 @@ int demo_replay_init(const char *path, int *g, int *m, int *b, int *s, int *tt, 
 
                     if (g && b && s && tt)
                     {
-                        audio_music_fade_to(0.5f, demo_replay.mode == MODE_CHALLENGE || demo_replay.mode == MODE_BOOST_RUSH
+                        const int progress_challenge_classic = demo_replay.mode == MODE_CHALLENGE || demo_replay.mode == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-                                               || demo_replay.mode == MODE_HARDCORE
+                                                            || demo_replay.mode == MODE_HARDCORE
 #else
-                                               || demo_replay.mode == MODE_ROGUE
+                                                            || demo_replay.mode == MODE_ROGUE
 #endif
-                                               || demo_replay.mode == MODE_DAILY
-                                                ? "bgm/challenge_mbu.ogg" :
-                                                  BGM_TITLE_MAP(level.song), 1);
+                                                            || demo_replay.mode == MODE_DAILY;
+
+/*#ifdef _DEBUG
+                        const int progress_challenge_lightning = progress_challenge_classic;
+#else
+                        const int progress_challenge_lightning = demo_replay.mode == MODE_LIGHTNING;
+#endif
+
+                        if (progress_challenge_lightning)
+                        {
+                            audio_music_stop();
+                            audio_music_fade_to(0.5f, "bgm/challenge_bjwld_lightning_main_start.ogg", 0);
+                            audio_music_intensedanger_fade_to(0.5f, "bgm/challenge_bjwld_lightning_intense_start.ogg", 0);
+                            audio_music_enq_multi("bgm/challenge_bjwld_lightning_main_loop.ogg", "bgm/challenge_bjwld_lightning_intense_loop.ogg", 1);
+                        }
+                        else*/
+                            audio_music_fade_to(1.0f, progress_challenge_classic
+                                                    ? "bgm/challenge_mbu.ogg" :
+                                                      BGM_TITLE_MAP(level.song), 1);
                     }
 
                     demo_update_read(0);

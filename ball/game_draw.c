@@ -657,9 +657,18 @@ static void game_draw_goals(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float goal_p[3], goal_e[4], u[3], a;
+    GLfloat light_p[4];
+    int i;
 
     if (gd->goal_e)
-        for (int i = 0; i < base->zc; i++)
+    {
+        light_p[0] = cosf(t);
+        light_p[1] = 0;
+        light_p[2] = sinf(t);
+        light_p[3] = 0;
+
+        for (i = 0; i < base->zc; i++)
+        {
             if (base->zv[i].p[1] >= Y)
             {
                 sol_entity_p(goal_p, vary, vary->zv[i].mi, vary->zv[i].mj);
@@ -671,10 +680,13 @@ static void game_draw_goals(struct s_rend *rend,
                 {
                     glTranslatef(goal_p[0], goal_p[1], goal_p[2]);
                     glRotatef(V_DEG(a), u[0], u[1], u[2]);
+                    glLightfv(GL_LIGHT2, GL_POSITION, light_p);
                     goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, t);
                 }
                 glPopMatrix();
             }
+        }
+    }
 }
 
 static void game_draw_jumps(struct s_rend *rend,
@@ -691,8 +703,16 @@ static void game_draw_jumps(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float jump_p[3], jump_e[4], u[3], a;
+    GLfloat light_p[4];
+    int i;
 
-    for (int i = 0; i < base->jc; i++)
+    light_p[0] = cosf(t);
+    light_p[1] = 0;
+    light_p[2] = sinf(t);
+    light_p[3] = 0;
+
+    for (i = 0; i < base->jc; i++)
+    {
         if (base->jv[i].p[1] >= Y)
         {
             sol_entity_p(jump_p, vary, vary->jv[i].mi, vary->jv[i].mj);
@@ -704,10 +724,12 @@ static void game_draw_jumps(struct s_rend *rend,
             {
                 glTranslatef(jump_p[0], jump_p[1], jump_p[2]);
                 glRotatef(V_DEG(a), u[0], u[1], u[2]);
+                glLightfv(GL_LIGHT2, GL_POSITION, light_p);
                 jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f, t);
             }
             glPopMatrix();
         }
+    }
 }
 
 #ifdef MAPC_INCLUDES_CHKP
@@ -725,8 +747,16 @@ static void game_draw_chkps(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float chkp_p[3], chkp_e[4], u[3], a;
+    GLfloat light_p[4];
+    int i;
 
-    for (int i = 0; i < base->cc; i++)
+    light_p[0] = cosf(t);
+    light_p[1] = 0;
+    light_p[2] = sinf(t);
+    light_p[3] = 0;
+
+    for (i = 0; i < base->cc; i++)
+    {
         if (base->cv[i].p[1] >= Y &&
             (curr_balls() > 0 || (curr_mode() != MODE_CHALLENGE
 #if NB_HAVE_PB_BOTH==1
@@ -746,10 +776,12 @@ static void game_draw_chkps(struct s_rend *rend,
             {
                 glTranslatef(chkp_p[0], chkp_p[1], chkp_p[2]);
                 glRotatef(V_DEG(a), u[0], u[1], u[2]);
+                glLightfv(GL_LIGHT2, GL_POSITION, light_p);
                 chkp_draw(rend, base->cv[i].p, base->cv[i].r, 1.0f);
             }
             glPopMatrix();
         }
+    }
 }
 #endif
 
@@ -809,27 +841,21 @@ static void game_refl_all(struct s_rend *rend, const struct game_draw *gd)
 static int motionblur_refl_allow_draw_back;
 #endif
 
-static void game_draw_light(const struct game_draw *gd, int d, float t)
+static void game_draw_light(const struct game_draw *gd, int d)
 {
+    glPushMatrix();
+    game_draw_tilt(gd, d, d < 0);
+
     /* Configure the lighting. */
 
     light_conf();
-
-    /* Override light 2 position. */
-
-    GLfloat p[4] = { cosf(t), 0.0f, sinf(t), 0.0f };
-
-    if (p[0] < -1.0f || p[0] > 1.0f ||
-        p[1] < -1.0f || p[1] > 1.0f ||
-        p[2] < -1.0f || p[2] > 1.0f)
-        v_nrm(p, p);
-
-    glLightfv(GL_LIGHT2, GL_POSITION, p);
 
     /* Enable scene lights. */
 
     glEnable(GL_LIGHT0);
     glEnable(GL_LIGHT1);
+
+    glPopMatrix();
 }
 
 static void game_draw_back(struct s_rend *rend,
@@ -968,7 +994,7 @@ static void game_draw_fore(struct s_rend *rend,
         {
             case POSE_LEVEL:
                 sol_draw(draw, rend, 0, 1);
-                sol_draw_debug(draw, rend);
+                //sol_draw_debug(draw, rend);
                 break;
 
             case POSE_BALL:
@@ -1003,7 +1029,7 @@ static void game_draw_fore(struct s_rend *rend,
                 game_draw_balls(rend, draw->vary, M, t);
                 game_draw_maxspeed(rend, gd);
 
-                sol_draw_debug(draw, rend);
+                //sol_draw_debug(draw, rend);
                 break;
         }
 
@@ -1081,7 +1107,7 @@ static void game_draw_fore_chnk(struct s_rend *rend,
 
             default:
                 sol_draw(draw, rend, 0, 1);
-                sol_draw_debug(draw, rend);
+                //sol_draw_debug(draw, rend);
         }
 
         glDepthMask(GL_FALSE);
@@ -1249,7 +1275,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
             if (view->p[1] > gd->vary.uv[0].p[1] + 15 &&
                 view->p[1] > (gd->vary.base->vc != 0 && gd->vary.base->vv ? gd->vary.base->vv[0].p[1] + 15 : 0))
             {
-                game_draw_light(gd, 1, t);
+                game_draw_light(gd, 1);
 
                 /* Draw the map chunk overlay. Must be opaqued for mirrors.  */
 
@@ -1302,7 +1328,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
                     {
                         glScalef(+1.0f, -1.0f, +1.0f);
 
-                        game_draw_light(gd, -1, t);
+                        game_draw_light(gd, -1);
 
                         game_draw_back(&rend, gd, pose,    -1, t, 1);
                         game_draw_fore(&rend, gd, pose, U, -1, t, 1);
@@ -1317,7 +1343,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
 
                 /* Ready the lights for foreground rendering. */
 
-                game_draw_light(gd, 1, t);
+                game_draw_light(gd, 1);
 
                 /* When reflection is disabled, mirrors must be rendered opaque  */
                 /* to prevent the background from showing.                       */

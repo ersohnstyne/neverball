@@ -445,6 +445,7 @@ static unsigned int title_refresh_packages(void)
 
 static int title_action(int tok, int val)
 {
+<<<<<<< HEAD
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
     static const char cheatcode[] = "msxdev";
     static unsigned char cheatcode_hits = 0;
@@ -455,6 +456,10 @@ static int title_action(int tok, int val)
     !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
     char linkstr_cmd[MAXSTR];
 #endif
+=======
+    static const char cheatcode[] = "xyzzy";
+    static unsigned char cheatcode_hits = 0;
+>>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
 #if NB_HAVE_PB_BOTH==1
     const char title_social_url[3][MAXSTR] = {
@@ -486,6 +491,7 @@ static int title_action(int tok, int val)
 
                 /* bye! */
 
+<<<<<<< HEAD
                 return 0;
             }
 #endif
@@ -575,6 +581,36 @@ static int title_action(int tok, int val)
 #elif defined(__linux__)
             SAFECPY(linkstr_cmd, "x-www-browser https://pennyball.stynegame.de/");
 #endif
+=======
+        if ((char) val == cheatcode[cheatcode_hits])
+            cheatcode_hits++;
+        else
+            cheatcode_hits = 0u;
+
+        if (cheatcode_hits >= MAXSTRLEN(cheatcode))
+        {
+            config_set_cheat();
+            /*
+             * Translators: ‘menu^’ is not displayed to users but is a
+             * contextual prefix so that if the same string appears in a
+             * different context but should be translated differently there,
+             * they can have separate translations even though the source
+             * string is equivalent.  If no translation is available, the
+             * prefix is removed.
+             *
+             * Please remove contextual prefixes like ‘menu^’ from the output
+             * translation strings.
+             */
+            gui_set_label(play_id, gt_prefix("menu^Cheat"));
+            gui_pulse(play_id, 1.2f);
+        }
+        else if (config_cheat())
+        {
+            config_clr_cheat();
+            gui_set_label(play_id, gt_prefix("menu^Play"));
+            gui_pulse(play_id, 1.2f);
+        }
+>>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
             system(linkstr_cmd);
 #endif

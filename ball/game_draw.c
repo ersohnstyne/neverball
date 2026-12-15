@@ -663,21 +663,14 @@ static void game_draw_goals(struct s_rend *rend,
     if (gd->goal_e)
     {
         light_p[0] = cosf(t);
-<<<<<<< HEAD
         light_p[1] = 0;
         light_p[2] = sinf(t);
         light_p[3] = 0;
-=======
-        light_p[1] = 0.0f;
-        light_p[2] = sinf(t);
-        light_p[3] = 0.0f;
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
         for (i = 0; i < base->zc; i++)
         {
             if (base->zv[i].p[1] >= Y)
             {
-<<<<<<< HEAD
                 sol_entity_p(goal_p, vary, vary->zv[i].mi, vary->zv[i].mj);
                 sol_entity_e(goal_e, vary, vary->zv[i].mi, vary->zv[i].mj);
 
@@ -691,12 +684,6 @@ static void game_draw_goals(struct s_rend *rend,
                     goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, t);
                 }
                 glPopMatrix();
-=======
-                glTranslatef(goal_p[0], goal_p[1], goal_p[2]);
-                glRotatef(V_DEG(a), u[0], u[1], u[2]);
-                glLightfv(GL_LIGHT2, GL_POSITION, light_p);
-                goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, t);
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
             }
         }
     }
@@ -720,21 +707,14 @@ static void game_draw_jumps(struct s_rend *rend,
     int i;
 
     light_p[0] = cosf(t);
-<<<<<<< HEAD
     light_p[1] = 0;
     light_p[2] = sinf(t);
     light_p[3] = 0;
-=======
-    light_p[1] = 0.0f;
-    light_p[2] = sinf(t);
-    light_p[3] = 0.0f;
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
     for (i = 0; i < base->jc; i++)
     {
         if (base->jv[i].p[1] >= Y)
         {
-<<<<<<< HEAD
             sol_entity_p(jump_p, vary, vary->jv[i].mi, vary->jv[i].mj);
             sol_entity_e(jump_e, vary, vary->jv[i].mi, vary->jv[i].mj);
 
@@ -748,12 +728,6 @@ static void game_draw_jumps(struct s_rend *rend,
                 jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f, t);
             }
             glPopMatrix();
-=======
-            glTranslatef(jump_p[0], jump_p[1], jump_p[2]);
-            glRotatef(V_DEG(a), u[0], u[1], u[2]);
-            glLightfv(GL_LIGHT2, GL_POSITION, light_p);
-            jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f);
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
         }
     }
 }
@@ -863,7 +837,6 @@ static void game_refl_all(struct s_rend *rend, const struct game_draw *gd)
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 #if ENABLE_MOTIONBLUR==1
 static int motionblur_refl_allow_draw_back;
 #endif
@@ -872,12 +845,6 @@ static void game_draw_light(const struct game_draw *gd, int d)
 {
     glPushMatrix();
     game_draw_tilt(gd, d, d < 0);
-=======
-static void game_draw_light(const struct game_draw *gd, int d)
-{
-    glPushMatrix();
-    game_draw_tilt(gd, d);
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
     /* Configure the lighting. */
 
@@ -1376,11 +1343,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
 
                 /* Ready the lights for foreground rendering. */
 
-<<<<<<< HEAD
                 game_draw_light(gd, 1);
-=======
-            game_draw_light(gd, 1);
->>>>>>> 201c506b5c35ed8697c332d8424fb171f261a4a9
 
                 /* When reflection is disabled, mirrors must be rendered opaque  */
                 /* to prevent the background from showing.                       */

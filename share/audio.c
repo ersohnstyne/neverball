@@ -85,6 +85,7 @@
 struct voice
 {
     int transition_ready;
+    int eof;
 
     OggVorbis_File  vf;
     float          amp;
@@ -394,6 +395,8 @@ static int voice_step(struct voice *V, float volume, Uint8 *stream, int length)
             }
             else if (!V->loop)
             {
+                V->eof = 1;
+
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
                 AUDIO_VOICE_STEP_OBUF_SAFE_FREE(obuf);
 #endif
@@ -419,6 +422,9 @@ static struct voice *voice_init(const char *filename, float a)
     fs_file       fp;
 
     if (!filename || !*filename)
+        return NULL;
+
+    if (strlen(filename) < 4 && str_ends_with(filename, ".ogg"))
         return NULL;
 
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
@@ -470,6 +476,7 @@ static struct voice *voice_init(const char *filename, float a)
                 /* On success, configure the voice. */
 
                 V->transition_ready = 0;
+                V->eof = 0;
 
                 V->amp  = a;
                 V->damp = 0;
@@ -582,6 +589,19 @@ static void audio_step(void *data, Uint8 *stream, int length)
         else if (voices_music_intensedanger->play &&
                  voice_step(voices_music_intensedanger, music_vol * incomecall_amp, stream, length))
         {
+            if (voices_music_intensedanger->eof)
+            {
+                /* Done! */
+
+                SAFECPY(voices_music_intensedanger_filename_expected, "");
+
+                if (voices_music_intensedanger_filename)
+                {
+                    free(voices_music_intensedanger_filename);
+                    voices_music_intensedanger_filename = NULL;
+                }
+            }
+
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
             voices_music_intensedanger->play = 0;
 #else
@@ -692,6 +712,19 @@ static void audio_step(void *data, Uint8 *stream, int length)
         if (voices_music->play &&
             voice_step(voices_music, music_vol * incomecall_amp, stream, length))
         {
+            if (voices_music->eof)
+            {
+                /* Done! */
+
+                SAFECPY(voices_music_filename_expected, "");
+
+                if (voices_music_filename)
+                {
+                    free(voices_music_filename);
+                    voices_music_filename = NULL;
+                }
+            }
+
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
             voices_music->play = 0;
 #else
@@ -788,11 +821,11 @@ static void audio_step(void *data, Uint8 *stream, int length)
         if (voices_music_filename &&
             strcmp(voices_music_filename, voices_music_filename_expected) == 0)
         {
-            if ((voices_music_intensedanger = voice_init(voices_music_filename, 0.0f)))
-                voices_music_intensedanger->damp = voices_music_intensedanger_damp;
+            if ((voices_music = voice_init(voices_music_filename, 0.0f)))
+                voices_music->damp = voices_music_damp;
         }
-        else if ((voices_music_intensedanger = voice_init(voices_music_filename_expected, 0.0f)))
-            voices_music_intensedanger->damp = voices_music_intensedanger_damp;
+        else if ((voices_music = voice_init(voices_music_filename_expected, 0.0f)))
+            voices_music->damp = voices_music_damp;
     }
 
     /* Mix the background ambient. */

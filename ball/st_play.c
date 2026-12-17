@@ -336,10 +336,11 @@ static int play_ready_enter(struct state *st, struct state *prev, int intent)
         if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
          || curr_mode() == MODE_HARDCORE
+#else
+         || curr_mode() == MODE_ROGUE
 #endif
          || curr_mode() == MODE_DAILY
-            )
-            EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
+            ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
     }
 
@@ -449,10 +450,11 @@ static int play_set_enter(struct state *st, struct state *prev, int intent)
         if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
          || curr_mode() == MODE_HARDCORE
+#else
+         || curr_mode() == MODE_ROGUE
 #endif
          || curr_mode() == MODE_DAILY
-            )
-            EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
+            ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
     }
 
@@ -558,14 +560,14 @@ static void play_prep_point(int id, int x, int y, int dx, int dy)
         Neverball.WGCLshowGameHUD();
         Neverball.WGCLhideGameHUDTouch();
     });
-
     if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
      || curr_mode() == MODE_HARDCORE
+#else
+     || curr_mode() == MODE_ROGUE
 #endif
      || curr_mode() == MODE_DAILY
-        )
-        EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
+        ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
 }
 
@@ -603,10 +605,11 @@ static int play_prep_click(int b, int d)
         Neverball.WGCLshowGameHUD();
         Neverball.WGCLhideGameHUDTouch();
     });
-
     if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
      || curr_mode() == MODE_HARDCORE
+#else
+     || curr_mode() == MODE_ROGUE
 #endif
      || curr_mode() == MODE_DAILY
         ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
@@ -648,10 +651,11 @@ static int play_prep_keybd(int c, int d)
     hud_show(0.0f);
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
     EM_ASM({ Neverball.WGCLshowGameHUD(); });
-
     if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
      || curr_mode() == MODE_HARDCORE
+#else
+     || curr_mode() == MODE_ROGUE
 #endif
      || curr_mode() == MODE_DAILY
         ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
@@ -850,7 +854,6 @@ static int play_loop_enter(struct state *st, struct state *prev, int intent)
     hud_show(0.0f);
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
     EM_ASM({ Neverball.WGCLshowGameHUD(); });
-
     if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
      || curr_mode() == MODE_HARDCORE
@@ -963,7 +966,7 @@ static void play_loop_timer(int id, float dt)
 
     ST_PLAY_SYNC_SMOOTH_FIX_TIMER(smoothfix_slowdown_time);
 
-    if (curr_clock() < 1000)
+    if (curr_clock() < 1000 && curr_time_limit() > 0)
         audio_music_intensedanger_fade_in(0.5f);
     else audio_music_intensedanger_fade_out(0.5f);
 

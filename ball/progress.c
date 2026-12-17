@@ -330,11 +330,11 @@ static int loading = 0; /* L = 76; 0 = Disabled */
 static int done    = 0;
 
 #ifdef MAPC_INCLUDES_CHKP
-static struct progress           curr,       prev,       chkp;
-static struct progress_lightning gamer_curr, gamer_prev, gamer_chkp;
+static struct progress           curr,           prev,           chkp;
+static struct progress_lightning lightning_curr, lightning_prev, lightning_chkp;
 #else
-static struct progress           curr,       prev;
-static struct progress_lightning gamer_curr, gamer_prev;
+static struct progress           curr,           prev;
+static struct progress_lightning lightning_curr, lightning_prev;
 #endif
 
 /* Set stats. */
@@ -583,14 +583,23 @@ void progress_init(int m)
     curr.flawless_runs = 1;
 #endif
     curr.speedpercent  = 0;
-
+    
     curr.hardlimit_times_isinit = 0;
     curr.hardlimit_times_level  = 0;
     curr.hardlimit_times_diff   = 0;
 
-    prev = curr;
+    lightning_curr.score_hardened   = 0;
+    lightning_curr.score_smooth     = 0.0f;
+    lightning_curr.score_multiplier = 1;
+
+    lightning_curr.timer_extender_hardened = 0;
+    lightning_curr.timer_extender_smooth   = 0.0f;
+
+    prev           = curr;
+    lightning_prev = lightning_curr;
 #ifdef MAPC_INCLUDES_CHKP
-    chkp = prev;
+    chkp           = prev;
+    lightning_chkp = lightning_prev;
 #endif
 
     score_rank = RANK_LAST;

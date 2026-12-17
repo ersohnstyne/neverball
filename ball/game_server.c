@@ -1967,8 +1967,21 @@ static int game_update_state(int bt)
         else if (hp && hp->t == ITEM_CLOCK)
         {
             const float value = (float) hp->n;
-
+            
             audio_play(AUD_CLOCK, 1.0f);
+
+#if NB_HAVE_PB_BOTH==1
+            char timesnd_path_attr[MAXSTR];
+
+#if _WIN32 && _MSC_VER && !_CRT_SECURE_NO_WARNINGS
+            sprintf_s(timesnd_path_attr, sizeof (timesnd_path_attr),
+#else
+            sprintf(timesnd_path_attr,
+#endif
+                    "snd/2.2/timebonus_%d.ogg", value);
+
+            audio_play(timesnd_path_attr, 1.0f);
+#endif
 
 #if NB_HAVE_PB_BOTH==1 && !defined(GAME_SHA256_NOENCRYPTION)
             if (!game_sha256_server_check(timer_hold, ROUND(time_limit / 100.0f), status, coins,

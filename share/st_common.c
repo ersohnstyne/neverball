@@ -148,7 +148,7 @@ int  conf_slider_v2(int id, const char *text, int tok, int val)
 #else
         ld = gui_maybe(kd, GUI_TRIANGLE_RIGHT, tok, GUI_NONE, 1);
 #endif
-        gui_set_state(ld, tok, CLAMP(0, val + 1, 10));
+        gui_set_state(ld, tok, +1);
 
         gui_filler(kd);
 
@@ -169,6 +169,8 @@ int  conf_slider_v2(int id, const char *text, int tok, int val)
             gui_set_label(md, valattr);
         }
 
+        gui_set_count(md, val);
+
         gui_filler(kd);
 
 #ifdef SWITCHBALL_GUI
@@ -178,7 +180,7 @@ int  conf_slider_v2(int id, const char *text, int tok, int val)
 #else
         ld = gui_maybe(kd, GUI_TRIANGLE_RIGHT, tok, GUI_NONE, 1);
 #endif
-        gui_set_state(ld, tok, CLAMP(0, val - 1, 10));
+        gui_set_state(ld, tok, -1);
 
         gui_label(jd, text, GUI_SML, 0, 0);
     }
@@ -202,6 +204,8 @@ void conf_set_slider_v2(int id, int val)
 
         gui_set_label(id, valattr);
     }
+
+    gui_set_count(id, val);
 }
 
 int conf_state(int id, const char *label, const char *text, int token)

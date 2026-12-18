@@ -120,6 +120,29 @@ struct state st_conf_audio;
 
 /*---------------------------------------------------------------------------*/
 
+#define CONF_SLIDER_CHECK_RANGE(_tok_target, _val_curr)    \
+    do { if (tok == _tok_target)                           \
+        if (_val_curr + val < 0 || _val_curr + val > 10) { \
+            audio_play(AUD_DISABLED, 1.0f); return 1;      \
+        }                                                  \
+    } while (0)
+
+#define CONF_SLIDER_SET_RANGE(_tok_target, _val_curr)             \
+    do {                                                          \
+         if (tok == _tok_target) {                                \
+             if (_val_curr + val >= 0 || _val_curr + val <= 10) { \
+                 _val_curr = _val_curr + val;                     \
+             } else {                                             \
+                 log_errorf("Slider value out of range!: %d\n", _val_curr + val); \
+             }                                                    \
+         } else {                                                 \
+             log_errorf("Mismatch GUI token state!: Current token: %d; Expected token: %d\n", \
+                        tok, _tok_target);                        \
+         }                                                        \
+    } while (0)
+
+/*---------------------------------------------------------------------------*/
+
 static struct state *conf_back;
 
 static int ingame_demo = 0;
@@ -441,6 +464,7 @@ static int conf_account_action(int tok, int val)
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             r = exit_state(account_back);
             account_back = NULL;
             return r;
@@ -1090,62 +1114,53 @@ static int conf_gameplay_action(int tok, int val)
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             return exit_state(&st_conf);
 
         case GAMEPLAY_AUTORETRY:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_autoretry_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY, val);
-            config_save();
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_FASTERRESET:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_fasterreset_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET, val);
-            config_save();
             break;
 
         case GAMEPLAY_TUTORIAL:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_tutorial_id, CONFIG_ACCOUNT_TUTORIAL, val);
-            config_save();
             break;
 
         case GAMEPLAY_HINT:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_hint_id, CONFIG_ACCOUNT_HINT, val);
-            config_save();
             break;
 
         case GAMEPLAY_SWITCHBALL_DROPSPEEDING:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_dropspeeding_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_SWITCHBALL_DROPSPEEDING, val);
-            config_save();
             break;
 
         case GAMEPLAY_CAMERA_DEFAULT:
             cam_preset_set(CAM_1, CAM_PRESET_DEFAULT);
-            config_save();
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_CAMERA_1_4:
             cam_preset_set(CAM_1, CAM_PRESET_1_4);
-            config_save();
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_CAMERA_1_5:
             cam_preset_set(CAM_1, CAM_PRESET_1_5);
-            config_save();
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_CAMERA_1_6:
             cam_preset_set(CAM_1, CAM_PRESET_1_6);
-            config_save();
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_LOCK_GOALS:
             audio_play(val == 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_lock_goals_id, CONFIG_LOCK_GOALS, val);
-            config_save();
             break;
     }
 
@@ -1548,27 +1563,28 @@ static void control_set_input()
 
 static int conf_controls_action(int tok, int val)
 {
-    GENERIC_GAMEMENU_ACTION;
-
     int mouse = MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE));
     int r = 1;
+
+    CONF_SLIDER_CHECK_RANGE(CONTROLS_MOUSE_SENSE, mouse);
+
+    GENERIC_GAMEMENU_ACTION;
 
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             exit_state(&st_null);
             r = exit_state(controls_back);
             return r;
 
         case CONTROLS_INPUT_PRESET:
             control_set_input();
-            config_save();
             break;
 
         case CONTROLS_TILTING_FLOOR:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_controls_tiltingfloor_id, CONFIG_TILTING_FLOOR, val);
-            config_save();
             break;
 
         case CONTROLS_CAMERA_ROTATE_MODE:
@@ -1588,12 +1604,11 @@ static int conf_controls_action(int tok, int val)
             break;
 
         case CONTROLS_MOUSE_SENSE:
-            config_set_d(CONFIG_MOUSE_SENSE, MOUSE_RANGE_UNMAP(val));
-            config_save();
+            CONF_SLIDER_SET_RANGE(CONTROLS_MOUSE_SENSE, mouse);
+            config_set_d(CONFIG_MOUSE_SENSE, MOUSE_RANGE_UNMAP(mouse));
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(mouse_id, val);
-            return goto_state(curr_state());
+            conf_set_slider_v2(mouse_id, mouse);
 #else
             gui_toggle(mouse_id[val]);
             gui_toggle(mouse_id[mouse]);
@@ -1603,13 +1618,11 @@ static int conf_controls_action(int tok, int val)
         case CONTROLS_INVERT_MOUSE_Y:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_controls_invertyaxis_ids[0], CONFIG_MOUSE_INVERT, val);
-            config_save();
             break;
 
         case CONTROLS_INVERT_RS_Y:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_controls_invertyaxis_ids[1], CONFIG_JOYSTICK_AXIS_Y1_INVERT, val);
-            config_save();
             break;
 
         case CONTROLS_KEYBD:
@@ -1621,7 +1634,6 @@ static int conf_controls_action(int tok, int val)
         case CONTROLS_JOYSTICK_AUTOCALIB_AXIS:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_controls_autocalibrate_id, CONFIG_JOYSTICK_AUTOCALIB_AXIS, val);
-            config_save();
             break;
 
         case CONTROLS_JOYSTICK_CALIBRATE:
@@ -3267,6 +3279,7 @@ static int conf_notification_action(int tok, int val)
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             r = exit_state(&st_conf);
             while (curr_state() != &st_conf)
                 r = exit_state(&st_conf);
@@ -3275,19 +3288,16 @@ static int conf_notification_action(int tok, int val)
         case CONF_NOTIFICATION_CHKP:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_notification_toggle_ids[0], CONFIG_NOTIFICATION_CHKP, val);
-            config_save();
             break;
 
         case CONF_NOTIFICATION_REWARD:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_notification_toggle_ids[1], CONFIG_NOTIFICATION_REWARD, val);
-            config_save();
             break;
 
         case CONF_NOTIFICATION_SHOP:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_notification_toggle_ids[2], CONFIG_NOTIFICATION_SHOP, val);
-            config_save();
             break;
     }
 
@@ -3416,34 +3426,47 @@ enum
  * please change from `CONF_AUDIO_NARRATOR_VOLUME` to `AUDIO_NARRATOR_VOLUME`.
  */
 #define AUDIO_NARRATOR_VOLUME CONF_AUDIO_NARRATOR_VOLUME
-
 #endif
+
+#define CONF_SLIDER_CHECK_RANGE(_tok_target, _val_curr) \
+    do { if (tok == _tok_target)                       \
+        if (val < 0 || val > 10) {                     \
+            audio_play(AUD_DISABLED, 1.0f); return 1;  \
+        }                                              \
+    } while (0)
 
 static int conf_audio_action(int tok, int val)
 {
-    GENERIC_GAMEMENU_ACTION;
-
     int master   = config_get_d(CONFIG_MASTER_VOLUME);
-    int sound    = config_get_d(CONFIG_SOUND_VOLUME);
     int music    = config_get_d(CONFIG_MUSIC_VOLUME);
+    int sound    = config_get_d(CONFIG_SOUND_VOLUME);
     int narrator = config_get_d(CONFIG_NARRATOR_VOLUME);
+
+#if NB_HAVE_PB_BOTH==1
+    CONF_SLIDER_CHECK_RANGE(AUDIO_MASTER_VOLUME, master);
+    CONF_SLIDER_CHECK_RANGE(AUDIO_MUSIC_VOLUME, music);
+    CONF_SLIDER_CHECK_RANGE(AUDIO_SOUND_VOLUME, sound);
+    CONF_SLIDER_CHECK_RANGE(AUDIO_NARRATOR_VOLUME, narrator);
+#endif
+
+    GENERIC_GAMEMENU_ACTION;
 
     int r = 1;
 
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             return exit_state(&st_conf);
 
 #if NB_HAVE_PB_BOTH==1
         case AUDIO_MASTER_VOLUME:
-            config_set_d(CONFIG_MASTER_VOLUME, val);
-            audio_volume(val, sound, music, narrator);
-            config_save();
+            CONF_SLIDER_SET_RANGE(AUDIO_MASTER_VOLUME, master);
+            config_set_d(CONFIG_MASTER_VOLUME, master);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(master_id, val);
-            r = goto_state(curr_state());
+            conf_set_slider_v2(master_id, master);
 #else
             gui_toggle(master_id[val]);
             gui_toggle(master_id[master]);
@@ -3452,13 +3475,12 @@ static int conf_audio_action(int tok, int val)
             break;
 
         case AUDIO_MUSIC_VOLUME:
-            config_set_d(CONFIG_MUSIC_VOLUME, val);
-            audio_volume(master, sound, val, narrator);
-            config_save();
+            CONF_SLIDER_SET_RANGE(AUDIO_MUSIC_VOLUME, music);
+            config_set_d(CONFIG_MUSIC_VOLUME, music);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(music_id, val);
-            r = goto_state(curr_state());
+            conf_set_slider_v2(music_id, music);
 #else
             gui_toggle(music_id[val]);
             gui_toggle(music_id[master]);
@@ -3467,14 +3489,13 @@ static int conf_audio_action(int tok, int val)
             break;
 
         case AUDIO_SOUND_VOLUME:
-            config_set_d(CONFIG_SOUND_VOLUME, val);
-            audio_volume(master, val, music, narrator);
+            CONF_SLIDER_SET_RANGE(AUDIO_SOUND_VOLUME, sound);
+            config_set_d(CONFIG_SOUND_VOLUME, sound);
+            audio_volume(master, sound, music, narrator);
             audio_play(AUD_SWITCH, 1.0f);
-            config_save();
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(sound_id, val);
-            r = goto_state(curr_state());
+            conf_set_slider_v2(sound_id, sound);
 #else
             gui_toggle(sound_id[val]);
             gui_toggle(sound_id[master]);
@@ -3482,13 +3503,12 @@ static int conf_audio_action(int tok, int val)
             break;
 
         case AUDIO_NARRATOR_VOLUME:
-            config_set_d(CONFIG_NARRATOR_VOLUME, val);
-            audio_volume(master, sound, music, val);
-            config_save();
+            CONF_SLIDER_SET_RANGE(AUDIO_NARRATOR_VOLUME, narrator);
+            config_set_d(CONFIG_NARRATOR_VOLUME, narrator);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(narrator_id, val);
-            r = goto_state(curr_state());
+            conf_set_slider_v2(narrator_id, narrator);
 #else
             gui_toggle(narrator_id[val]);
             gui_toggle(narrator_id[master]);
@@ -3665,9 +3685,14 @@ static int conf_action(int tok, int val)
 {
 #if NB_HAVE_PB_BOTH!=1
     int master   = config_get_d(CONFIG_MASTER_VOLUME);
-    int sound    = config_get_d(CONFIG_SOUND_VOLUME);
     int music    = config_get_d(CONFIG_MUSIC_VOLUME);
+    int sound    = config_get_d(CONFIG_SOUND_VOLUME);
     int narrator = config_get_d(CONFIG_NARRATOR_VOLUME);
+
+    CONF_SLIDER_CHECK_RANGE(CONF_AUDIO_MASTER_VOLUME, master);
+    CONF_SLIDER_CHECK_RANGE(CONF_AUDIO_MUSIC_VOLUME, music);
+    CONF_SLIDER_CHECK_RANGE(CONF_AUDIO_SOUND_VOLUME, sound);
+    CONF_SLIDER_CHECK_RANGE(CONF_AUDIO_NARRATOR_VOLUME, narrator);
 #endif
 
     GENERIC_GAMEMENU_ACTION;
@@ -3675,6 +3700,7 @@ static int conf_action(int tok, int val)
     switch (tok)
     {
         case GUI_BACK:
+            config_save();
             if (mainmenu_conf && !game_server_state() && !demo_state())
                 game_fade(+6.0f);
 
@@ -3691,13 +3717,16 @@ static int conf_action(int tok, int val)
         case CONF_SYSTEMTRANSFER_SOURCE:
             transfer_add_dispatch_event(demo_transfer_request_addreplay_dispatch_event);
 #endif
+            config_save();
             return goto_game_transfer(curr_state());
 #endif
 
         case CONF_SOCIAL:
+            config_save();
             return conf_goto_social(curr_state());
 
         case CONF_ACCOUNT:
+            config_save();
 #if NB_HAVE_PB_BOTH==1
             if (!conf_check_playername(config_get_s(CONFIG_PLAYER)))
                 return goto_name(&st_conf_account, &st_conf, 0, 0, 1);
@@ -3709,10 +3738,12 @@ static int conf_action(int tok, int val)
             break;
 
         case CONF_GAMEPLAY:
+            config_save();
             return goto_state(&st_conf_gameplay);
 
 #if NB_HAVE_PB_BOTH==1
         case CONF_NOTIFICATIONS:
+            config_save();
             return goto_state(&st_conf_notification);
 #endif
 
@@ -3723,6 +3754,7 @@ static int conf_action(int tok, int val)
                 (fs_exists("gui/ball.nbr") ||
                  fs_exists("gui/ball.nbrx")))
             {
+                config_save();
                 game_fade(+6.0);
                 return goto_state(&st_ball);
             }
@@ -3730,52 +3762,54 @@ static int conf_action(int tok, int val)
 #endif
 
         case CONF_CONTROLS:
+            config_save();
             return goto_state(&st_conf_controls);
 
         case CONF_VIDEO:
+            config_save();
             return goto_video(&st_conf);
 
 #if NB_HAVE_PB_BOTH==1
         case CONF_AUDIO:
+            config_save();
             return goto_state(&st_conf_audio);
 #else
         case CONF_AUDIO_MASTER_VOLUME:
-            config_set_d(CONFIG_MASTER_VOLUME, val);
-            audio_volume(val, sound, music, narrator);
-            config_save();
+            CONF_SLIDER_SET_RANGE(CONF_AUDIO_MASTER_VOLUME, master);
+            config_set_d(CONFIG_MASTER_VOLUME, master);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(master_id, val);
-            return goto_state(curr_state());
+            conf_set_slider_v2(master_id, master);
 #else
             gui_toggle(master_id[val]);
             gui_toggle(master_id[master]);
 #endif
+
             break;
 
         case CONF_AUDIO_MUSIC_VOLUME:
-            config_set_d(CONFIG_MUSIC_VOLUME, val);
-            audio_volume(master, sound, val, narrator);
-            config_save();
+            CONF_SLIDER_SET_RANGE(CONF_AUDIO_MUSIC_VOLUME, music);
+            config_set_d(CONFIG_MUSIC_VOLUME, music);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(music_id, val);
-            return goto_state(curr_state());
+            conf_set_slider_v2(music_id, music);
 #else
             gui_toggle(music_id[val]);
             gui_toggle(music_id[master]);
 #endif
+
             break;
 
         case CONF_AUDIO_SOUND_VOLUME:
-            config_set_d(CONFIG_SOUND_VOLUME, val);
-            audio_volume(master, val, music, narrator);
+            CONF_SLIDER_SET_RANGE(CONF_AUDIO_SOUND_VOLUME, sound);
+            config_set_d(CONFIG_SOUND_VOLUME, sound);
+            audio_volume(master, sound, music, narrator);
             audio_play(AUD_SWITCH, 1.0f);
-            config_save();
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(sound_id, val);
-            return goto_state(curr_state());
+            conf_set_slider_v2(sound_id, sound);
 #else
             gui_toggle(sound_id[val]);
             gui_toggle(sound_id[master]);
@@ -3783,13 +3817,12 @@ static int conf_action(int tok, int val)
             break;
 
         case CONF_AUDIO_NARRATOR_VOLUME:
-            config_set_d(CONFIG_NARRATOR_VOLUME, val);
-            audio_volume(master, sound, music, val);
-            config_save();
+            CONF_SLIDER_SET_RANGE(CONF_AUDIO_NARRATOR_VOLUME, narrator);
+            config_set_d(CONFIG_NARRATOR_VOLUME, narrator);
+            audio_volume(master, sound, music, narrator);
 
 #ifdef SWITCHBALL_GUI
-            conf_set_slider_v2(narrator_id, val);
-            return goto_state(curr_state());
+            conf_set_slider_v2(narrator_id, narrator);
 #else
             gui_toggle(narrator_id[val]);
             gui_toggle(narrator_id[master]);
@@ -3798,6 +3831,7 @@ static int conf_action(int tok, int val)
 #endif
 
         case CONF_LANGUAGE:
+            config_save();
             return goto_state(&st_lang);
     }
 
@@ -3847,12 +3881,12 @@ static int conf_gui(void)
             }
 #endif
             conf_state_icon(id, _("Community (Discord)"), GUI_TRIANGLE_RIGHT, _("Join"), CONF_SOCIAL);
-            gui_space(id);
 #endif
 
             if (config_ball())
             {
 #if NB_HAVE_PB_BOTH==1
+                gui_space(id);
 #ifndef __EMSCRIPTEN__
                 const char *conf_account_btn_txt = !conf_check_playername(config_get_s(CONFIG_PLAYER)) ?
                                                                           N_("Register") : N_("Manage");
@@ -3864,32 +3898,38 @@ static int conf_gui(void)
 #endif
                 conf_state_icon(id, _("Notifications"), GUI_TRIANGLE_RIGHT, _("Manage"), CONF_NOTIFICATIONS);
 #endif
-                gui_space(id);
             }
 
-#if NB_HAVE_PB_BOTH==1
-            conf_state_icon(id, _("Gameplay"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_GAMEPLAY);
-
-            if (mainmenu_conf && !game_server_state() && !demo_state() && config_ball()) {
+            if (mainmenu_conf || config_ball())
                 gui_space(id);
-                conf_state_icon(id, _("Controls"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_CONTROLS);
+
+#if NB_HAVE_PB_BOTH==1
+            if (config_ball())
+                conf_state_icon(id, _("Gameplay"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_GAMEPLAY);
+
+            if (mainmenu_conf) {
+                if (!game_server_state() && !demo_state())
+                    conf_state_icon(id, _("Controls"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_CONTROLS);
+
                 conf_state_icon(id, _("Graphics"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_VIDEO);
             }
 #else
-            if (mainmenu_conf && !game_server_state() && !demo_state() && config_ball())
+            if (mainmenu_conf || (!game_server_state() && !demo_state()))
                 conf_state_icon(id, _("Graphics"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_VIDEO);
 
-            conf_state_icon(id, _("Gameplay"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_GAMEPLAY);
+            if (config_ball())
+                conf_state_icon(id, _("Gameplay"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_GAMEPLAY);
 
-            if (mainmenu_conf && !game_server_state() && !demo_state() && config_ball())
+            if (mainmenu_conf && !game_server_state() && !demo_state())
                 conf_state_icon(id, _("Controls"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_CONTROLS);
 #endif
 
             if (audio_available()) {
-                gui_space(id);
 #if NB_HAVE_PB_BOTH==1
                 conf_state_icon(id, _("Audio"), GUI_TRIANGLE_RIGHT, _("Configure"), CONF_AUDIO);
 #else
+                gui_space(id);
+
                 int master   = config_get_d(CONFIG_MASTER_VOLUME);
                 int sound    = config_get_d(CONFIG_SOUND_VOLUME);
                 int music    = config_get_d(CONFIG_MUSIC_VOLUME);
@@ -4009,7 +4049,7 @@ static int conf_gui(void)
 
 static void conf_bg_paint(float t)
 {
-    if (game_server_state() || demo_state())
+    if (config_ball() && (game_server_state() || demo_state()))
         game_client_draw(0, t);
     else
     {

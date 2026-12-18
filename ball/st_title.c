@@ -1311,7 +1311,7 @@ static const char *pick_splash_text(void)
 
 static int show_splash_text(void)
 {
-    return 1;
+    return 0;
 }
 
 /*

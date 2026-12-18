@@ -60,6 +60,9 @@ doc/manual.txt
 /share/*.c.txt
 /share/*.cpp.txt
 
+# Merged into single st_conf.c
+/putt/st_conf.c
+
 # Runtime paths
 /bin/*/*/*
 /out/*/*/*

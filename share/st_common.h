@@ -20,6 +20,16 @@
 
 /*---------------------------------------------------------------------------*/
 
+#if NB_HAVE_PB_BOTH==1
+#define st_conf_set_toggle(_widget_id, _conf_id, _val) \
+    config_set_d(_conf_id, _val);                      \
+    conf_set_toggle(_widget_id, _val == 0);
+#else
+#define st_conf_set_toggle(_widget_id, _conf_id, _val) \
+    config_set_d(_conf_id, _val);                      \
+    conf_set_toggle(_widget_id, _val != 0);
+#endif
+
 struct conf_option
 {
     char text[16];

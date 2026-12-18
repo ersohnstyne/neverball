@@ -1094,57 +1094,32 @@ static int conf_gameplay_action(int tok, int val)
 
         case GAMEPLAY_AUTORETRY:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY, val);
+            st_conf_set_toggle(conf_gameplay_autoretry_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_autoretry_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY) == 0);
-#else
-            conf_set_toggle(conf_gameplay_autoretry_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY) != 0);
-#endif
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_FASTERRESET:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET, val);
+            st_conf_set_toggle(conf_gameplay_fasterreset_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_fasterreset_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET) == 0);
-#else
-            conf_set_toggle(conf_gameplay_fasterreset_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET) != 0);
-#endif
             break;
 
         case GAMEPLAY_TUTORIAL:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_ACCOUNT_TUTORIAL, val);
+            st_conf_set_toggle(conf_gameplay_tutorial_id, CONFIG_ACCOUNT_TUTORIAL, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_tutorial_id, config_get_d(CONFIG_ACCOUNT_TUTORIAL) == 0);
-#else
-            conf_set_toggle(conf_gameplay_tutorial_id, config_get_d(CONFIG_ACCOUNT_TUTORIAL) != 0);
-#endif
             break;
 
         case GAMEPLAY_HINT:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_ACCOUNT_HINT, val);
+            st_conf_set_toggle(conf_gameplay_hint_id, CONFIG_ACCOUNT_HINT, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_hint_id, config_get_d(CONFIG_ACCOUNT_HINT) == 0);
-#else
-            conf_set_toggle(conf_gameplay_hint_id, config_get_d(CONFIG_ACCOUNT_HINT) != 0);
-#endif
             break;
 
         case GAMEPLAY_SWITCHBALL_DROPSPEEDING:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_SWITCHBALL_DROPSPEEDING, val);
+            st_conf_set_toggle(conf_gameplay_dropspeeding_id, CONFIG_ADVANCEDGAMING_GAMEPLAY_SWITCHBALL_DROPSPEEDING, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_dropspeeding_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_SWITCHBALL_DROPSPEEDING) == 0);
-#else
-            conf_set_toggle(conf_gameplay_dropspeeding_id, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_SWITCHBALL_DROPSPEEDING) != 0);
-#endif
             break;
 
         case GAMEPLAY_CAMERA_DEFAULT:
@@ -1169,13 +1144,8 @@ static int conf_gameplay_action(int tok, int val)
 
         case GAMEPLAY_LOCK_GOALS:
             audio_play(val == 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_LOCK_GOALS, val);
+            st_conf_set_toggle(conf_gameplay_lock_goals_id, CONFIG_LOCK_GOALS, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_gameplay_lock_goals_id, config_get_d(CONFIG_LOCK_GOALS) != 0);
-#else
-            conf_set_toggle(conf_gameplay_lock_goals_id, config_get_d(CONFIG_LOCK_GOALS) == 0);
-#endif
             break;
     }
 
@@ -1597,13 +1567,8 @@ static int conf_controls_action(int tok, int val)
 
         case CONTROLS_TILTING_FLOOR:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_TILTING_FLOOR, val);
+            st_conf_set_toggle(conf_controls_tiltingfloor_id, CONFIG_TILTING_FLOOR, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_controls_tiltingfloor_id, config_get_d(CONFIG_TILTING_FLOOR) == 0);
-#else
-            conf_set_toggle(conf_controls_tiltingfloor_id, config_get_d(CONFIG_TILTING_FLOOR) != 0);
-#endif
             break;
 
         case CONTROLS_CAMERA_ROTATE_MODE:
@@ -1637,24 +1602,14 @@ static int conf_controls_action(int tok, int val)
 
         case CONTROLS_INVERT_MOUSE_Y:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_MOUSE_INVERT, val);
+            st_conf_set_toggle(conf_controls_invertyaxis_ids[0], CONFIG_MOUSE_INVERT, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_controls_invertyaxis_ids[0], config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) == 0);
-#else
-            conf_set_toggle(conf_controls_invertyaxis_ids[0], config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) != 0);
-#endif
             break;
 
         case CONTROLS_INVERT_RS_Y:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_JOYSTICK_AXIS_Y1_INVERT, val);
+            st_conf_set_toggle(conf_controls_invertyaxis_ids[1], CONFIG_JOYSTICK_AXIS_Y1_INVERT, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_controls_invertyaxis_ids[1], config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) == 0);
-#else
-            conf_set_toggle(conf_controls_invertyaxis_ids[1], config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) != 0);
-#endif
             break;
 
         case CONTROLS_KEYBD:
@@ -1665,14 +1620,9 @@ static int conf_controls_action(int tok, int val)
 
         case CONTROLS_JOYSTICK_AUTOCALIB_AXIS:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS, val);
+            st_conf_set_toggle(conf_controls_autocalibrate_id, CONFIG_JOYSTICK_AUTOCALIB_AXIS, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_controls_tiltingfloor_id, config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) == 0);
-#else
-            conf_set_toggle(conf_controls_tiltingfloor_id, config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS) != 0);
-#endif
-            return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
+            break;
 
         case CONTROLS_JOYSTICK_CALIBRATE:
             return goto_state(&st_conf_calibrate);
@@ -3313,7 +3263,7 @@ static int conf_notification_action(int tok, int val)
     GENERIC_GAMEMENU_ACTION;
 
     int r = 1;
-    
+
     switch (tok)
     {
         case GUI_BACK:
@@ -3324,35 +3274,20 @@ static int conf_notification_action(int tok, int val)
 
         case CONF_NOTIFICATION_CHKP:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_NOTIFICATION_CHKP, val);
+            st_conf_set_toggle(conf_notification_toggle_ids[0], CONFIG_NOTIFICATION_CHKP, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_notification_toggle_ids[0], config_get_d(CONFIG_NOTIFICATION_CHKP) == 0);
-#else
-            conf_set_toggle(conf_notification_toggle_ids[0], config_get_d(CONFIG_NOTIFICATION_CHKP) != 0);
-#endif
             break;
 
         case CONF_NOTIFICATION_REWARD:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_NOTIFICATION_REWARD, val);
+            st_conf_set_toggle(conf_notification_toggle_ids[1], CONFIG_NOTIFICATION_REWARD, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_notification_toggle_ids[1], config_get_d(CONFIG_NOTIFICATION_REWARD) == 0);
-#else
-            conf_set_toggle(conf_notification_toggle_ids[1], config_get_d(CONFIG_NOTIFICATION_REWARD) != 0);
-#endif
             break;
 
         case CONF_NOTIFICATION_SHOP:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_NOTIFICATION_SHOP, val);
+            st_conf_set_toggle(conf_notification_toggle_ids[2], CONFIG_NOTIFICATION_SHOP, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(conf_notification_toggle_ids[2], config_get_d(CONFIG_NOTIFICATION_SHOP) == 0);
-#else
-            conf_set_toggle(conf_notification_toggle_ids[2], config_get_d(CONFIG_NOTIFICATION_SHOP) != 0);
-#endif
             break;
     }
 

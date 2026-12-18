@@ -1454,13 +1454,8 @@ static int video_advanced_action(int tok, int val)
 
         case VIDEO_ADVANCED_CAMERA_SHAKE:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_CAMERA_SHAKE, val);
+            st_conf_set_toggle(advanced_camshake_id, CONFIG_CAMERA_SHAKE, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_camshake_id, config_get_d(CONFIG_CAMERA_SHAKE) == 0);
-#else
-            conf_set_toggle(advanced_camshake_id, config_get_d(CONFIG_CAMERA_SHAKE) != 0);
-#endif
             break;
 
         case VIDEO_ADVANCED_HMD:
@@ -1552,36 +1547,21 @@ static int video_advanced_action(int tok, int val)
 
         case VIDEO_ADVANCED_BACKGROUND:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_BACKGROUND, val);
+            st_conf_set_toggle(advanced_bg_id, CONFIG_BACKGROUND, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_bg_id, config_get_d(CONFIG_BACKGROUND) == 0);
-#else
-            conf_set_toggle(advanced_bg_id, config_get_d(CONFIG_BACKGROUND) != 0);
-#endif
             break;
 
         case VIDEO_ADVANCED_SHADOW:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_SHADOW, val);
+            st_conf_set_toggle(advanced_shadow_id, CONFIG_SHADOW, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_shadow_id, config_get_d(CONFIG_SHADOW) == 0);
-#else
-            conf_set_toggle(advanced_shadow_id, config_get_d(CONFIG_SHADOW) != 0);
-#endif
             break;
 
 #ifdef GL_GENERATE_MIPMAP_SGIS
         case VIDEO_ADVANCED_MIPMAP:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_MIPMAP, val);
+            st_conf_set_toggle(advanced_mipmap_id, CONFIG_MIPMAP, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_mipmap_id, config_get_d(CONFIG_MIPMAP) == 0);
-#else
-            conf_set_toggle(advanced_mipmap_id, config_get_d(CONFIG_MIPMAP) != 0);
-#endif
             break;
 #endif
 
@@ -1704,24 +1684,16 @@ static int video_advanced_action(int tok, int val)
 
         case VIDEO_ADVANCED_SMOOTH_FIX:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_SMOOTH_FIX, val);
+            r = config_get_d(CONFIG_SMOOTH_FIX) != val;
+            st_conf_set_toggle(advanced_smoothfix_ids[0], CONFIG_SMOOTH_FIX, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_smoothfix_ids[0], config_get_d(CONFIG_SMOOTH_FIX) == 0);
-#else
-            conf_set_toggle(advanced_smoothfix_ids[0], config_get_d(CONFIG_SMOOTH_FIX) != 0);
-#endif
+            r = r ? goto_state(&st_video_advanced) : 1;
             break;
 
         case VIDEO_ADVANCED_FORCE_SMOOTH_FIX:
             audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_set_d(CONFIG_FORCE_SMOOTH_FIX, val);
+            st_conf_set_toggle(advanced_smoothfix_ids[1], CONFIG_FORCE_SMOOTH_FIX, val);
             config_save();
-#if NB_HAVE_PB_BOTH==1
-            conf_set_toggle(advanced_smoothfix_ids[1], config_get_d(CONFIG_FORCE_SMOOTH_FIX) == 0);
-#else
-            conf_set_toggle(advanced_smoothfix_ids[1], config_get_d(CONFIG_FORCE_SMOOTH_FIX) != 0);
-#endif
             break;
     }
 

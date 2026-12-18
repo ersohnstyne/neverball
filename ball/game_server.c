@@ -1978,7 +1978,7 @@ static int game_update_state(int bt)
 #else
             sprintf(timesnd_path_attr,
 #endif
-                    "snd/2.2/timebonus_%d.ogg", value);
+                    "snd/2.2/timebonus_%d.ogg", ROUND(value));
 
             audio_play(timesnd_path_attr, 1.0f);
 #endif

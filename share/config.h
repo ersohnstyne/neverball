@@ -89,10 +89,7 @@ extern int CONFIG_MOUSE_CAMERA_3;
 extern int CONFIG_MOUSE_CAMERA_TOGGLE;
 extern int CONFIG_MOUSE_CAMERA_L;
 extern int CONFIG_MOUSE_CAMERA_R;
-<<<<<<< HEAD
 extern int CONFIG_MOUSE_CANCEL_MENU;
-=======
->>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 extern int CONFIG_FPS;
 extern int CONFIG_MASTER_VOLUME;
 extern int CONFIG_SOUND_VOLUME;
@@ -100,10 +97,7 @@ extern int CONFIG_MUSIC_VOLUME;
 extern int CONFIG_NARRATOR_VOLUME;
 extern int CONFIG_TRANSITIONS;
 extern int CONFIG_REPLAY_ORDER_BY;
-<<<<<<< HEAD
 extern int CONFIG_JOYSTICK_AUTOCALIB_AXIS;
-=======
->>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 extern int CONFIG_JOYSTICK_RESPONSE;
 extern int CONFIG_JOYSTICK_AXIS_X0;
 extern int CONFIG_JOYSTICK_AXIS_Y0;
@@ -270,12 +264,9 @@ int config_putt(void);
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 void config_lock_local_username(void);
 int  config_playername_locked(void);
 
 /*---------------------------------------------------------------------------*/
 
-=======
->>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 #endif

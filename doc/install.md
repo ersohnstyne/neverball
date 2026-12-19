@@ -170,6 +170,7 @@ make ENABLE_FETCH=curl
 
 - Dependency: libcurl: https://curl.se/libcurl
 
+<<<<<<< HEAD
 Use Google Drive with libcurl for package downloads on same time:
 
 ```shell
@@ -197,6 +198,8 @@ make ENABLE_TILT=loop
 
 Dependency: libusb-1.0: https://libusb.org/wiki/Libusb1.0, libfreespace: https://libfreespace.hillcrestlabs.com/
 
+=======
+>>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 ### Head-mounted display (HMD)
 
 Head-mounted display support (including the Oculus Rift).

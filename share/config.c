@@ -135,7 +135,10 @@ int CONFIG_MOUSE_CAMERA_3;
 int CONFIG_MOUSE_CAMERA_TOGGLE;
 int CONFIG_MOUSE_CAMERA_L;
 int CONFIG_MOUSE_CAMERA_R;
+<<<<<<< HEAD
 int CONFIG_MOUSE_CANCEL_MENU;
+=======
+>>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 int CONFIG_FPS;
 int CONFIG_MASTER_VOLUME;
 int CONFIG_SOUND_VOLUME;
@@ -143,7 +146,10 @@ int CONFIG_MUSIC_VOLUME;
 int CONFIG_NARRATOR_VOLUME;
 int CONFIG_TRANSITIONS;
 int CONFIG_REPLAY_ORDER_BY;
+<<<<<<< HEAD
 int CONFIG_JOYSTICK_AUTOCALIB_AXIS;
+=======
+>>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
 int CONFIG_JOYSTICK_RESPONSE;
 int CONFIG_JOYSTICK_AXIS_X0;
 int CONFIG_JOYSTICK_AXIS_Y0;
@@ -338,6 +344,7 @@ static struct
     { &CONFIG_MOUSE_CAMERA_R,      "mouse_camera_r",      SDL_BUTTON_RIGHT },
     { &CONFIG_MOUSE_CANCEL_MENU,   "mouse_cancel_menu",   SDL_BUTTON_X1 },
 
+<<<<<<< HEAD
     { &CONFIG_FPS,              "fps",             0 },
     { &CONFIG_MASTER_VOLUME,    "master_volume",   10 },
     { &CONFIG_SOUND_VOLUME,     "sound_volume",    10 },
@@ -347,6 +354,14 @@ static struct
     { &CONFIG_REPLAY_ORDER_BY,  "replay_order_by", 0 },
 
     { &CONFIG_JOYSTICK_AUTOCALIB_AXIS, "joystick_autocalib_axis", 1 },
+=======
+    { &CONFIG_FPS,          "fps",          0 },
+    { &CONFIG_SOUND_VOLUME, "sound_volume", 10 },
+    { &CONFIG_MUSIC_VOLUME, "music_volume", 6 },
+    { &CONFIG_TRANSITIONS,  "transitions", 1 },
+    { &CONFIG_REPLAY_ORDER_BY,  "replay_order_by", 0 },
+
+>>>>>>> 3f0958a1f4f85d6da324a7c1c9ec750a9c5cfa36
     { &CONFIG_JOYSTICK_RESPONSE,       "joystick_response",       250 },
     { &CONFIG_JOYSTICK_AXIS_X0,        "joystick_axis_x0",        0 },
     { &CONFIG_JOYSTICK_AXIS_Y0,        "joystick_axis_y0",        1 },

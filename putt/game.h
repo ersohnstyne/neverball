@@ -53,7 +53,14 @@
 
 /*---------------------------------------------------------------------------*/
 
+#if NB_HAVE_PB_BOTH==1
+#define MAX_DT  (1.0f / 90.0f)         /* Maximum physics update cycle       */
+#define MAX_DN  11                     /* Maximum subdivisions of dt         */
+#else
 #define MAX_DT  (1.0f / 60.0f)         /* Maximum physics update cycle       */
+#define MAX_DN  16                     /* Maximum subdivisions of dt         */
+#endif
+
 #define MAX_DN  16                     /* Maximum subdivisions of dt         */
 #define FOV     50.00f                 /* Field of view                      */
 #define RESPONSE 0.05f                 /* Input smoothing time               */

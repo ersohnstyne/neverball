@@ -33,8 +33,10 @@ autosave
 # Legacy documentation files
 doc/install.txt
 doc/manual.txt
+doc/manual_deps.txt
 !doc/install.md
 !doc/manual.md
+!doc/manual_deps.md
 
 # Compiled campaign and custom mappers
 *.sol

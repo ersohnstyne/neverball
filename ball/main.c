@@ -2070,8 +2070,6 @@ static void step(void *data)
 
         if (main_loop_nowindowfocused && running)
             SDL_Delay(40);
-        else if (config_get_d(CONFIG_NICE))
-            SDL_Delay((1.0f / 60.0f) * 1000);
     }
 
     mainloop->done = !running;
@@ -2411,61 +2409,41 @@ static int main_init(int argc, char *argv[])
 #endif
 
 #if NB_HAVE_PB_BOTH==1
-#if NEVERBALL_FAMILY_API == NEVERBALL_PC_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_PC_FAMILY_API
     console_init_controller_type(PLATFORM_PC);
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_XBOX_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_XBOX_FAMILY_API
     console_init_controller_type(PLATFORM_XBOX);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_XBOX_360_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_XBOX_360_FAMILY_API
     console_init_controller_type(PLATFORM_XBOX);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_PS_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_PS_FAMILY_API
     console_init_controller_type(PLATFORM_PS);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_STEAMDECK_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_STEAMDECK_FAMILY_API
     console_init_controller_type(PLATFORM_STEAMDECK);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_SWITCH_FAMILY_API || \
+#if PENNYBALL_FAMILY_API == PENNYBALL_SWITCH_FAMILY_API || \
     defined(__SWITCH__)
     console_init_controller_type(PLATFORM_SWITCH);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_HANDSET_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_HANDSET_FAMILY_API
     console_init_controller_type(PLATFORM_HANDSET);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_WII_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_WII_FAMILY_API
     console_init_controller_type(PLATFORM_WII);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_WIIU_FAMILY_API || \
+#if PENNYBALL_FAMILY_API == PENNYBALL_WIIU_FAMILY_API || \
     defined(__WIIU__)
     console_init_controller_type(PLATFORM_WIIU);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
-#if NEVERBALL_FAMILY_API == NEVERBALL_ENERGIZELAB_FAMILY_API
+#if PENNYBALL_FAMILY_API == PENNYBALL_ENERGIZELAB_FAMILY_API
     console_init_controller_type(PLATFORM_ENERGIZELAB);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
 #endif
 #else
     console_init_controller_type(PLATFORM_WII);
-    config_set_d(CONFIG_JOYSTICK, 1);
-    config_save();
 #endif
 
     /*
@@ -2473,11 +2451,8 @@ static int main_init(int argc, char *argv[])
      * will being used
      */
 
-    if (sdlinit_steamui) {
+    if (sdlinit_steamui)
         console_init_controller_type(PLATFORM_STEAMDECK);
-        config_set_d(CONFIG_JOYSTICK, 1);
-        config_save();
-    }
 
 #if NB_STEAM_API==1 || NB_EOS_SDK==1
     config_set_d(CONFIG_FPS, 0);

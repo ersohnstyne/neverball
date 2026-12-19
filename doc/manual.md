@@ -17,7 +17,7 @@ A ball is awarded for 100 coins, while **orange coins** worth 100 coins each.
 
 ## Setup
 
-If the Account folder is missing in the user data directory, this will hop you straight to your setup screen. Finish the game setup in order to start.
+If this is the first time starting up the game or if the Account folder is missing in the user folder, this will hop you straight to your setup screen. Finish the game setup in order to start.
 
 * Language selection
 * Input presets
@@ -32,53 +32,112 @@ Under Windows after selecting "input preset", there's an linked game associated.
 * Switchball HD
 * Super Waifu Ball
 
-## Instructions
+## How to Play
 
-Click **Play** to begin. Mouse motion tilts the floor. Mouse buttons rotate the viewpoint. The following keyboard controls are defined by default; most of them can be changed in a configuration file. See below for details.
+Click **Play** to begin.
 
-| Keyboard buttons | In-Game                                                               | In main menu
-| ---------------- | --------------------------------------------------------------------- | --------------------------
-| `ESC`            | Pause and resume                                                      | Back / Exit
-| `SHIFT`          | Fast camera rotation                                                  | N/A
-| `1`              | Chase Camera (Default in Neverball)                                   | N/A
-| `2`              | Static Camera (Default in Switchball)                                 | N/A
-| `3`              | Manual Camera                                                         | N/A
-| `F9`             | Toggle frame counter                                                  | N/A
-| `F1` / `F10`     | Hide HUD                                                              | =
-| `F12`            | Snap a screenshot                                                     | =
-| `UP`             | Tilt the floor forward                                                | Navigate up
-| `DOWN`           | Tilt the floor backward                                               | Navigate down
-| `LEFT`           | Tilt the floor left                                                   | Navigate left
-| `RIGHT`          | Tilt the floor right                                                  | Navigate right
-| `D`              | Rotate the view right                                                 | N/A
-| `S`              | Rotate the view left                                                  | N/A
-| `R`              | Restart the current level (only for classic, campaign and standalone) | N/A
-| `TAB`            | N/A                                                                   | Cycle through scores in high-score table
+### On a Computer
 
-**Mouse scroll wheel** zooms camera in and out.
+Mouse motion tilts the floor. Mouse buttons rotate the viewpoint. Mouse scroll wheel zooms camera in and out.
+
+Keyboard is recommended for best experiences.
+
+### On a Touchscreen
+
+Swipe the left side of the screen to tilt the floor. Swipe the right side of the screen to rotate the camera. You can switch the touch control scheme in the in-game Options.
+
+## Mouse Controls
+
+Button | Option | Action
+-------|--------|-------
+Left  | `mouse_camera_l` | Max Speed
+Right | `mouse_camera_r` | Rotate Camera
+Middle | `mouse_camera_toggle` | Unassigned
+
+## Keyboard Shortcuts
+
+The following keyboard controls are defined by default; most of them can be changed in a configuration file.
+
+Key   | Option | Action (In-Game) | Action (Main Menu)
+------|--------|------------------|-------------------
+Esc   | | Pause and resume | Exit
+Space | | Web: pause and resume |N/A
+Enter | | N/A | Perform selected action
+1     | `key_camera_1` | Chase Camera (Default in Neverball) | N/A
+2     | `key_camera_2` | Static / Lazy Camera (Default in Switchball) | N/A
+3     | `key_camera_3` | Manual Camera | N/A
+E     | `key_camera_toggle` | Toggle between camera 1 and camera 3 | N/A
+F1    | | Hide HUD
+F5    | | Dev: toggle lookaround mode (Not available in release builds) | Reload the folder (Level sets and Replays)
+F6    | | Dev: toggle wireframe mode (Not available in release builds) | =
+F7    | | Dev: reload lights and materials (Not available in release builds) | =
+F8    | | Dev: snap level shots for an entire set (Not available in release builds) | =
+F9    | | Toggle FPS counter | N/A
+F10   | | Hide HUD | N/A
+F11   | | Toggle fullscreen | Toggle fullscreen
+F12   | | Snap a screenshot | Snap a screenshot
+Up    | `key_camera_forward` | Tilt the floor forward | N/A
+Down  | `key_camera_backward` | Tilt the floor backward | N/A
+Left  | `key_camera_left` | Tilt the floor left | N/A
+Right | `key_camera_right` | Tilt the floor right | N/A
+D     | `key_camera_r` | Rotate the view right | N/A
+S     | `key_camera_l` | Rotate the view left | N/A
+Shift | `key_rotate_fast` | Fast camera rotation | N/A
+R     | `key_restart` | Restart the current level (only for classic, campaign and standalone) | N/A
+Tab   | `key_score_next` | N/A | Cycle through highscores in the score table
+[     | | N/A | Previous page on paginated screens
+]     | | N/A | Next page on paginated screens
+
+## Camera Presets
+
+There are multiple configurable camera  presets.  The  three  default  camera
+behaviors are as follows:
+
+**Chase camera** stays behind the ball by cueing off of the velocity of the ball. It is very responsive, but sometimes confusing.
+
+**Manual camera** does not rotate except by player command.
+
+**Lazy camera** / **Static Camera**:
+* If you set `camera_speed` to `0`, this places as fixed camera position to keep tracking from the ball.
+* If you set `camera_speed` to `1`, this chases a point a set distance from the ball. It is seldom surprising, but at times it is not sufficiently responsive.
 
 ## Campaign
 
-Neverball levels are grouped in Campaign with Worlds in Home Edition and above. Click the left one in the level group to start the Campaign first.
+Levels are grouped in **Campaign Mode** with Worlds in Home Edition and above.
 
-In Hardcore mode is similar like an Challenge mode. All checkpoints were removed and the game cannot be saved, but with only one ball.
+In **Hardcore Mode** is similar like an **Challenge Mode**. All checkpoints were removed and the game cannot be saved, but with only one ball.
 
 ## Level Progression
 
-Neverball levels are also grouped in level sets.
+Levels are also grouped in level sets. There are two game modes or ways of progressing through the levels: the **Classic mode** and the **Challenge mode**.
 
-There are two game modes or ways of progressing through the levels: the Classic and Challenge mode.
+## Classic Mode
 
-In Classic mode, no track of lives or balls is kept. Each unlocked/completed level is immediately accessible and can be retried and restarted at any point.
+Select any unlocked level from the level set to play it.
+Complete the level to unlock the next level in sequence.
 
-In Challenge mode, the player is given a limited number of balls and attempts to complete all of the levels in turn, starting with the first level. The game ends once the balls run out and the wallet is insufficent. In addition, Google Wallet API is sent from In-Game Purchases to it's developers by the payer (available on selected Pro edition and above). A set score is recorded upon completion. Levels cannot be restarted freely.
+The next set in Pro edition and below is now unlocked, once the set is completed.
 
-The next set in Pro edition and below except Boost rush mode is now unlocked, once the set is completed.
+## Challenge Mode
+
+⚠️ ***Levels cannot be restarted freely.***
+
+ℹ️ ***NOTE:***
+* *The collected coins and gems will be affected on Pro Edition and higher.*
+* *There are WGCL's world set highscore, so make sure you have connected to the internet and signed in with your account afterwards.*
+
+Your goal is to complete all of the levels in the level set in one sitting. You always start from the first level and have limited number of balls. The game ends once the balls run out and the wallet is insufficent. In addition, Google Wallet API is sent from In-Game Purchases to it's developers by the payer (available on selected Pro edition and above).
+
+A set score is recorded upon completion.
+
+Collect coins to earn extra balls. A ball is awarded for 100 coins.
+
+## Bonus Levels
 
 A set may contain a number of bonus levels:
 
-* **OPTION 1:** Bonus levels are unlocked by playing Challenge mode and completing all of the levels leading up to each bonus level. After unlocking a bonus level, it becomes playable in Classic mode.
-* **OPTION 2:** If you're using Home edition and above, you can buy the Bonus pack in the shop, but only all bonus levels will unlock.
+* **OPTION 1:** Bonus levels are unlocked by playing **Challenge mode** and completing all of the levels leading up to each bonus level. After unlocking a bonus level, it becomes only playable in **Classic Mode**.
+* **OPTION 2:** If you're using Home edition and above, buy the Bonus pack in the shop, but only all bonus levels will unlock instantly.
 
 A set may also contain a number of master levels. After it's unlocked, the player must playing the level with Challenge mode.
 
@@ -88,7 +147,9 @@ Checkpoint is similar like an teleporters. You will save the spawnpoint, when yo
 
 ## Special Powers
 
-This special powers is available on selected Pro edition and above.
+⚠️ ***IMPORTANT:***
+* **This special powers is available on selected Pro edition and above.**
+* **Powerups must be bought from In-Game Shop or WGCL's game shop prior starting Challenge Mode.**
 
 Special powers needs help to improve the level but it gives a limited number of amounts. There are three special powers:
 
@@ -104,29 +165,38 @@ If you want to buy more special powers, go to:
 Main Menu > Shop.
 ```
 
-## User data files
+## User Folder
 
-Neverball creates a directory in which it stores user data files. These files include addons, screenshots, high scores, replays, and configurations.
+Neverball creates a folder on your system. This folder contains the `neverballrc` config file, your replays, addons, screenshots, and high scores.
 
-Under Unix and Linux, this directory is called `.neverball` (a hidden folder) and is created in the user's home directory.
+Under Unix and Linux, and macOS, this folder is created in your home directory at `~/.neverball`.
 
 Under Windows it is created in `Documents\My Games\Neverball`.
 
 ### Addons
 
-Additional Neverball content is usually distributed as a ZIP or PK3 (a renamed ZIP) file. A properly packaged ZIP file can be installed by dropping it into the user data directory. After a restart, the game will automatically use the new content.
+Use the in-game addon screen to browse,  download  and  manage  addons
+created by the Neverball community. These addons are  downloaded  into
+the `Downloads` folder within the user folder.
+
+Sometimes Neverball addons are distributed as `.zip` files.  A  zipped
+addon can be installed by placing it in  the  user  folder.  Neverball
+will see the addon after a restart.
+
+> [!NOTE]
+> Do not place the addon in the `Downloads` folder.
 
 ### Screenshots
 
-Screenshots taken in-game with the `F12` key are stored in PNG format in the user data directory.
+Screenshots taken in-game with the `F12` key are stored in PNG format in the user folder.
 
 In Steam, it is stored only in game data directory.
 
 ### Ranks
 
-⚠️ *This feature is under development*
+⚠️ ***This feature is under development.***
 
-ℹ️ *In-game-ranks is available on selected Home edition and above.*
+ℹ️ ***In-game-ranks is available on selected Home edition and above.***
 
 In the Tradition of **Space Agency** and **SA2138**, the rank system tracks the player's progress through Campaign mode.
 
@@ -140,45 +210,50 @@ In the Tradition of **Space Agency** and **SA2138**, the rank system tracks the 
 
 ### High scores
 
-The top three fastest time through each level, the top three coin scores and the top three fastest unlock scores for each level are stored in the Scores directory within user data directory.
+⚠️ ***Only first attempt per levels to submit the world best time in Challenge Mode.***
 
-The top three fastest time and most coins scores for campaign are also stored. To achieve a campaign score, the player must play through all levels of campaign in Hardcore mode.
+The top three fastest time through each level, the top three coin scores and the top three fastest unlock scores for each level are stored in the `Scores` folder within user folder.
 
-The top three fastest time and most coins scores for each level set are also stored. To achieve a set score, the player must play through all levels of a set in Challenge mode.
+The top three fastest time and most coins scores for campaign are also stored. To achieve a campaign score, the player must play through all levels of campaign in **Hardcore mode**.
 
-The world's fastest time and most coins for each level set are also stored on the WGCL (Pennyball + Neverball Game Core Launcher). To achieve a world set score, the player must have an internet connection and play through all levels of a set in Challenge mode. Only first attempt per levels to submit the world best time.
+The top three fastest time and most coins scores for each level set are also stored. To achieve a set score, the player must play through all levels of a set in **Challenge mode**.
 
-The total set time will include time spent during both successful and unsuccessful level plays, thus time-outs and fall-outs count against the total time.
+The world's fastest time and most coins for each level set are also stored on the WGCL (Pennyball + Neverball Game Core Launcher). To achieve a world set score, the player must have an internet connection and play through all levels of a set in **Challenge mode**.
 
 The total campaign or set time will from checkpoint level time after respawn substracted.
 
+The total set time will include time spent during both successful and unsuccessful level plays, thus time-outs and fall-outs count against the total time.
+
 ### Replays
 
-⚠️ *Some replay status limits is locked down between 16:00 - 6:00 Morning (4:00 PM - 6:00 AM Morning).*
+⚠️ ***Some replay status limits is locked down between 16:00 - 6:00 Morning (4:00 PM - 6:00 AM Morning).***
 
-Neverball includes a mechanism for recording and replaying levels. The player may enter a name for each replay at the end of the level. By default, the most recent unsaved level will be saved to the replay file named "Last.nbr".
+Click *Save Replay* on the level end screen to save a replay  of  your
+run. Your most recent run is automatically  saved  to  a  replay  file
+named `Last`. Saving a replay renames the `Last` replay to your chosen
+name.
 
-Replay files are stored in the Replays directory within the user data directory. They may be copied freely. To view a replay, simply open it with the Neverball executable. You can also move it to the Replays directory and it will appear in the Replay menu in-game.
-
-You can also restrict save and load replay filters in the Account menu, which is default by the Options menu.
+Replay files are stored in the `Replays` folder within the user folder. They may be copied freely. To view a downloaded replay, simply open it with the Neverball. You may also place it in the `Replays` folder and it will appear in the in-game *Replay* screen.
 
 Exceeded level status above the limits, which unsuccessful level plays, will also permanently deleted! In addition, [Pennyball Discord Hamburg Estates](https://discord.gg/qnJR263Hm2) scans a lots of replays and deleted it from the server, which has an Discord community server rule.
 
+See **[Sending Incidents](https://pennyball.stynegame.de/docs/internal/gameplay/sendingincidents)** in WGCL's website, how to share and use the replays.
+
 ### In-Game Shop
 
-ℹ️ *In-game-shop is available on selected Home edition and above.*
+ℹ️ ***In-game-shop is available on selected Home edition and above.***
 
 Coins are the currency with which you buy everything that is sold in the Shop. They can NOT be acquired with real money in any way, they are the games functioning in game currency like gold, coins etc. found in other games.
 
-New balls can be purchased for 25 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
+New balls can be purchased for 15 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
 
 If you want to buy more balls before playing Challenge mode, go to Shop.
 
 # Configuration
 
-ℹ️ *The game will parse the configuration text file. If it's not listed in the settings file, then the game system config will be reset by default.*
+ℹ️ ***The game will parse the configuration text file. If it's not listed in the settings file, then the game system config will be reset by default.***
 
-Game settings are stored in the file neverballrc in the user data directory. This file is created when it changes from in-game settings or the game exits. It consists of key/value pairs. Other meaningful keys and their default values follow.
+Game settings are stored in the file `neverballrc` in the user data directory. This file is created when it changes from in-game settings or the game exits. It consists of key/value pairs. Other meaningful keys and their default values follow.
 
 ## Gameplay Settings
 
@@ -203,7 +278,7 @@ This key shows alert when trying to drop too far while inside or above except be
 ## Online Services Settings
 
 ```
-dedicated_ipaddress pennyball.stynegame.de
+dedicated_ipaddress play.neverball.org
 dedicated_ipport    5000
 ```
 
@@ -221,7 +296,7 @@ This key determines the model used for the ball. Changing the player name will y
 replay_name %s-%l-%r
 ```
 
-⚠️ *The resulting replay name is also suffixed by an underscore and a unique date format to avoid name collisions with existing replays.*
+⚠️ ***The resulting replay name is also suffixed by an underscore and a unique date format to avoid name collisions with existing replays.***
 
 This key specifies the format of the default replay name generated when saving replays.
 
@@ -255,7 +330,7 @@ These keys determine the effective display resolution. If for any reason the res
 fullscreen 0
 ```
 
-This key determines whether or not the application starts full screen.
+Set to `1` to start the game as fullscreen.
 
 ```
 display 0
@@ -268,63 +343,42 @@ Selects on which display the game window is placed.
 ### Gamepad Settings
 
 ```
-joystick 1
+joystick_axis_x0 0
+joystick_axis_y0 1
 ```
 
-This key enables joystick control. `0` is off, `1` is on. The game may still be controlled with the mouse even while gamepad control is enabled. However, random noise from an analog controller at rest can disrupt normal mouse input.
+Maps device axes to Neverball stick 0 (left stick)
 
 ```
-joystick_axis_x 0
+joystick_axis_x1 3
+joystick_axis_y1 4
 ```
 
-Joystick horizontal axis number
+Maps device axes to Neverball stick 1 (right stick)
 
 ```
-joystick_axis_y 1
+joystick_axis_x0_invert 0
+joystick_axis_y0_invert 0
+joystick_axis_x1_invert 0
+joystick_axis_y1_invert 0
 ```
 
-Joystick vertical axis number
-
-```
-joystick_axis_u 2
-```
-
-Joystick axis number for view rotation control
+Inverts a stick axis when set to `1`
 
 ```
 joystick_button_a 0
-```
-
-Joystick menu select button
-
-```
 joystick_button_b 1
+joystick_button_x 2
+joystick_button_y 3
+joystick_button_l1 4
+joystick_button_r1 5
+joystick_button_l2 6
+joystick_button_r2 7
+joystick_button_select 8
+joystick_button_start 9
 ```
 
-Joystick menu cancel button
-```
-joystick_button_r 2
-```
-
-Joystick counter-clockwise camera rotation button
-
-```
-joystick_button_l 3
-```
-
-Joystick clockwise camera rotation button
-
-```
-joystick_button_exit 4
-```
-
-Joystick exit button
-
-```
-wiimote_addr
-```
-
-This key specifies the address of your Nintendo Wii Remote. For more information, see the section on using Wiimote with Neverball.
+Maps device buttons to Neverball buttons.
 
 ### Tilting Floor
 
@@ -332,7 +386,7 @@ This key specifies the address of your Nintendo Wii Remote. For more information
 tilting_floor 1
 ```
 
-This key controls neither tilt the floor nor move the ball. If you're using Campaign, you cannot enable this option. (Available for selected version 1.9 and above)
+This key controls neither tilt the floor nor move the ball. If you're using Campaign, you cannot enable this option.
 
 ### Mouse Sensitivity
 
@@ -352,6 +406,8 @@ This key inverts the vertical mouse axis if set to 1.
 
 ### Camera key bindings
 
+ℹ️ ***`key_camera_toggle` toggles camera behaviour between 1 and 3.***
+
 ```
 key_camera_1      1
 key_camera_2      2
@@ -361,13 +417,7 @@ key_camera_r      d
 key_camera_toggle e
 ```
 
-These keys define keyboard mappings for camera selection and rotation. The three camera behaviors are as follows:
-
-| Keyboard buttons |                                                                                                                               |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `1`              | Chase camera stays behind the ball by cueing off of the velocity of the ball. It is very responsive, but sometimes confusing. |
-| `2`              | Static camera stays at the specific camera position.                                                                          |
-| `3`              | Manual camera does not rotate except by  player command.                                                                      |
+These keys define keyboard mappings for camera selection and rotation.
 
 The default values for these keys changed with version 1.7.1. Some players may be interested in using the new values. They were as follows:
 
@@ -379,8 +429,6 @@ key_camera_l      a
 key_camera_r      d
 key_camera_toggle c
 ```
-
-`key_camera_toggle` toggles camera behaviour between 1 and 3.
 
 ### Camera physics / behaviour
 
@@ -419,7 +467,7 @@ camera_1_speed       = 250
 camera_1_torque      = 0
 camera_1_free_rotate = 1
 camera_1_velocity_xz = 1
-camera_1_rotate_max  = 100
+camera_1_rotate_max  = 150
 ```
 
 To configure any camera slot (e.g., camera 1) for 1.6 Classic:
@@ -460,7 +508,7 @@ These keys control the rate of camera rotation. Roughly, they give the rate of l
 touch_rotate 16
 ```
 
-⚠️ *This control settings is only for touchscreen*
+⚠️ ***This control settings is only for touchscreen***
 
 Defines the fraction of the screen that you need to swipe across to reach rotate_slow rotation speed. E.g., a value of 16 means 1/16 of screen. You can swipe farther to reach the rotate_fast rotation speed.
 
@@ -515,7 +563,7 @@ view_dc  25
 view_dz  200
 ```
 
-⚠️ *Height, center and horizontal distance was removed after 2.2 and is superceded with Zoom cameras using Switchball Classic, XBLA and HD.*
+⚠️ ***Height, center and horizontal distance was removed after 2.2 and is superceded with Zoom cameras using Switchball Classic, XBLA and HD.***
 
 The default values for these keys changed with version 1.2.6. Some players may be interested in using the old values. They were as follows:
 
@@ -542,7 +590,7 @@ This key enables the menu screen animations.
 motionblur 1
 ```
 
-⚠️ *This option is not available with more than +90 FPS (In Neverputt: +60 FPS).*
+⚠️ ***This option is not available with more than +90 FPS.***
 
 This key enables an on-screen motion blur, when camera or model object is moving.
 
@@ -551,16 +599,6 @@ fps 0
 ```
 
 This key enables an on-screen frames-per-second counter. Press F9 to toggle this flag in-game.
-
-```
-nice 0
-```
-
-This key enables a delay function after each frame is rendered, forcing a context switch and ensuring that the game does not utilize 100% of the CPU. 0 is off, 1 is on.
-
-If the frame rate is not fast enough for you, or you simply want to test the performance of the game on your hardware, disable it.
-
-See config keys "smooth_fix" and "force_smooth_fix" for more information.
 
 ```
 stats 0
@@ -611,7 +649,7 @@ With mipmapping, smaller versions of each texture are kept in video memory, and 
 
 Related to mipmapping is anisotropic filtering. "Anisotropic" basically means "not the same from all directions". It refers to cases where a texture might need to be compressed more vertically than horizontally. For example, if a texture is applied to a flat surface and seen from far away then it appears much wider than high. Anisotropic filtering takes care of this. Its level is expressed as a small power of two.
 
-- *To disable anisotropic, set aniso to `0`.*
+- *To disable anisotropic, set aniso to `0`. If you have weak hardware, this feature won't do anything.*
 
 ## Performance Settings (Linked installed game)
 

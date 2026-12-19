@@ -136,7 +136,6 @@ int CONFIG_MOUSE_CAMERA_TOGGLE;
 int CONFIG_MOUSE_CAMERA_L;
 int CONFIG_MOUSE_CAMERA_R;
 int CONFIG_MOUSE_CANCEL_MENU;
-int CONFIG_NICE;
 int CONFIG_FPS;
 int CONFIG_MASTER_VOLUME;
 int CONFIG_SOUND_VOLUME;
@@ -144,7 +143,6 @@ int CONFIG_MUSIC_VOLUME;
 int CONFIG_NARRATOR_VOLUME;
 int CONFIG_TRANSITIONS;
 int CONFIG_REPLAY_ORDER_BY;
-int CONFIG_JOYSTICK;
 int CONFIG_JOYSTICK_AUTOCALIB_AXIS;
 int CONFIG_JOYSTICK_RESPONSE;
 int CONFIG_JOYSTICK_AXIS_X0;
@@ -340,16 +338,14 @@ static struct
     { &CONFIG_MOUSE_CAMERA_R,      "mouse_camera_r",      SDL_BUTTON_RIGHT },
     { &CONFIG_MOUSE_CANCEL_MENU,   "mouse_cancel_menu",   SDL_BUTTON_X1 },
 
-    { &CONFIG_NICE,             "nice",            0 },
     { &CONFIG_FPS,              "fps",             0 },
     { &CONFIG_MASTER_VOLUME,    "master_volume",   10 },
     { &CONFIG_SOUND_VOLUME,     "sound_volume",    10 },
     { &CONFIG_MUSIC_VOLUME,     "music_volume",    5 },  /* Switchball default config value: 4; NB default config value: 6 */
     { &CONFIG_NARRATOR_VOLUME,  "narrator_volume", 10 },
-    { &CONFIG_TRANSITIONS,      "transitions", 1 },
+    { &CONFIG_TRANSITIONS,      "transitions",     1 },
     { &CONFIG_REPLAY_ORDER_BY,  "replay_order_by", 0 },
 
-    { &CONFIG_JOYSTICK,                "joystick",                1 },
     { &CONFIG_JOYSTICK_AUTOCALIB_AXIS, "joystick_autocalib_axis", 1 },
     { &CONFIG_JOYSTICK_RESPONSE,       "joystick_response",       250 },
     { &CONFIG_JOYSTICK_AXIS_X0,        "joystick_axis_x0",        0 },

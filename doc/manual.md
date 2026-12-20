@@ -223,7 +223,7 @@ behaviors are as follows:
 
 Levels are organized into in Campaign with Worlds in Home Edition and above.
 
-Levels are also organized into in level sets. There are two game modes or ways of progressing through the levels: the **Classic mode** and the **Challenge mode**.
+Levels are also organized into in level sets. There are two game modes or ways of progressing through the levels: the **Classic mode** and the **Challenge Mode**.
 
 ## Campaign Mode
 
@@ -269,10 +269,10 @@ Your goal is to complete all of the levels with only one ball. All checkpoints w
 
 A set may contain a number of bonus levels:
 
-* **OPTION 1:** Bonus levels are unlocked by playing **Challenge mode** and completing all of the levels leading up to each bonus level. After unlocking a bonus level, it becomes only playable in **Classic Mode**.
+* **OPTION 1:** Bonus levels are unlocked by playing **Challenge Mode** and completing all of the levels leading up to each bonus level. After unlocking a bonus level, it becomes only playable in **Classic Mode**.
 * **OPTION 2:** If you're using Home edition and above, buy the Bonus pack in the shop, but only all bonus levels will unlock instantly.
 
-A set may also contain a number of master levels. After it's unlocked, the player must playing the level with Challenge mode.
+A set may also contain a number of master levels. After it's unlocked, the player must playing the level with **Challenge Mode**.
 
 ## Checkpoints
 
@@ -367,9 +367,9 @@ See **[Sending Incidents](https://pennyball.stynegame.de/docs/internal/gameplay/
 
 Coins are the currency with which you buy everything that is sold in the Shop. They can NOT be acquired with real money in any way, they are the games functioning in game currency like gold, coins etc. found in other games.
 
-New balls can be purchased for 25 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
+New balls can be purchased for 25 gems in **Challenge Mode**, not Hardcore. To earn the gems for free, you must complete the **Challenge Mode** in the Level Set.
 
-If you want to buy more balls before playing Challenge mode, go to Shop.
+If you want to buy more balls before playing **Challenge Mode**, go to Shop.
 
 # Configuration
 
@@ -383,7 +383,7 @@ Game settings are stored in the file `neverballrc` in the user data directory. T
 advanced_gameplay_autoretry 1
 ```
 
-Restarts level upon death automatically. May cause thrown errors, if no more balls left in challenge mode.
+Restarts level upon death automatically. May cause thrown errors, if no more balls left in **Challenge Mode**.
 
 This key corresponds to *Auto-Retry* in the *Options* -> *Gameplay* screen.
 
@@ -592,7 +592,7 @@ This key corresponds to *Camera Rotation* in the *Options* -> *Controls* screen.
 key_restart r
 ```
 
-This key defines a keyboard mapping for a mid-game restart of the current level. Handy when trying to record a new high-score, this function isn't available in challenge mode.
+This key defines a keyboard mapping for a mid-game restart of the current level. Handy when trying to record a new high-score, this function isn't available in **Challenge Mode**.
 
 ### Cycle highscore tabs
 

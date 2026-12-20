@@ -37,7 +37,7 @@ void st_init_emscripten(void)
     st_dpad_btn_up    = 0;
     st_dpad_btn_down  = 0;
 
-    config_set_d(CONFIG_JOYSTICK, 0);
+    //config_set_d(CONFIG_JOYSTICK, 0);
 }
 
 void st_stick_emscripten(int a, int vh)

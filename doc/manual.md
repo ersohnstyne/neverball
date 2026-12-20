@@ -47,7 +47,6 @@ Keyboard is recommended for best experiences.
 
 Swipe the left side of the screen to tilt the floor. Swipe the right side of the screen to rotate the camera. You can switch the touch control scheme in the in-game *Options*.
 
-<<<<<<< HEAD
 ## User Folder
 
 Neverball creates a folder on your system. This folder contains the `neverballrc` config file, your replays, addons, screenshots, and high scores.
@@ -68,62 +67,9 @@ Middle | `mouse_camera_toggle` | Unassigned
 
 Accepted values for the button mappings are: `none` (for no  mapping),
 `left`, `right`, `middle` or a numeric mouse button index.
-=======
-Swipe the left side of the screen to tilt the floor. Swipe  the  right
-side of the screen to rotate the camera.  You  can  switch  the  touch
-control scheme in the in-game *Options*.
-
-## User Folder
-
-Neverball creates a folder on your system. This  folder  contains  the
-`neverballrc` config file, your replays, addons, screenshots, and high
-scores.
-
-Under Unix, Linux, and macOS this  folder  is  created  in  your  home
-directory at `~/.neverball`.
-
-Under Windows it is created at `Documents\My Games\Neverball`.
-
-## Mouse Controls
-
-These are the default mouse controls. Some of these  are  reassignable
-via the `neverballrc` config file.
-
-Button | Option | Action
--------|--------|-------
-Left  | `mouse_camera_l` | Rotate the view left
-Right | `mouse_camera_r` | Rotate the view right
-Middle | `mouse_camera_toggle` | Toggle between camera 1 and camera 3
-none | `mouse_camera_1` | Chase Camera
-none | `mouse_camera_2` | Lazy Camera
-none | `mouse_camera_3` | Manual Camera
-
-Accepted values for the button mappings are: `none` (for no  mapping),
-`left`, `right`, `middle` or a numeric mouse button index.
-
-Holding down  both  view  rotation  buttons  freezes  camera  rotation
-similar to the **Manual Camera**.
 
 Other options that apply to mouse controls:
 
-* `mouse_sense 300`
-
-    This key corresponds  to  *Mouse  Sensitivity*  in  the  *Options*
-    screen.
-
-    This key controls mouse (and touch) sensitivity. The  value  gives
-    the number of screen pixels the pointer must move  to  rotate  the
-    floor through its  entire  range.  A  smaller  number  means  more
-    sensitive.
-
-* `mouse_invert 0`
-
-    This key inverts the vertical mouse axis if set to `1`.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
-
-Other options that apply to mouse controls:
-
-<<<<<<< HEAD
 ```
 mouse_sense 300
 ```
@@ -214,40 +160,6 @@ These keys define keyboard mappings for tilt control.
 
 This key corresponds to *Preset* in the *Options* -> *Controls* screen.
 
-=======
-The following keyboard controls are defined by default; some  of  them
-can be reassigned via the `neverballrc` config file.
-
-Key   | Option | Action
-------|--------|-------
-Esc   | | Pause and resume / Exit
-Space | | Web: pause and resume
-Enter | | Perform selected action
-1     | `key_camera_1` | Chase Camera
-2     | `key_camera_2` | Lazy Camera
-3     | `key_camera_3` | Manual Camera
-E     | `key_camera_toggle` | Toggle between camera 1 and camera 3
-F5    | | Dev: toggle lookaround mode
-F6    | | Dev: toggle wireframe mode
-F7    | | Dev: reload lights and materials
-F8    | | Dev: snap level shots for an entire set
-F9    | `fps` | Toggle FPS counter
-F10   | | Hide HUD
-F11   | | Toggle fullscreen
-F12   | | Snap a screenshot
-Up    | `key_camera_forward` | Tilt the floor forward
-Down  | `key_camera_backward` | Tilt the floor backward
-Left  | `key_camera_left` | Tilt the floor left
-Right | `key_camera_right` | Tilt the floor right
-D     | `key_camera_r` | Rotate the view right
-S     | `key_camera_l` | Rotate the view left
-Shift | `key_rotate_fast` | Fast camera rotation
-R     | `key_restart` | Restart the current level
-Tab   | `key_score_next` | Cycle through highscores in the score table
-[     | | Previous page on paginated screens
-]     | | Next page on paginated screens
-
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 ## Gamepad controls
 
 Full game controller support with hotplug detection is  available  out
@@ -256,7 +168,6 @@ as on the web version running on a mobile device. Axis/button mappings
 are reassignable via the in-game *Options* -> *Controls* ->  *Gamepad*
 screen.
 
-<<<<<<< HEAD
 ```
 joystick_axis_x0 0
 joystick_axis_y0 1
@@ -294,55 +205,13 @@ joystick_button_start 9
 ```
 
 Maps device buttons to Neverball buttons.
-=======
-Here are the joystick-related `neverballrc` options recognized by  the
-game:
-
-* `joystick_axis_x0 0`\
-`joystick_axis_y0 1`
-
-    Maps device axes to Neverball stick 0 (left stick).
-
-* `joystick_axis_x1 3`\
-`joystick_axis_y1 4`
-
-    Maps device axes to Neverball stick 1 (right stick).
-
-* `joystick_axis_x0_invert 0`\
-`joystick_axis_y0_invert 0`\
-`joystick_axis_x1_invert 0`\
-`joystick_axis_y1_invert 0`
-
-    Inverts a stick axis when set to `1`.
-
-* `joystick_button_a 0`\
-`joystick_button_b 1`\
-`joystick_button_x 2`\
-`joystick_button_y 3`\
-`joystick_button_l1 4`\
-`joystick_button_r1 5`\
-`joystick_button_l2 -1`\
-`joystick_button_r2 -1`\
-`joystick_button_select 6`\
-`joystick_button_start 7`
-
-    Maps device buttons to Neverball buttons.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 ## Camera Presets
 
 There are multiple configurable camera  presets.  The  three  default  camera
 behaviors are as follows:
 
-<<<<<<< HEAD
 **Chase camera** stays behind the ball by cueing off of the velocity of the ball. It is very responsive, but sometimes confusing.
-=======
-**Chase camera** stays behind the ball by cueing off of  the  velocity
-of the ball. It is very responsive, but sometimes confusing.
-
-**Lazy camera** chases a point a set distance from  the  ball.  It  is
-seldom surprising, but at times it is not sufficiently responsive.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 **Manual camera** does not rotate except by player command.
 
@@ -352,27 +221,15 @@ seldom surprising, but at times it is not sufficiently responsive.
 
 ## Level Progression
 
-<<<<<<< HEAD
 Levels are organized into in Campaign with Worlds in Home Edition and above.
-=======
-Levels are organized into level sets. There are two game modes or ways
-of progressing  through  the  levels:  the  **Normal  mode**  and  the
-**Challenge mode**.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 Levels are also organized into in level sets. There are two game modes or ways of progressing through the levels: the **Classic mode** and the **Challenge mode**.
 
-<<<<<<< HEAD
 ## Campaign Mode
-=======
-In **Normal Mode**, select any unlocked level from a level set to play
-it. Complete the level to unlock the next level in the sequence.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 ⚠️ ***If you're developer, consider create campaign levels from the GitHub repository: [ersohnstyne/neverball-switchball-bundle-pack](https://github.com/ersohnstyne/neverball-switchball-bundle-pack) or [Neverball/neverball-switchball-bundle-pack](https://gitea.stynegame.de/Neverball/neverball-switchball-bundle-pack)***
 * *An Gitea and GitHub actions is available on this repository. In the pull request page on the root repository, start the runner by creating the pull request. Refer [Entity design specifications](https://pennyball.stynegame.de/docs/internal/makeandplay/entitiesdesignspecifications), how to submit created campaign levels.*
 
-<<<<<<< HEAD
 Your goal is to get your ball to the end of the level and board the gyrocopter.
 Once you have completed a level the next will be unlocked and so on.
 Eventually, new worlds will be unlocked as well.
@@ -397,12 +254,6 @@ The next set in Pro edition and below is now unlocked, once the set is completed
 Your goal is to complete all of the levels in the level set in one sitting. You always start from the first level and have limited number of balls. The game ends once the balls run out and the wallet is insufficent. In addition, Google Wallet API is sent from In-Game Purchases to it's developers by the payer (available on selected Pro edition and above).
 
 A set score is recorded upon completion.
-=======
-In **Challenge Mode**, your goal is to complete all of the  levels  in
-the level set in one sitting. You always start from  the  first  level
-and have a limited number of balls. The game ends once the  balls  run
-out or all the levels have been completed.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 Collect coins to earn extra balls. A ball is awarded for 100 coins.
 
@@ -410,19 +261,10 @@ Collect coins to earn extra balls. A ball is awarded for 100 coins.
 
 ⚠️ ***Levels cannot be restarted freely.***
 
-<<<<<<< HEAD
 ℹ️ ***The world set highscore in this mode are also same way in Challenge Mode.***
-=======
-A set may contain a number of bonus levels. Bonus levels are  unlocked
-by playing **Challenge Mode** and completing the levels that  lead  up
-to the bonus level. The bonus level itself is skipped  (not  playable)
-in **Challenge Mode**. After  unlocking  a  bonus  level,  it  becomes
-playable in **Normal Mode**.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 Your goal is to complete all of the levels with only one ball. All checkpoints were removed and the game cannot be saved.
 
-<<<<<<< HEAD
 ## Bonus Levels
 
 A set may contain a number of bonus levels:
@@ -457,9 +299,6 @@ If you want to buy more special powers, go to *Main Menu* -> *Shop*
 ⚠️ ***IMPORTANT:***
 * **Do not place the addon in the `Downloads` folder.**
 * **If you're using Pennyball, this must be redirected from `Downloads` to `DLC`.**
-=======
-## Addons
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 Use the in-game addon screen to browse,  download  and  manage  addons
 created by the Neverball community. These addons are  downloaded  into
@@ -473,12 +312,7 @@ will see the addon after a restart.
 
 Screenshots taken in-game with the `F12` key are stored in PNG format in the user folder under `Screenshots`.
 
-<<<<<<< HEAD
 In Steam, it is stored only in game data directory.
-=======
-Screenshots taken in-game with the `F12` key are stored in PNG  format
-in the user folder under `Screenshots`.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 ### Ranks
 
@@ -527,36 +361,16 @@ Exceeded level status above the limits, which unsuccessful level plays, will als
 
 See **[Sending Incidents](https://pennyball.stynegame.de/docs/internal/gameplay/sendingincidents)** in WGCL's website, how to share and use the replays.
 
-<<<<<<< HEAD
 ### In-Game Shop
-=======
-Game settings are stored in the file `neverballrc` in the user folder.
-This file is created when the game exits.  It  consists  of  key-value
-pairs. Some  of  these  values  are  configurable  using  the  in-game
-*Options* screen. Other  meaningful  keys  and  their  default  values
-follow.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 ℹ️ ***In-game-shop is available on selected Home edition and above.***
 
-<<<<<<< HEAD
 Coins are the currency with which you buy everything that is sold in the Shop. They can NOT be acquired with real money in any way, they are the games functioning in game currency like gold, coins etc. found in other games.
-=======
-    These keys determine the effective display resolution. If for  any
-    reason the resolution you're looking for isn't  available  in  the
-    in-game *Options*, you can modify these values instead.
-
-    The game will listen for window resize  events  and  update  these
-    values to match.
-
-    These keys correspond to *Resolution* in the *Options* screen.
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 
 New balls can be purchased for 15 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
 
 If you want to buy more balls before playing Challenge mode, go to Shop.
 
-<<<<<<< HEAD
 # Configuration
 
 ℹ️ ***The game will parse the configuration text file. If it's not listed in the settings file, then the game system config will be reset by default.***
@@ -567,300 +381,6 @@ Game settings are stored in the file `neverballrc` in the user data directory. T
 
 ```
 advanced_gameplay_autoretry 1
-=======
-    This key corresponds to *Fullscreen* in the *Options* screen.
-
-* `display 0`
-
-    Selects on which display/monitor the game window is placed.
-
-    The game will listen for display change  events  and  update  this
-    value to match.
-
-    This key corresponds to *Display* in the *Options* screen.
-
-* `camera_N_speed`\
-`camera_N_torque`\
-`camera_N_free_rotate`\
-`camera_N_velocity_xz`\
-`camera_N_rotate_max`
-
-    These options configure physics and behavior parameters per camera
-    slot N (for camera 1, 2, or 3):
-
-    * `camera_N_speed`
-
-        Controls how quickly the camera automatically rotates to align
-        behind the direction the ball is moving (-1 disables auto-chase
-        for manual rotation, 0 sets lazy tracking, 250 is standard).
-
-    * `camera_N_torque`
-
-        Determines how aggressively the camera follows velocity changes.
-        Set to 1 for classic torque where higher ball speeds pull the
-        camera faster for hyper-responsive tracking, or 0 for uniform
-        tracking speed regardless of ball velocity.
-
-    * `camera_N_free_rotate`
-
-        Controls automatic tracking during manual rotation. Set to 1 to
-        allow free manual rotation (pausing auto-chasing while turning
-        using keys or mouse buttons), or 0 to keep auto-chase pulling
-        continuously while rotating.
-
-    * `camera_N_velocity_xz`
-
-        Controls whether camera tracking flattens the velocity vector.
-        Set to 1 to track velocity strictly on the horizontal XZ ground plane
-        (setting vy = 0), or 0 to track full 3D velocity vectors (allowing
-        vertical jumps and falls to tilt the camera along 1.4.0 classic flight paths).
-
-    * `camera_N_rotate_max`
-
-        Controls how fast manual camera rotation speeds up when rolling
-        at high speeds. Set to 150 (the default) so rotation speeds up
-        smoothly when the ball moves fast, or 100 to keep manual rotation
-        at a steady, fixed speed regardless of how fast the ball rolls.
-
-    **Historical camera presets**
-
-    To configure any camera slot (e.g., camera 1) for 1.4 Classic:
-    ```
-    camera_1_speed       250
-    camera_1_torque      1
-    camera_1_free_rotate 0
-    camera_1_velocity_xz 0
-    camera_1_rotate_max  100
-    ```
-
-    To configure any camera slot (e.g., camera 1) for 1.6 Classic:
-
-    ```
-    camera_1_speed       250
-    camera_1_torque      0
-    camera_1_free_rotate 1
-    camera_1_velocity_xz 1
-    camera_1_rotate_max  100
-    ```
-
-* `view_fov 50`\
-`view_dp  75`\
-`view_dc  25`\
-`view_dz  200`
-
-    These keys  define the view of the ball.  They give  the field
-    of view in degrees,  the height of the view point,  the height
-    of the view center,  and the horizontal distance from the ball
-    in centimeters, respectively.  (The ball is  50 centimeters in
-    diameter in most levels.)
-
-    The default values  for these keys changed with version 1.2.6.
-    Some players may be interested in using the  old values.  They
-    were as follows:
-
-    ```
-    view_fov 40
-    view_dp  400
-    view_dc  0
-    view_dz  600
-    ```
-
-* `rotate_fast 300`\
-`rotate_slow 150`
-
-    These keys control the rate of camera rotation.  Roughly, they
-    give  the rate  of lateral  camera motion  in  centimeters per
-    seconds,  so the  actual rotation  rate depends  upon view_dz,
-    above.  The fast rate is used when the Shift key is held down.
-
-* `touch_rotate 16`
-
-    (Touchscreen only)  Defines the fraction of the screen that you
-    need to swipe across to reach rotate_slow rotation speed. E.g.,
-    a value of 16 means 1/16  of  screen.  You can swipe farther to
-    reach the rotate_fast rotation speed.
-
-* `ball_file ball/basic-ball/basic-ball`
-
-    This key determines the model used for the ball.
-
-* `replay_name %s-%l`
-
-    This  key specifies  the  format of  the  default replay  name
-    generated when saving replays.
-
-    The value  of `replay_name`  can include regular  characters and
-    special  character sequences  which act  as place-holders  for
-    certain "dynamic" text.  These sequences are recognised:
-
-    Var | Value
-    ----|------
-    `%s`  | current set identifier (such as "easy" or "mym")
-    `%l`  | current level identifier (such as "03" or "IV")
-    `%%`  | single percentage sign
-
-    Any other sequence starting with `%` is ignored.
-
-    The resulting  replay name is  also suffixed by  an underscore
-    and  a unique  2-digit number  to avoid  name collisions  with
-    existing replays.
-
-* `stats 0`
-
-    This  key enables  print-out (to  standard output)  of running
-    statistics of  the current  frame time  and frames-per-second,
-    averaged over one second.  Most people won't need this.
-
-* `screenshot 0`
-
-    This key  holds the current  screenshot index.  The  number is
-    incremented every time a  new screenshot is taken (by pressing
-    F12) and it is appended to the image file name.
-
-* `stereo 0`
-
-    This key  enables quad-buffered stereo viewing  for those with
-    the hardware to support it.  `1` is on, `0` is off.
-
-* `vsync 1`
-
-    This key controls vertical blanking synchronization.  `1`  is  on,
-    `0` is off.
-
-* `multisample 0`
-
-    This key enables multisample full-screen antialiasing.  Values
-    can be 2,  4, 8, etc., and can be  overspecified; in such case
-    the game  will search for  the highest level  of multisampling
-    supported by  your hardware.  (The best  value eventually gets
-    written to the config file.)
-
-    This key corresponds to *Antialiasing* in the *Options* screen.
-
-* `mipmap 1`\
-`aniso  8`
-
-    These  keys  control  mipmapping  and  anisotropic  filtering,
-    respectively.
-
-    With mipmapping, smaller versions of  each texture are kept in
-    video  memory, and  are referenced  when a  texture is  viewed
-    from  a distance.   This  improves video  cache coherence  and
-    eliminates texture  "swimming" on detailed textures  when seen
-    from afar.  To disable mipmapping, set mipmap to `0`.
-
-    Related to mipmapping is anisotropic filtering.  "Anisotropic"
-    basically means "not the same from all directions".  It refers
-    to  cases where  a texture  might need  to be  compressed more
-    vertically than  horizontally.  For  example, if a  texture is
-    applied  to a  flat surface  and seen  from far  away then  it
-    appears  much wider  than high.   Anisotropic filtering  takes
-    care of this.  Its level is expressed as a small power of two.
-    To disable  it, set  aniso to 0.  If  you have  weak hardware,
-    this feature won't do anything.
-
-## Wiimote Support
-
-Neverball has not one, but two ways to enable  Wiimote  support.  Pick
-your poison!
-
-### `make ENABLE_TILT=wii`
-
-> [!WARNING]
-> This section  documents  the  original  Neverball  Wii  tilt  driver
-> written by @rlk (in 2008). It is unlikely  that  it  works  and  you
-> should try `ENABLE_TILT=wiiuse` instead.
-
-To build this, you likely need these:
-
-Lib        | URL
------------|----
-BlueZ      | https://www.bluez.org
-libwiimote | https://libwiimote.sourceforge.net
-
-
-To use it, first make sure you've set up all the Bluetooth mumbo-jumbo
-in your kernel  and what-not.  Once this is done,  you'll need to find
-out your Wiimote's address like this:
-
-    $ hcitool scan
-    Scanning ...
-            00:1B:7A:3E:45:7F       Nintendo RVL-CNT-01
-
-This  hexadecimal   string  must  go   in  the  neverballrc   file  as
-`wiimote_addr 00:1B:7A:3E:45:7F` so that the game knows that there's a
-Wiimote to be used.
-
-Now, when  you start the game  everything will proceed normally  but a
-background thread  will place your Bluetooth  device into discoverable
-mode.  You've got about  15 seconds to press 1 and  2 on your wiimote.
-The Wiimote's LEDs will flash, and once the game makes friends with it
-the Player 1 LED will be lit.  If you don't activate your Wiimote then
-the  game  will  behave  normally and  the  Bluetooth  discovery  will
-eventually time out.
-
-From  there,  the  Wiimote  digital  pad works  like  a  joystick  for
-navigating menus.  A and  B buttons are the A and  B buttons.  Home is
-Pause.  Plus and  Minus are camera rotation controls.   Also, the tilt
-sensor controls the floor.
-
-The  Wiimote tilt  sensor is  a  surprisingly noisy  device, so  heavy
-filtering is applied to the input.   For this reason, the controls may
-feel sluggish.  This might improve with  an IR sensor bar, but has not
-been tested.
-
-Here are the `neverballrc` options recognized by this tilt driver:
-
-* `wiimote_addr`
-
-    This key  specifies the address  of your Nintendo  Wii Remote.
-
-### `make ENABLE_TILT=wiiuse`
-
-> [!NOTE]
-> This tilt driver was contributed by @nicolaschaufette in  2020  (see
-> https://github.com/Neverball/neverball/pull/201), so it likely works
-> better than `ENABLE_TILT=wii`.
-
-You'll likely need this to compile the driver:
-
-Lib | URL
-----|----
-wiiuse | https://github.com/wiiuse/wiiuse
-
-Here are the `neverballrc` options recognized by this tilt driver:
-
-* `wiimote_pitch_sensitivity 100`\
-`wiimote_roll_sensitivity 100`
-
-    Set to higher than `100` to increase sensitivity, and lower than `100` to
-    decrease it.
-
-* `wiimote_invert_pitch 0`\
-`wiimote_invert_roll 0`
-
-    Invert an axis.
-
-* `wiimote_smooth_alpha 50`
-
-    A smoothing factor passed to the Wiiuse library to reduce jitter.
-
-* `wiimote_hold_sideways 0`
-
-    Set this to `1` to remap controls for a sideways orientation.
-
-## Hillcrest Labs Loop Support
-
-> [!WARNING]
-> This driver was contributed around 2010 by rotajota. It appears that the Loop
-> Pointer device was discontinued around 2019. Nobody knows if anything said
-> here still applies.
-
-To build:
-
-```shell
-make ENABLE_TILT=loop
->>>>>>> 76584042e702b43b32d04403dbab61a7f8577fe9
 ```
 
 Restarts level upon death automatically. May cause thrown errors, if no more balls left in challenge mode.

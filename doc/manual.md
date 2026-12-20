@@ -367,7 +367,7 @@ See **[Sending Incidents](https://pennyball.stynegame.de/docs/internal/gameplay/
 
 Coins are the currency with which you buy everything that is sold in the Shop. They can NOT be acquired with real money in any way, they are the games functioning in game currency like gold, coins etc. found in other games.
 
-New balls can be purchased for 15 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
+New balls can be purchased for 25 gems in Challenge mode, not Hardcore. To earn the gems for free, you must complete the Challenge mode in the Level Set.
 
 If you want to buy more balls before playing Challenge mode, go to Shop.
 

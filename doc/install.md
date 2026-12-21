@@ -18,46 +18,7 @@ You will also need to download OpenDriveAPI for each development platforms. This
 | -------------- | --------------------------------------------------------- |
 | Source code    | https://gitea.stynegame.de/StyneGameHamburg/opendriveapi  |
 
-By default during compilation, it is placed in the file, when running the script under Unix or Linux:
-
-```shell
-install-devel-linux.sh
-```
-
-If you're using Fedora, it is placed in the file:
-
-```shell
-install-devel-fedora.sh
-```
-
-Under Msys2 for Windows, it is placed in the file:
-
-```shell
-install-deps-msys2-<architecture>.sh
-```
-
-### Ubuntu / Debian
-
-```shell
-sudo apt install build-essential gettext libsdl2-dev libsdl2-ttf-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libvorbis-dev
-```
-
-### Fedora
-
-```shell
-sudo dnf install @development-tools gettext-devel SDL2-devel SDL2_ttf-devel libcurl-devel libjpeg-turbo-devel libpng-devel libvorbis-devel
-```
-
 ## Compilation
-
-Compiled source object file will automatically kicked, when building the game from Microsoft Visual Studio 2026.
-
-Some features are disabled by default, if following packages is missing or not installed.
-
-| Package name  | State         | Uses automatically |
-|---------------|---------------|--------------------|
-| libintl       | Disabled      | ENABLE_NLS=0       |
-| libcurl       | Disabled      | ENABLE_FETCH=0     |
 
 Under Unix and Linux, simply run:
 
@@ -65,7 +26,14 @@ Under Unix and Linux, simply run:
 make
 ```
 
-### Windows (Visual Studio 2026 / MSYS2)
+An shell file is available on the script folder. When running this command, this package dependencies will be automatically installed and compiles then.
+
+Some optional features are disabled by default, if following packages is missing or not installed.
+
+| Package name  | State         | Uses automatically |
+|---------------|---------------|--------------------|
+| libintl       | Disabled      | ENABLE_NLS=0       |
+| libcurl       | Disabled      | ENABLE_FETCH=0     |
 
 Under Windows, either build from the Visual Studio 2026 solution, or install the MSYS2 environment and run:
 
@@ -73,131 +41,97 @@ Under Windows, either build from the Visual Studio 2026 solution, or install the
 make CRT_SECURE_NO_WARNINGS=1 ALTERNATIVE_BUILDENV=Msys2
 ```
 
-### Cross-compilation for Windows (Fedora example)
-
-Cross-compilation for Windows is also supported. On Fedora Linux, run:
-
-```shell
-make sols clean-src
-mingw32-make -o sols PLATFORM=mingw
-```
+Compiled source object file will automatically kicked, when building the game from Microsoft Visual Studio 2026.
 
 ## Optional features
 
 Optional features can be enabled at compile time by passing one or more additional arguments to make. Most of these features require additional libraries to be installed.
 
-### Microsoft Elite Development Lifecycle for Windows
+### Microsoft Elite Development Lifecycle for Windows (`make CRT_SECURE_NO_WARNINGS=0`)
+
+Use Microsoft Visual Studio 2026 Compiler Toolchain. This is enabled by default.
+Requires Microsoft Visual Studio 2026 Community or better.
 
 ```shell
 make CRT_SECURE_NO_WARNINGS=0
 ```
 
-- Enabled by default.
-- Requires Visual Studio 2026 Community or later.
+Application | URL
+------------|----
+Visual Studio 2026 | https://visualstudio.microsoft.com/
 
-### Filesystem V1
+### Filesystem V1 (`make FS_VERSION=1`)
 
-Time travel back to the original standard I/O without ZIP archives:
+Time travel back to the original standard I/O without ZIP archives.
+Payments, fetch and libcurl will ignored.
 
 ```shell
 make FS_VERSION=1
 ```
 
-- Payments, fetch and libcurl will ignored.
-
-### Steam for Windows 11 and Linux
+### Steam forLinux (`make ENABLE_STEAM=1`)
 
 ```shell
 make ENABLE_STEAM=1
 ```
 
-Dependency: Steamworks: https://partner.steamgames.com/
+Library | URL
+--------|----
+Steamworks | https://partner.steamgames.com/
 
-### PhysicsFS
+### PhysicsFS (`make ENABLE_FS=physfs`)
 
-Alternate file system backend that replaces standard I/O with PhysicsFS:
+Alternate file system backend that replaces standard I/O with PhysicsFS.
+Requires FS_VERSION=1, bit it may causes some bugs or crashes.
 
 ```shell
 make ENABLE_FS=physfs
 ```
 
-- Requires FS_VERSION=1.
-- May causes some bugs or crashes.
+Library | URL
+--------|----
+PhysicsFS | https://icculus.org/physfs/
 
-Dependency: PhysicsFS: https://icculus.org/physfs/
+### Native language support (`make ENABLE_NLS=0`)
 
-### Native language support
-
-Disable NLS:
+Native language support.  This is  enabled by default. Requires an
+additional library on non-GLIBC systems.
 
 ```shell
 make ENABLE_NLS=0
 ```
 
-- Enabled by default.
-- Requires an additional library on non-GLIBC systems.
-- Dependency: libintl (GNU gettext): https://www.gnu.org/software/gettext/
+Library | URL
+--------|----
+libintl | http://www.gnu.org/software/gettext/
 
-### Editions for Windows and Linux
+### Paypal for all platforms (`make ENABLE_IAP=paypal`)
 
-Recipes for Disaster Edition:
-
-```shell
-make ENABLE_RFD=1
-```
-
-- Must have provided filename: rfdconf.txt
-- Requires an administrator permissions to modify recipes
-
-### Paypal for all platforms
-
-Enable payment game:
+Enable payment game. Requires libcurl for Windows or Linux (see below).
 
 ```shell
 make ENABLE_IAP=paypal
 ```
 
-- Requires libcurl for Windows or Linux (see below).
-- Dependency: Paypal Developer: https://developer.paypal.com/, libcurl: https://curl.se/libcurl/
+Library | URL
+--------|----
+libcurl | https://curl.se/libcurl/
+Paypal Developer | https://developer.paypal.com/
 
-### Package downloads
+### Package downloads (`make ENABLE_FETCH=curl`)
 
-Use libcurl for package downloads (enabled by default). Set this to any other value (e.g. `ENABLE_FETCH=0`) to disable downloads:
+Use `libcurl` for downloading addons. This is enabled by default. Set
+this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
 
 ```shell
 make ENABLE_FETCH=curl
 ```
 
-- Dependency: libcurl: https://curl.se/libcurl
+Library | URL
+--------|----
+libcurl | https://curl.se/libcurl/
 
-Use Google Drive with libcurl for package downloads on same time:
-
-```shell
-make ENABLE_FETCH=curl_gdrive
-```
-
-- Requires libcurl for Windows or Linux.
-- Set this to Google Drive only, if you don't have custom website URL (e.g., ENABLE_FETCH=curl_gdrive_only).
-
-### Tilt input devices
-
-Nintendo Wii Remote support on Linux:
-
-```shell
-make ENABLE_TILT=wii
-```
-
-Depencency: BlueZ: https://www.bluez.org/, libwiimote https://libwiimote.sourceforge.net/
-
-Hillcrest Labs Loop support:
-
-```shell
-make ENABLE_TILT=loop
-```
-
-Dependency: libusb-1.0: https://libusb.org/wiki/Libusb1.0, libfreespace: https://libfreespace.hillcrestlabs.com/
-
-### Head-mounted display (HMD)
+### Head-mounted display (HMD) (`make ENABLE_HMD=openhmd`)
 
 Head-mounted display support (including the Oculus Rift).
 
@@ -205,7 +139,11 @@ Head-mounted display support (including the Oculus Rift).
 make ENABLE_HMD=openhmd
 ```
 
-Dependency: OpenHMD: https://openhmd.net/
+Library | URL
+--------|----
+OpenHMD | https://openhmd.net/
+
+### Oculus Rift (HMD) (`make ENABLE_HMD=libovr`)
 
 Oculus Rift support:
 
@@ -213,9 +151,11 @@ Oculus Rift support:
 make ENABLE_HMD=libovr
 ```
 
-Dependency: Oculus SDK: https://developer.oculusvr.com/
+Library | URL
+--------|----
+Oculus SDK | https://developer.oculusvr.com/
 
-### Radiant console output
+### Radiant console output (`make ENABLE_RADIANT_CONSOLE=1`)
 
 Map compiler output to Radiant console:
 
@@ -223,7 +163,9 @@ Map compiler output to Radiant console:
 make ENABLE_RADIANT_CONSOLE=1
 ```
 
-Dependency: SDL2_net: https://www.libsdl.org/projects/SDL_net/
+Library | URL
+--------|----
+SDL2_net | https://www.libsdl.org/projects/SDL_net/
 
 ## Installation
 
@@ -233,7 +175,7 @@ To be able to use the NetRadiant level editor, the game data and binaries must b
 
 ## Distribution
 
-The `dist` subdirectory contains some miscellaneous files:
+The `dist` folder contains some miscellaneous files:
 
 - `.desktop` files
 - high resolution icons in PNG, SVG and ICO formats

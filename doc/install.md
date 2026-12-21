@@ -12,12 +12,15 @@
 | libintl   | https://www.gnu.org/software/gettext/  |
 | libcurl   | https://curl.se/                       |
 
+<<<<<<< HEAD
 You will also need to download OpenDriveAPI for each development platforms. This project code library is available from Gitea:
 
 | Name           |                                                           |
 | -------------- | --------------------------------------------------------- |
 | Source code    | https://gitea.stynegame.de/StyneGameHamburg/opendriveapi  |
 
+=======
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 ## Compilation
 
 Under Unix and Linux, simply run:
@@ -26,6 +29,7 @@ Under Unix and Linux, simply run:
 make
 ```
 
+<<<<<<< HEAD
 An shell file is available on the script folder. When running this command, this package dependencies will be automatically installed and compiles then.
 
 Some optional features are disabled by default, if following packages is missing or not installed.
@@ -36,17 +40,25 @@ Some optional features are disabled by default, if following packages is missing
 | libcurl       | Disabled      | ENABLE_FETCH=0     |
 
 Under Windows, either build from the Visual Studio 2026 solution, or install the MSYS2 environment and run:
+=======
+Under Windows, install the MSYS2 environment and run:
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 
 ```shell
 make CRT_SECURE_NO_WARNINGS=1 ALTERNATIVE_BUILDENV=Msys2
 ```
 
+<<<<<<< HEAD
 Compiled source object file will automatically kicked, when building the game from Microsoft Visual Studio 2026.
+=======
+When things don't work, read the compiler output starting from the top - this will tell you if you're missing a library or a tool.
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 
 ## Optional features
 
 Optional features can be enabled at compile time by passing one or more additional arguments to make. Most of these features require additional libraries to be installed.
 
+<<<<<<< HEAD
 ### Microsoft Elite Development Lifecycle for Windows (`make CRT_SECURE_NO_WARNINGS=0`)
 
 Use Microsoft Visual Studio 2026 Compiler Toolchain. This is enabled by default.
@@ -94,13 +106,18 @@ PhysicsFS | https://icculus.org/physfs/
 
 ### Native language support (`make ENABLE_NLS=0`)
 
+=======
+### `make ENABLE_NLS=0`
+
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 Native language support.  This is  enabled by default. Requires an
 additional library on non-GLIBC systems.
 
-```shell
-make ENABLE_NLS=0
-```
+Library | URL
+--------|----
+libintl | http://www.gnu.org/software/gettext/
 
+<<<<<<< HEAD
 Library | URL
 --------|----
 libintl | http://www.gnu.org/software/gettext/
@@ -122,11 +139,20 @@ Paypal Developer | https://developer.paypal.com/
 
 Use `libcurl` for downloading addons. This is enabled by default. Set
 this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
+=======
+### `make ENABLE_FETCH=curl`
 
-```shell
-make ENABLE_FETCH=curl
-```
+Use `libcurl` for downloading addons. This is enabled by default. Set
+this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
 
+Library | URL
+--------|----
+libcurl | https://curl.se/libcurl/
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
+
+### `make ENABLE_HMD=openhmd`
+
+<<<<<<< HEAD
 Library | URL
 --------|----
 libcurl | https://curl.se/libcurl/
@@ -134,25 +160,35 @@ libcurl | https://curl.se/libcurl/
 ### Head-mounted display (HMD) (`make ENABLE_HMD=openhmd`)
 
 Head-mounted display support (including the Oculus Rift).
-
-```shell
-make ENABLE_HMD=openhmd
-```
+=======
+Head-mounted display support (including the Oculus Rift).
 
 Library | URL
 --------|----
+OpenHMD | http://openhmd.net/
+
+### `make ENABLE_HMD=libovr`
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
+
+Oculus Rift support.
+
+Library | URL
+--------|----
+<<<<<<< HEAD
 OpenHMD | https://openhmd.net/
 
 ### Oculus Rift (HMD) (`make ENABLE_HMD=libovr`)
+=======
+Oculus SDK | https://developer.oculusvr.com/
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 
-Oculus Rift support:
+### `make ENABLE_RADIANT_CONSOLE=1`
 
-```shell
-make ENABLE_HMD=libovr
-```
+Map compiler output to Radiant console.
 
 Library | URL
 --------|----
+<<<<<<< HEAD
 Oculus SDK | https://developer.oculusvr.com/
 
 ### Radiant console output (`make ENABLE_RADIANT_CONSOLE=1`)
@@ -166,13 +202,20 @@ make ENABLE_RADIANT_CONSOLE=1
 Library | URL
 --------|----
 SDL2_net | https://www.libsdl.org/projects/SDL_net/
+=======
+SDL2_net | http://www.libsdl.org/projects/SDL_net/
+
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 
 ## Installation
 
 By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/pennyball`.
 
+<<<<<<< HEAD
 To be able to use the NetRadiant level editor, the game data and binaries must be installed in the same location. Distributions that wish to package Pennyball, and their shared data separately should take care to use symlinks and launcher scripts to support this.
 
+=======
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe
 ## Distribution
 
 The `dist` folder contains some miscellaneous files:
@@ -180,6 +223,7 @@ The `dist` folder contains some miscellaneous files:
 - `.desktop` files
 - high resolution icons in PNG, SVG and ICO formats
 
+<<<<<<< HEAD
 ## Editions
 
 If you've recently logged in into [Pennyball + Neverball Game Core Launcher](https://pennyball.stynegame.de), run this command:
@@ -200,3 +244,5 @@ Visit Discord Server [**Pennyball + Neverball**](https://discord.gg/qnJR263Hm2) 
 | Server Datacenter | `make EDITION=server_datacenter` |
 
 🌐 *Web: https://neverball.org/*
+=======
+>>>>>>> 28193493a21e588e147867c2869f2408331efdfe

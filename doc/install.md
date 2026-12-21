@@ -97,9 +97,9 @@ PhysicsFS | https://icculus.org/physfs/
 Native language support.  This is  enabled by default. Requires an
 additional library on non-GLIBC systems.
 
-Library | URL
---------|----
-libintl | http://www.gnu.org/software/gettext/
+```shell
+make ENABLE_NLS=0
+```
 
 Library | URL
 --------|----
@@ -123,7 +123,9 @@ Paypal Developer | https://developer.paypal.com/
 Use `libcurl` for downloading addons. This is enabled by default. Set
 this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
 
-### `make ENABLE_HMD=openhmd`
+```shell
+make ENABLE_FETCH=curl
+```
 
 Library | URL
 --------|----
@@ -131,9 +133,11 @@ libcurl | https://curl.se/libcurl/
 
 ### Head-mounted display (HMD) (`make ENABLE_HMD=openhmd`)
 
-Head-mounted display support (including the Oculus Rift).
+Head-mounted display support.
 
-Oculus Rift support.
+```shell
+make ENABLE_HMD=openhmd
+```
 
 Library | URL
 --------|----
@@ -141,9 +145,11 @@ OpenHMD | https://openhmd.net/
 
 ### Oculus Rift (HMD) (`make ENABLE_HMD=libovr`)
 
-### `make ENABLE_RADIANT_CONSOLE=1`
+Oculus Rift support.
 
-Map compiler output to Radiant console.
+```shell
+make ENABLE_HMD=libovr
+```
 
 Library | URL
 --------|----
@@ -166,6 +172,7 @@ SDL2_net | https://www.libsdl.org/projects/SDL_net/
 By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/pennyball`.
 
 To be able to use the NetRadiant level editor, the game data and binaries must be installed in the same location. Distributions that wish to package Pennyball, and their shared data separately should take care to use symlinks and launcher scripts to support this.
+
 ## Distribution
 
 The `dist` folder contains some miscellaneous files:

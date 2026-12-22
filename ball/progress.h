@@ -105,6 +105,7 @@ struct level *curr_level(void);
 
 float curr_speed_percent(void);
 
+int  curr_xp_penalty(void);
 int  curr_balls     (void);
 int  curr_score     (void);
 int  curr_times     (void);

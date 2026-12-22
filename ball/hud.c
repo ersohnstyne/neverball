@@ -480,17 +480,14 @@ void hud_paint(void)
          || curr_mode() == MODE_DAILY
             )
         {
-            /* WGCL Operator (WIP) */
-            const int xppenalty_calculated = curr_balls() - ROUND(floorf(curr_score() / 100.0f));
-
 #if NB_HAVE_PB_BOTH==1
 #ifdef __EMSCRIPTEN__
-            if (xppenalty_calculated < 0 && EM_ASM_INT({
+            if (curr_xp_penalty() < 0 && EM_ASM_INT({
                     return tmp_online_session_data != undefined &&
                            tmp_online_session_data != null;
                 }))
 #else
-            if (xppenalty_calculated < 0 && account_wgcl_name_read_only())
+            if (curr_xp_penalty() < 0 && account_wgcl_name_read_only())
 #endif
             {
                 /* Be careful, as these things might break! */
@@ -679,8 +676,8 @@ void hud_update(int pulse, float animdt)
     int  live_coins = score + coins;
     char xppenalty_text_final[9];
 
-    /* WGCL Operator (WIP) */
-    const int xppenalty_calculated = MIN(balls - ROUND(floorf(score / 100.0f)), 0);
+    /* WGCL Operator */
+    const int xppenalty_calculated = curr_xp_penalty();
 
     const int c_id = coin_id;
 

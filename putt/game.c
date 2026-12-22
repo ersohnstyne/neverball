@@ -113,6 +113,9 @@ int putt_init(const char *s)
 
     idle_t = 1.0f;
 
+    fade_k = 1.0f;
+    fade_d = -2.0f;
+
     view_init();
 
     if (!(state = sol_load_full(&file, s, config_get_d(CONFIG_SHADOW))))
@@ -140,9 +143,9 @@ int putt_init(const char *s)
                 idle_t = 1.0f;
         }
     }
+    /* Initialize lighting. */
 
-    fade_k =  1.0f;
-    fade_d = -2.0f;
+    light_reset();
 
     return 1;
 }
@@ -466,6 +469,10 @@ void putt_draw(int pose, float t)
 
         glEnable(GL_LIGHT0);
         glLightfv(GL_LIGHT0, GL_POSITION, light_p);
+
+        /* Configure the lighting. */
+
+        light_reset();
 
         /* Draw the floor. */
 

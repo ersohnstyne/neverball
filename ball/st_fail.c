@@ -672,6 +672,8 @@ static int fail_gui_wgcl(void)
 #endif
 }
 
+static int prev_xp_penalty;
+
 static int fail_gui(void)
 {
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
@@ -695,15 +697,42 @@ static int fail_gui(void)
 
     if (fail_intro_animation_phase == 1)
     {
-        if ((id = gui_title_header(0, label, GUI_LRG, gui_gry, gui_red)))
+        if ((id = gui_vstack(0)))
         {
+            char xppenalty_attr[MAXSTR];
+
+            if ((jd = gui_title_header(id, label, GUI_LRG, gui_gry, gui_red)))
+                gui_pulse(jd, 1.2f);
+
+            if (curr_xp_penalty() < 0)
+            {
+                if (prev_xp_penalty == 0 ||
+                    prev_xp_penalty >= curr_xp_penalty() + 100)
+                    audio_play(AUD_UI_SHATTER, 1.0f);
+
+#if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
+                sprintf_s(xppenalty_attr, sizeof (xppenalty_attr),
+#else
+                sprintf(xppenalty_attr,
+#endif
+                        "%s: %d", _("XP Penalty"), curr_xp_penalty());
+
+                gui_label(id, xppenalty_attr, GUI_SML, GUI_COLOR_RED);
+            }
+
+            gui_set_rect(id, GUI_ALL);
             gui_set_slide(id, GUI_E | GUI_FLING | GUI_EASE_BACK, 0, 0.5f, 0);
             gui_layout(id, 0, 0);
-            gui_pulse(id, 1.2f);
-            return id;
         }
-        else return 0;
     }
+
+    prev_xp_penalty = curr_xp_penalty();
+
+    if (id != 0) return id;
+
+    /* Prevent show coins included! */
+
+    game_client_toggle_show_balls(0);
 
     int try_shatter_snd = 0;
 

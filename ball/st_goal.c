@@ -513,8 +513,6 @@ static int goal_gui(void)
 
                             if ((ld = gui_harray(kd)))
                             {
-                                const struct level *l;
-
                                 gui_label(ld, "", GUI_SML, 0, 0);
 
                                 for (; b_index >= 0; b_index--)

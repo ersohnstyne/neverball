@@ -297,6 +297,9 @@ struct progress
     int   flawless_runs;
 #endif
 
+    int   nextpenalty_ultrahit;
+    int   xp_penalty_ultrahit;
+
     int   hardlimit_times_isinit; /* Hard limits (already init)                      */
     int   hardlimit_times_level;  /* Hard limits (level time limit in seconds * 100) */
     int   hardlimit_times_diff;   /* Hard limits (difference in seconds * 100)       */
@@ -534,6 +537,9 @@ void progress_init_home(void)
 #endif
     curr.speedpercent  = 0;
 
+    curr.nextpenalty_ultrahit = 2;
+    curr.xp_penalty_ultrahit  = 0;
+
     done = 0;
 
 #if ENABLE_LIVESPLIT!=0
@@ -583,7 +589,10 @@ void progress_init(int m)
     curr.flawless_runs = 1;
 #endif
     curr.speedpercent  = 0;
-    
+
+    curr.nextpenalty_ultrahit = 2;
+    curr.xp_penalty_ultrahit  = 0;
+
     curr.hardlimit_times_isinit = 0;
     curr.hardlimit_times_level  = 0;
     curr.hardlimit_times_diff   = 0;
@@ -1362,8 +1371,27 @@ void progress_stat(int s)
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
                  && !config_cheat()
 #endif
-                )
+                ){
+                    for (int i = curr.score + 1; i <= curr.score + coins; i++)
+#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
+                        if (progress_reward_ball(i) && mode != MODE_HARDCORE)
+#else
+                        if (progress_reward_ball(i))
+#endif
+                        {
+                            curr.nextpenalty_ultrahit = 3;
+                            curr.xp_penalty_ultrahit++;
+                        }
+
+                    if (curr.nextpenalty_ultrahit <= 0)
+                    {
+                        curr.nextpenalty_ultrahit = 2;
+                        curr.xp_penalty_ultrahit++;
+                    }
+                    else curr.nextpenalty_ultrahit--;
+
                     PROGRESS_PLAYER_PAYDEBT_BALLS;
+                }
 
 #if ENABLE_DUALDISPLAY==1
                 game_dualdisplay_set_heart(curr.balls);
@@ -1474,7 +1502,6 @@ void progress_exit(void)
 #else
                 const int total_balls = curr.balls;
 #endif
-                const int xppenalty_calculated = MIN(total_balls - ROUND(floorf(curr.score / 100)), 0);
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                 account_wgcl_do_finish_challenge(campaign_used(), coins, newgems_rfd, total_balls, timer,
@@ -1808,6 +1835,8 @@ int  progress_next(void)
 
     if (r)
     {
+        curr.nextpenalty_ultrahit = 2;
+
         if (mode != MODE_NORMAL && mode != MODE_STANDALONE
 #ifdef LEVELGROUPS_INCLUDES_ZEN
          && mode != MODE_ZEN
@@ -2015,6 +2044,22 @@ int progress_rfd_get_powerup(int t)
 struct level *curr_level(void) { return level; }
 
 float curr_speed_percent(void) { return curr.speedpercent; }
+
+int curr_xp_penalty(void)
+{
+#if NB_HAVE_PB_BOTH==1
+    if (!game_server_state()) return 0;
+
+#if ENABLE_RFD==1
+    return MIN((curr.balls + curr.rfd_balls) - ROUND(floorf(curr.score / 100)), 0)
+#else
+    return MIN(curr.balls - ROUND(floorf(curr.score / 100)), 0)
+#endif
+         + (curr.xp_penalty_ultrahit * -100);
+#else
+    return 0;
+#endif
+}
 
 int curr_balls(void)
 {

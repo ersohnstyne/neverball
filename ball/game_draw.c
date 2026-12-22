@@ -850,11 +850,6 @@ static void game_draw_light(const struct game_draw *gd, int d)
 
     light_conf();
 
-    /* Enable scene lights. */
-
-    glEnable(GL_LIGHT0);
-    glEnable(GL_LIGHT1);
-
     glPopMatrix();
 }
 

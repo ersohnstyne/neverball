@@ -1124,7 +1124,11 @@ void light_reset(void)
 {
     int mode = config_get_d(CONFIG_GAME);
 
+<<<<<<< HEAD
     if (mode == GAME_PUTT || config_putt())
+=======
+    if (mode == GAME_PUTT)
+>>>>>>> 3652257d2442f74b3de66619492465398a91c897
         memcpy(lights, default_putt_lights, sizeof (lights));
     else
         memcpy(lights, default_ball_lights, sizeof (lights));
@@ -1135,6 +1139,9 @@ void light_reset(void)
 
 void light_conf(void)
 {
+    if (light_mode != config_get_d(CONFIG_GAME))
+        light_reset();
+
     if (light_mode != config_get_d(CONFIG_GAME))
         light_reset();
 

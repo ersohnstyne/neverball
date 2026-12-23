@@ -1159,7 +1159,7 @@ static int conf_gameplay_action(int tok, int val)
             return goto_state_full_intent(curr_state(), 0, 0, 1, 0);
 
         case GAMEPLAY_LOCK_GOALS:
-            audio_play(val == 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
+            audio_play(val != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
             st_conf_set_toggle(conf_gameplay_lock_goals_id, CONFIG_LOCK_GOALS, val);
             break;
     }
@@ -1274,7 +1274,7 @@ static int conf_gameplay_gui(void)
         {
 #if NB_HAVE_PB_BOTH==1
             conf_gameplay_lock_goals_id = conf_toggle_simple(id, _("Completed Levels"), GAMEPLAY_LOCK_GOALS,
-                                                                 config_get_d(CONFIG_LOCK_GOALS), 0, 1);
+                                                                 config_get_d(CONFIG_LOCK_GOALS), 1, 0);
 #else
             conf_gameplay_lock_goals_id = conf_toggle(id, _("Completed Levels"), GAMEPLAY_LOCK_GOALS,
                                                           config_get_d(CONFIG_LOCK_GOALS), _("Locked"), 1, _("Unlocked"), 0);

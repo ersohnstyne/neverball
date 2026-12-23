@@ -2048,12 +2048,14 @@ float curr_speed_percent(void) { return curr.speedpercent; }
 int curr_xp_penalty(void)
 {
 #if NB_HAVE_PB_BOTH==1
+#ifdef NDEBUG
     if (!game_server_state()) return 0;
+#endif
 
 #if ENABLE_RFD==1
-    return MIN((curr.balls + curr.rfd_balls) - ROUND(floorf(curr.score / 100)), 0)
+    return (MIN((curr.balls + curr.rfd_balls) - ROUND(floorf(curr.score / 100.0f)), 0) * 5)
 #else
-    return MIN(curr.balls - ROUND(floorf(curr.score / 100)), 0)
+    return (MIN(curr.balls - ROUND(floorf(curr.score / 100.0f)), 0) * 5)
 #endif
          + (curr.xp_penalty_ultrahit * -100);
 #else

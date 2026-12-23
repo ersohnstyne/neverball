@@ -481,6 +481,7 @@ void hud_paint(void)
             )
         {
 #if NB_HAVE_PB_BOTH==1
+#ifdef NDEBUG
 #ifdef __EMSCRIPTEN__
             if (curr_xp_penalty() < 0 && EM_ASM_INT({
                     return tmp_online_session_data != undefined &&
@@ -488,6 +489,7 @@ void hud_paint(void)
                 }))
 #else
             if (curr_xp_penalty() < 0 && account_wgcl_name_read_only())
+#endif
 #endif
             {
                 /* Be careful, as these things might break! */
@@ -700,7 +702,7 @@ void hud_update(int pulse, float animdt)
 #else
             sprintf(xppenalty_text_final,
 #endif
-                "%d", xppenalty_calculated * 5);
+                "%d", xppenalty_calculated);
 
             if (gui_value(ball_id) != balls)      gui_set_count(ball_id, MAX(balls, 0));
             if (gui_value(scor_id) != live_coins) gui_set_count(scor_id, MAX(live_coins, 0));

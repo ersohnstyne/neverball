@@ -1076,18 +1076,12 @@ void config_set_s(int i, const char *src)
 
 const char *config_get_s(int i)
 {
-<<<<<<< HEAD
 #if !defined(CONFIG_INCLUDES_ACCOUNT)
-=======
->>>>>>> 9bb1088dcadaecd577168e9b498cd4aefe3f15d4
     if (i == CONFIG_BALL_FILE &&
         option_s[i].cur &&
         strcmp(option_s[i].cur, "ball/basic-ball/basic-ball") == 0)
         return "ball/snowglobe/snowglobe";
-<<<<<<< HEAD
 #endif
-=======
->>>>>>> 9bb1088dcadaecd577168e9b498cd4aefe3f15d4
 
     return option_s[i].cur;
 }

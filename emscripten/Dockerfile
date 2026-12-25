@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-# Select per-architecture base tag since 3.1.65 has no multi-arch manifest.
->>>>>>> 9bb1088dcadaecd577168e9b498cd4aefe3f15d4
 ARG TARGETARCH
 
 FROM emscripten/emsdk:3.1.65 AS base-amd64

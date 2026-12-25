@@ -1034,7 +1034,6 @@ endif
 
 web : sols
 	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
-<<<<<<< HEAD
 	docker run --rm $(DOCKER_BUILD_ARGS) -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/ball.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
 	
 BG_MAPS := data/geom/back/back.map $(wildcard data/map-back/*.map)
@@ -1045,15 +1044,12 @@ bg-data : $(BG_SOLS)
 
 bg-web : bg-data
 	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
-	docker run --rm $(DOCKER_BUILD_ARGS) -v "$(CURRDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/bg.mk BUILD=$(BUILD)
+	docker run --rm $(DOCKER_BUILD_ARGS) -v "$(CURRDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/bg.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
 
 WEBSITE_DIR ?= ../neverball-website
 
 bg-install: bg-web
 	$(MAKE) -f emscripten/bg.mk install WEBSITE_DIR="$(WEBSITE_DIR)"
-=======
-	docker run --rm $(DOCKER_RUN_ARGS) -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/ball.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
->>>>>>> 9bb1088dcadaecd577168e9b498cd4aefe3f15d4
 
 BG_MAPS := data/geom/back/back.map $(wildcard data/map-back/*.map)
 BG_SOLS := $(BG_MAPS:%.map=%.sol)

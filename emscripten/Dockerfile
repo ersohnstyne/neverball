@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+# Select per-architecture base tag since 3.1.65 has no multi-arch manifest.
+>>>>>>> 9bb1088dcadaecd577168e9b498cd4aefe3f15d4
 ARG TARGETARCH
 
 FROM emscripten/emsdk:3.1.65 AS base-amd64
@@ -14,7 +18,9 @@ RUN \
     apt-get install -y less ffmpeg libpng-dev libjpeg-dev pkg-config
 
 COPY ./install-gl4es.sh /tmp/install-gl4es
-RUN \
+# Use optional host CA secret for git clone behind custom proxies.
+RUN --mount=type=secret,id=ca_bundle \
+    if [ -s /run/secrets/ca_bundle ]; then export GIT_SSL_CAINFO=/run/secrets/ca_bundle; fi && \
     chmod +x /tmp/install-gl4es && \
     /tmp/install-gl4es && \
     chown -R emscripten:emscripten "$GL4ES_DIR" && \

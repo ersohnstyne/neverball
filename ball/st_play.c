@@ -966,7 +966,8 @@ static void play_loop_timer(int id, float dt)
 
     ST_PLAY_SYNC_SMOOTH_FIX_TIMER(smoothfix_slowdown_time);
 
-    if (curr_clock() < 1000 && curr_time_limit() > 0)
+    if (curr_warningbelowmap() ||
+        (curr_clock() < 1000 && curr_time_limit() > 0))
         audio_music_intensedanger_fade_in(0.5f);
     else audio_music_intensedanger_fade_out(0.5f);
 

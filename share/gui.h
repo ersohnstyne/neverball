@@ -282,6 +282,7 @@ void gui_remove(int id);
 
 /*---------------------------------------------------------------------------*/
 
+void gui_set_flash_intensity(int id, float intensity);
 void gui_set_alpha(int, float, int);
 void gui_paint(int);
 void gui_pulse(int, float);

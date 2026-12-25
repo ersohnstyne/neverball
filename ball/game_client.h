@@ -44,6 +44,7 @@ void  game_client_draw(int, float);
 void  game_client_blend(float);
 void  game_client_maxspeed(float, int);
 
+int   curr_warningbelowmap(void);
 int   curr_viewangle(void);
 int   curr_clock(void);
 int   curr_coins(void);

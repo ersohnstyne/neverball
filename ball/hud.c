@@ -77,6 +77,10 @@ static int fps_id;
 static int camcompass_id;
 #endif
 static int lvlname_id;
+static int lightning_topbar_id;
+static int lightning_extratime_id;
+static int lightning_scor_id;
+static int lightning_multiplier_id;
 static int incomecall_id;
 
 static int speed_id;
@@ -329,6 +333,19 @@ void hud_init(void)
         gui_layout(lvlname_id, 0, 1);
     }
 
+    if ((lightning_topbar_id = gui_hstack(0)))
+    {
+        if ((lightning_multiplier_id = gui_label(lightning_topbar_id, "XXXX", GUI_SML, GUI_COLOR_DEFAULT)))
+            gui_set_label(lightning_multiplier_id, "x1");
+        if ((lightning_scor_id = gui_label(lightning_topbar_id, "XXXXXXXXXX", GUI_SML, GUI_COLOR_DEFAULT)))
+            gui_set_label(lightning_scor_id, "0");
+        if ((lightning_extratime_id = gui_label(lightning_topbar_id, "XXXXXX", GUI_SML, GUI_COLOR_DEFAULT)))
+            gui_set_label(lightning_extratime_id, "+0:00");
+
+        gui_set_rect(lightning_topbar_id, GUI_BOT);
+        gui_layout(lightning_topbar_id, 0, 1);
+    }
+
     if ((incomecall_id = gui_label(0, "XXXXXXXXXXXXXXXXXXXXXXXXX",
                                        GUI_SML, gui_blu, gui_grn)))
     {
@@ -373,16 +390,17 @@ void hud_free(void)
     gui_delete(speedbar_hud_id); speedbar_hud_id = 0;
     gui_delete(speedup_logo_id); speedup_logo_id = 0;
 
-    gui_delete(FSLhud_id);        FSLhud_id = 0;
-    gui_delete(Rhud_id);          Rhud_id = 0;
-    gui_delete(Lhud_id);          Lhud_id = 0;
-    gui_delete(Touch_id);         Touch_id = 0;
-    gui_delete(time_id);          time_id = 0;
-    gui_delete(cam_id);           cam_id = 0;
-    gui_delete(xppenalty_hud_id); xppenalty_hud_id = 0;
-    gui_delete(fps_id);           fps_id = 0;
-    gui_delete(lvlname_id);       lvlname_id = 0;
-    gui_delete(incomecall_id);    incomecall_id = 0;
+    gui_delete(FSLhud_id);           FSLhud_id = 0;
+    gui_delete(Rhud_id);             Rhud_id = 0;
+    gui_delete(Lhud_id);             Lhud_id = 0;
+    gui_delete(Touch_id);            Touch_id = 0;
+    gui_delete(time_id);             time_id = 0;
+    gui_delete(cam_id);              cam_id = 0;
+    gui_delete(xppenalty_hud_id);    xppenalty_hud_id = 0;
+    gui_delete(fps_id);              fps_id = 0;
+    gui_delete(lvlname_id);          lvlname_id = 0;
+    gui_delete(lightning_topbar_id); lightning_topbar_id = 0;
+    gui_delete(incomecall_id);       incomecall_id = 0;
 
 #if defined(LEVELGROUPS_INCLUDES_CAMPAIGN) && ENABLE_COMPASS==1
     gui_delete(camcompass_id); camcompass_id = 0;
@@ -427,6 +445,8 @@ static void hud_update_alpha(void)
     gui_set_alpha(speed_id,        replay_hud_alpha,
                                    GUI_ANIMATION_S_CURVE);
     gui_set_alpha(lvlname_id,      standard_hud_alpha,
+                                   GUI_ANIMATION_N_CURVE);
+    gui_set_alpha(lightning_topbar_id, standard_hud_alpha,
                                    GUI_ANIMATION_N_CURVE);
     gui_set_alpha(incomecall_id,   standard_hud_alpha,
                                    GUI_ANIMATION_N_CURVE);
@@ -517,7 +537,9 @@ void hud_paint(void)
 
     if (incomecall_state)
         gui_paint(incomecall_id);
-    if (config_get_d(CONFIG_FPS) && !incomecall_state)
+    else if (curr_mode() == MODE_LIGHTNING)
+        gui_paint(lightning_topbar_id);
+    else if (config_get_d(CONFIG_FPS) && !incomecall_state)
         gui_paint(fps_id);
 
     hud_cam_paint();
@@ -533,6 +555,8 @@ void hud_update(int pulse, float animdt)
     if (curr_mode() == MODE_NONE) return;
 
     /* Let WGCL system choose, how to use these speed units. */
+
+    static float t = 0.0f;
 
 #ifdef __EMSCRIPTEN__
     const int autoconf_units_imperial = EM_ASM_INT({
@@ -564,6 +588,8 @@ void hud_update(int pulse, float animdt)
 
     if (!pulse)
     {
+        t = 0.0f;
+
         /* reset the hud */
         gui_set_color(text_speedometer_id, GUI_COLOR_WHT);
         gui_set_color(text_coins_id,       GUI_COLOR_WHT);
@@ -575,10 +601,18 @@ void hud_update(int pulse, float animdt)
         gui_set_color(Touch_id,            GUI_COLOR_WHT);
 
         gui_pulse(ball_id, 0.0f);
+        gui_pulse(scor_id, 0.0f);
         gui_pulse(time_id, 0.0f);
         gui_pulse(coin_id, 0.0f);
+        gui_pulse(goal_id, 0.0f);
 
         speed_timer_length = 0.0f;
+    }
+    else
+    {
+        /* FIXME: 155 BPM or faster? */
+
+        t += (animdt * (155.0f / 120.0f));
     }
 
     /* screen animations */
@@ -616,6 +650,8 @@ void hud_update(int pulse, float animdt)
 
     /* time and tick-tock */
 
+    float flashing_threshold = 0.0f;
+
     if (clock != (last = gui_value(time_id)))
     {
         gui_set_clock(time_id, clock);
@@ -628,6 +664,8 @@ void hud_update(int pulse, float animdt)
         {
             if (last > clock && clock > 5)
             {
+                flashing_threshold = MAX(1000 - clock, 0) / 1000.0f;
+
                 if (clock <= 1000 && (last / 100) > (clock / 100))
                 {
                     gui_set_color(text_speedometer_id, GUI_COLOR_RED);
@@ -671,6 +709,21 @@ void hud_update(int pulse, float animdt)
             else if (clock > last + 450)
                 gui_pulse(time_id, clock > last + 2950 ? 2.00 : (clock > last + 1450 ? 1.50 : 1.25));
         }
+    }
+
+    /* Should be use: fabsf(fsinf(t * 2) * V_PI) */
+
+#ifdef NDEBUG
+    if (curr_mode() == MODE_LIGHTNING && pulse)
+#endif
+    {
+        /*gui_set_flash_intensity(Lhud_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(Rhud_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(time_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(speed_id,            fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(speedometer_id,      fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(lightning_topbar_id, fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(xppenalty_id,        fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);*/
     }
 
     /* balls and score + select coin widget */
@@ -781,7 +834,7 @@ void hud_update(int pulse, float animdt)
 #if ENABLE_AFFECT==1
     if (hundred_score != (last = ROUND(gui_value(scor_id)) / 100))
     {
-        if (curr_mode() == MODE_CHALLENGE ||
+        if (curr_mode() == MODE_CHALLENGE  ||
             curr_mode() == MODE_BOOST_RUSH ||
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
             curr_mode() == MODE_HARDCORE
@@ -847,6 +900,7 @@ void hud_show(float delay)
     gui_slide(camcompass_id,    GUI_N  | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
 #endif
     gui_slide(lvlname_id,       GUI_N  | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
+    gui_slide(lightning_topbar_id, GUI_N | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
     gui_slide(incomecall_id,    GUI_N  | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
     gui_slide(fps_id,           GUI_N  | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
     gui_slide(speed_percent_id, GUI_N  | GUI_EASE_BACK, delay + 0.1f, 0.3f, 0);
@@ -870,6 +924,7 @@ void hud_hide(void)
     gui_slide(camcompass_id,    GUI_N  | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);
 #endif
     gui_slide(lvlname_id,       GUI_N  | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);
+    gui_slide(lightning_topbar_id, GUI_N | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);
     gui_slide(incomecall_id,    GUI_N  | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);
     gui_slide(fps_id,           GUI_N  | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);
     gui_slide(speed_percent_id, GUI_N  | GUI_EASE_BACK | GUI_BACKWARD, 0, 0.3f, 0);

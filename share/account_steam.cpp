@@ -505,6 +505,23 @@ extern "C" void account_set_s(int i, const char *src)
 
 extern "C" const char *account_get_s(int i)
 {
+#if defined(CONFIG_INCLUDES_ACCOUNT)
+    if (i == ACCOUNT_BALL_FILE)
+    {
+        /* Steam account exclusive */
+
+        if (steam_account_s[i].curr &&
+            strcmp(steam_account_s[i].curr, "ball/basic-ball/basic-ball") == 0)
+            return "ball/snowglobe/snowglobe";
+
+        /* Fallback to local account */
+
+        if (account_s[i].cur &&
+            strcmp(account_s[i].cur, "ball/basic-ball/basic-ball") == 0)
+            return "ball/snowglobe/snowglobe";
+    }
+#endif
+
     return account_s[i].cur;
 }
 

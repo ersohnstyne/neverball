@@ -1756,7 +1756,8 @@ static void demo_play_timer(int id, float dt)
                           demo_timer_last - demo_timer_curr > -200;
     }
 
-    if (demo_timer_curr < 1000 && demo_timer_down && !demo_timer_upward)
+    if (curr_warningbelowmap() ||
+        (demo_timer_curr < 1000 && demo_timer_down && !demo_timer_upward))
         audio_music_intensedanger_fade_in(0.5f);
     else audio_music_intensedanger_fade_out(0.5f);
 

@@ -1035,7 +1035,8 @@ void progress_step(float dt)
                 audio_music_fade_to(.5f, BGM_TITLE_MAP(level_song(level)), 1);
             }
         }
-        else if (curr_clock() <= 1000 && curr_time_limit() > 0 && !lvl_warn_timer)
+        else if (curr_warningbelowmap() ||
+                 (curr_clock() <= 1000 && curr_time_limit() > 0 && !lvl_warn_timer))
         {
             lvl_warn_timer = 1;
 
@@ -2123,6 +2124,7 @@ const char *mode_to_str(int m, int l)
         case MODE_CAMPAIGN:   return l ? _("Campaign Mode")   : _("Campaign");
 #endif
         case MODE_DAILY:      return l ? _("Daily Challenge") : _("Daily");
+        case MODE_LIGHTNING:  return l ? _("Lightning Mode")  : _("Lightning");
         default:              return l ? _("Unknown Mode")    : _("Unknown");
     }
 }

@@ -1131,6 +1131,20 @@ void game_client_maxspeed(float a, int f)
 
 /*---------------------------------------------------------------------------*/
 
+int curr_warningbelowmap(void)
+{
+    float floor_border = 999999;
+
+    for (int i = 0; i < gd.vary.base->vc; ++i)
+    {
+        if (floor_border > gd.vary.base->vv[i].p[1])
+            floor_border = gd.vary.base->vv[i].p[1];
+    }
+
+    return gd.vary.uc && gd.vary.uv && curr_balls() <= 0 ?
+           floor_border + 0.25f > gd.vary.uv[0].p[1] : 0;
+}
+
 int curr_viewangle(void)
 {
     return V_DEG(fatan2f(gl.view[CURR].e[2][0], gl.view[CURR].e[2][2]));

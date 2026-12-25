@@ -78,10 +78,10 @@
 
 #if ENABLE_MOTIONBLUR!=0
 #define GUI_COLOR4UB \
-        gui_wht[0], gui_wht[1], gui_wht[2], ROUND((gui_wht[3] * (widget[id].alpha_slide * widget[id].alpha)) * video_motionblur_alpha_get())
+        gui_wht[0], ROUND(gui_wht[1] * (1.0f - widget[id].bg_flashing)), ROUND(gui_wht[2] * (1.0f - widget[id].bg_flashing)), ROUND((gui_wht[3] * (widget[id].alpha_slide * widget[id].alpha)) * video_motionblur_alpha_get())
 #else
 #define GUI_COLOR4UB \
-        gui_wht[0], gui_wht[1], gui_wht[2], ROUND((gui_wht[3] * (widget[id].alpha_slide * widget[id].alpha)))
+        gui_wht[0], ROUND(gui_wht[1] * (1.0f - widget[id].bg_flashing)), ROUND(gui_wht[2] * (1.0f - widget[id].bg_flashing)), ROUND((gui_wht[3] * (widget[id].alpha_slide * widget[id].alpha)))
 #endif
 
 #ifndef __EMSCRIPTEN__
@@ -176,6 +176,7 @@ struct widget
 
     GLuint  image;
     GLfloat pulse_scale;
+    GLfloat bg_flashing;
 
     int     text_w;
     int     text_h;
@@ -892,6 +893,7 @@ static int gui_widget(int pd, int type)
             widget[id].color0      = gui_wht;
             widget[id].color1      = gui_wht;
             widget[id].pulse_scale = 1.0f;
+            widget[id].bg_flashing = 0.0f;
             widget[id].trunc       = TRUNC_NONE;
             widget[id].text_w      = 0;
             widget[id].text_h      = 0;
@@ -2329,6 +2331,9 @@ int gui_delete(int id)
         widget[id].cdr   = 0;
         widget[id].car   = 0;
 
+        widget[id].pulse_scale = 1.0f;
+        widget[id].bg_flashing = 0.0f;
+
         /* Clear focus from this widget. */
 
         if (active == id)
@@ -3100,6 +3105,15 @@ void gui_paint(int id)
 
         glEnable(GL_DEPTH_TEST);
     }
+}
+
+void gui_set_flash_intensity(int id, float intensity)
+{
+    FUNC_VOID_CHECK_LIMITS(id);
+
+    if (id == cursor_id) return;
+
+    if (id) widget[id].bg_flashing = intensity;
 }
 
 void gui_set_alpha(int id, float alpha, int direction)

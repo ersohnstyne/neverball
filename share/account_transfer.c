@@ -539,6 +539,23 @@ void account_transfer_set_s(int i, const char *src)
 
 const char *account_transfer_get_s(int i)
 {
+#if defined(CONFIG_INCLUDES_ACCOUNT)
+    if (i == ACCOUNT_TRANSFER_BALL_FILE)
+    {
+        /* Steam account exclusive */
+
+        if (steam_account_s[i].curr &&
+            strcmp(steam_account_s[i].curr, "ball/basic-ball/basic-ball") == 0)
+            return "ball/snowglobe/snowglobe";
+
+        /* Fallback to local account */
+
+        if (account_transfer_s[i].cur &&
+            strcmp(account_transfer_s[i].cur, "ball/basic-ball/basic-ball") == 0)
+            return "ball/snowglobe/snowglobe";
+    }
+#endif
+
     return account_transfer_s[i].cur;
 }
 

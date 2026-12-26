@@ -223,17 +223,9 @@ static int fail_call_autoretry_level(int forcedby_inputactions)
 
         restart_done = progress_same();
 
-        if (restart_done) {
-            const int classicmode =
-                curr_mode() != MODE_CHALLENGE  &&
-                curr_mode() != MODE_BOOST_RUSH &&
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-                curr_mode() != MODE_HARDCORE   &&
-#endif
-                curr_mode() != MODE_DAILY;
-
-            return classicmode ? goto_state(&st_play_ready) : goto_play_level();
-        }
+        if (restart_done)
+            return !WGCL_GAMEMODE_IS_CHALLENGE ? goto_state(&st_play_ready) :
+                                                 goto_play_level();
     }
 
     /* DIDN'T WORK! */
@@ -978,9 +970,7 @@ static int fail_gui(void)
 
     if (try_shatter_snd)
     {
-        if (curr_mode() != MODE_CHALLENGE  &&
-            curr_mode() != MODE_BOOST_RUSH &&
-            curr_mode() != MODE_DAILY)
+        if (!WGCL_GAMEMODE_IS_CHALLENGE)
             audio_music_fade_out(0.0f);
 
         audio_play(AUD_UI_SHATTER, 1.0f);
@@ -998,12 +988,7 @@ static int fail_enter(struct state *st, struct state *prev, int intent)
               advancedconfig_fasterreset = config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET) &&
                                            game_common_superwaifu_game_installed();
 
-    if (curr_mode() != MODE_CHALLENGE  &&
-        curr_mode() != MODE_BOOST_RUSH &&
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-        curr_mode() != MODE_HARDCORE   &&
-#endif
-        curr_mode() != MODE_DAILY)
+    if (!WGCL_GAMEMODE_IS_CHALLENGE)
         audio_music_fade_out(advancedconfig_autoretry && advancedconfig_fasterreset ? 0.5f : 2.0f);
 
     video_clr_grab();
@@ -1407,7 +1392,7 @@ static int ask_more_action(int tok, int val)
         case ASK_MORE_ACCEPT:
             video_set_grab(1);
 
-            if (curr_mode() != MODE_CHALLENGE && curr_mode() != MODE_BOOST_RUSH && curr_mode() != MODE_DAILY)
+            if (!WGCL_GAMEMODE_IS_CHALLENGE)
                 audio_music_fade_in(0.5f);
 
             game_extend_time(val);
@@ -1979,9 +1964,7 @@ static int raise_gems_prepare_gui(void)
 
             SAFECPY(infoattr_full, infoattr0);
 
-            if (curr_mode() == MODE_CHALLENGE  ||
-                curr_mode() == MODE_BOOST_RUSH ||
-                curr_mode() == MODE_DAILY)
+            if (WGCL_GAMEMODE_IS_CHALLENGE)
             {
                 SAFECAT(infoattr_full, "\n");
                 SAFECAT(infoattr_full, bankrupt_str2);
@@ -2129,9 +2112,7 @@ static int raise_gems_prepare_gui(void)
 #endif
             }
 
-            if ((curr_mode() == MODE_CHALLENGE  ||
-                 curr_mode() == MODE_BOOST_RUSH ||
-                 curr_mode() == MODE_DAILY) &&
+            if (WGCL_GAMEMODE_IS_CHALLENGE &&
                 !allow_raise && !pay_debt_ready)
                 gui_state(jd, _("Bankruptcy"),
                               GUI_SML, RAISEGEMS_BANKRUPTCY, 0);

@@ -1193,15 +1193,7 @@ static int conf_gameplay_gui(void)
         conf_header(id, _("Gameplay"), GUI_BACK);
 
         if (config_ball() && game_server_state() &&
-            (curr_mode() == MODE_CHALLENGE ||
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-             curr_mode() == MODE_HARDCORE ||
-#else
-             curr_mode() == MODE_ROGUE ||
-#endif
-             curr_mode() == MODE_BOOST_RUSH ||
-             curr_mode() == MODE_DAILY
-             ))
+            WGCL_GAMEMODE_IS_CHALLENGE)
         {
             gui_multi(id, _("Some options are disabled\nbecause you've selected this mode."),
                           GUI_SML, GUI_COLOR_RED);
@@ -1261,16 +1253,8 @@ static int conf_gameplay_gui(void)
             gui_space(id);
         }
 
-        if ((!game_server_state() ||
-            (curr_mode() != MODE_CHALLENGE &&
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-             curr_mode() != MODE_HARDCORE &&
-#else
-             curr_mode() != MODE_ROGUE &&
-#endif
-             curr_mode() != MODE_BOOST_RUSH &&
-             curr_mode() != MODE_DAILY
-             )) && config_ball())
+        if ((!game_server_state() || !WGCL_GAMEMODE_IS_CHALLENGE) &&
+            config_ball())
         {
 #if NB_HAVE_PB_BOTH==1
             conf_gameplay_lock_goals_id = conf_toggle_simple(id, _("Completed Levels"), GAMEPLAY_LOCK_GOALS,

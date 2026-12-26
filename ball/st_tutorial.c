@@ -173,12 +173,7 @@ static int toggle_id;
 int tutorial_check(void)
 {
     if (config_get_d(CONFIG_ACCOUNT_TUTORIAL) == 0
-     || curr_mode() == MODE_CHALLENGE
-     || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     || curr_mode() == MODE_HARDCORE
-#endif
-        )
+     || WGCL_GAMEMODE_IS_CHALLENGE)
     {
         if (config_get_d(CONFIG_ACCOUNT_HINT) == 1)
             return hint_check();
@@ -450,12 +445,7 @@ const char hint_desc[][128] =
 int hint_check(void)
 {
     if (config_get_d(CONFIG_ACCOUNT_HINT) == 0
-     || curr_mode() == MODE_CHALLENGE
-     || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     || curr_mode() == MODE_HARDCORE
-#endif
-        ) return 0;
+     || WGCL_GAMEMODE_IS_CHALLENGE) return 0;
 
     const char *ln = level_name(curr_level());
     const char *sn = set_name(curr_set());

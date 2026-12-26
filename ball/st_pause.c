@@ -240,15 +240,7 @@ static int pause_quit(void)
 {
     // HACK: In challenge mode, this should be DOUBLE CONFIRM!
 
-    if ((curr_mode() == MODE_NONE       ||
-         curr_mode() == MODE_CHALLENGE  ||
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-         curr_mode() == MODE_HARDCORE   ||
-         campaign_used()                ||
-#endif
-         curr_mode() == MODE_BOOST_RUSH ||
-         curr_mode() == MODE_DAILY      ||
-         curr_times() > 0))
+    if (WGCL_GAMEMODE_IS_CHALLENGE || curr_times() > 0)
         return curr_state() == &st_pause_quit ? goto_abandon() : goto_state(&st_pause_quit);
 
     return goto_abandon();
@@ -449,15 +441,11 @@ static int pause_enter(struct state *st, struct state *prev, int intent)
     video_clr_grab();
 
     /* Cannot pause the game in home room. */
-    if (curr_mode() != MODE_NONE       &&
-        curr_mode() != MODE_CHALLENGE  &&
-        curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     && curr_mode() != MODE_HARDCORE
-#endif
-        ) audio_music_fade_out(1.0f);
+    if (!WGCL_GAMEMODE_IS_CHALLENGE) audio_music_fade_out(1.0f);
 
-    hud_update(config_get_d(CONFIG_SCREEN_ANIMATIONS), 0.0f);
+    if (!config_get_d(CONFIG_SCREEN_ANIMATIONS) && curr_mode() != MODE_NONE)
+        hud_update(0, 0.0f);
+
     return transition_slide(pause_gui(), 1, intent);
 }
 
@@ -501,7 +489,8 @@ static void pause_timer(int id, float dt)
     gui_timer(id, dt);
     hud_timer(dt);
 
-    hud_update(config_get_d(CONFIG_SCREEN_ANIMATIONS), dt);
+    if (!config_get_d(CONFIG_SCREEN_ANIMATIONS) && curr_mode() != MODE_NONE)
+        hud_update(0, 0.0f);
 }
 
 static int pause_keybd(int c, int d)
@@ -663,14 +652,7 @@ static int pause_quit_gui(void)
 
 static int pause_quit_enter(struct state *st, struct state *prev, int intent)
 {
-    if (curr_mode() != MODE_NONE       &&
-        curr_mode() != MODE_CHALLENGE  &&
-        curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     && curr_mode() != MODE_HARDCORE
-#endif
-        )
-        audio_music_fade_out(0.5f);
+    if (!WGCL_GAMEMODE_IS_CHALLENGE) audio_music_fade_out(0.5f);
 
     audio_play(AUD_WARNING, 1.0f);
     return transition_slide(pause_quit_gui(), 1, intent);

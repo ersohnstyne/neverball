@@ -110,8 +110,13 @@ int  curr_balls     (void);
 int  curr_score     (void);
 int  curr_times     (void);
 int  curr_times_diff(void);
-int  curr_mode      (void);
 int  curr_goal      (void);
+
+/*
+ * FIXME: To use the pre-efficient challenge game mode,
+ * use `WGCL_GAMEMODE_IS_CHALLENGE` instead of `curr_mode() == MODE_CHALLENGE`.
+ */
+int  curr_mode(void);
 
 #if NB_HAVE_PB_BOTH==1
 int curr_flawless_runs(void);
@@ -156,6 +161,20 @@ enum
 
     MODE_MAX
 };
+
+#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
+#define WGCL_GAMEMODE_IS_CHALLENGE     \
+    (curr_mode() == MODE_CHALLENGE  || \
+     curr_mode() == MODE_HARDCORE   || \
+     curr_mode() == MODE_BOOST_RUSH || \
+     curr_mode() == MODE_DAILY)
+#else
+#define WGCL_GAMEMODE_IS_CHALLENGE     \
+    (curr_mode() == MODE_CHALLENGE  || \
+     curr_mode() == MODE_ROGUE      || \
+     curr_mode() == MODE_BOOST_RUSH || \
+     curr_mode() == MODE_DAILY)
+#endif
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
 /*

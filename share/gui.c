@@ -3113,7 +3113,11 @@ void gui_set_flash_intensity(int id, float intensity)
 
     if (id == cursor_id) return;
 
-    if (id) widget[id].bg_flashing = intensity;
+    if (id) {
+        gui_set_flash_intensity(widget[id].cdr, intensity);
+        gui_set_flash_intensity(widget[id].car, intensity);
+        widget[id].bg_flashing = intensity;
+    }
 }
 
 void gui_set_alpha(int id, float alpha, int direction)

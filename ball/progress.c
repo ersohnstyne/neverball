@@ -1024,16 +1024,15 @@ void progress_step(float dt)
 #endif
         )
     {
-        if (curr_clock() > 1000 && curr_time_limit() > 0 && lvl_warn_timer)
+        if (!curr_warningbelowmap() ||
+            (curr_clock() > 1000 && curr_time_limit() > 0 && lvl_warn_timer))
         {
             lvl_warn_timer = 0;
 
             if (mode == MODE_LIGHTNING)
                 audio_music_intensedanger_fade_out(0.5f);
             else
-            {
                 audio_music_fade_to(.5f, BGM_TITLE_MAP(level_song(level)), 1);
-            }
         }
         else if (curr_warningbelowmap() ||
                  (curr_clock() <= 1000 && curr_time_limit() > 0 && !lvl_warn_timer))

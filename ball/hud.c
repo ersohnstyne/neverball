@@ -41,6 +41,7 @@
 #include "game_dualdisplay.h"
 #endif
 #include "game_common.h"
+#include "game_server.h"
 #include "game_client.h"
 
 #include "st_pause.h"
@@ -147,14 +148,14 @@ static void hud_fps(void)
     float ms_latency = 1.0f / video_perf();
 
     last_fps = flerp(last_fps, video_perf(), ms_latency * 4);
-    
-    if (config_get_d(CONFIG_INPUT_EBF))
+
+    if (config_get_d(CONFIG_INPUT_EBF) && game_server_state())
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
         sprintf_s(perf_attr, sizeof (perf_attr),
 #else
         sprintf(perf_attr,
 #endif
-                "FPS: %d (%.3f ms); CBF: %d",
+                "FPS: %d (%.3f ms); EBF: %d",
                 ROUND(last_fps), 1.0f / last_fps, MAX(mainloop_ebf.iter - 1, 0));
     else
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
@@ -490,15 +491,7 @@ void hud_paint(void)
     if (curr_mode() == MODE_NONE) return; /* Cannot render in home room. */
 
     if (speed_timer_length <= 0.0f || config_get_d(CONFIG_SCREEN_ANIMATIONS)) {
-        if (curr_mode() == MODE_CHALLENGE ||
-            curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-         || curr_mode() == MODE_HARDCORE
-#else
-         || curr_mode() == MODE_ROGUE
-#endif
-         || curr_mode() == MODE_DAILY
-            )
+        if (WGCL_GAMEMODE_IS_CHALLENGE)
         {
 #if NB_HAVE_PB_BOTH==1
 #ifdef NDEBUG
@@ -612,7 +605,8 @@ void hud_update(int pulse, float animdt)
     {
         /* FIXME: 155 BPM or faster? */
 
-        t += (animdt * (155.0f / 120.0f));
+        if (animdt < 0.1f)
+            t += (animdt * (155.0f / 120.0f));
     }
 
     /* screen animations */
@@ -711,19 +705,51 @@ void hud_update(int pulse, float animdt)
         }
     }
 
+    if (curr_warningbelowmap())
+        flashing_threshold = 1.0f;
+
     /* Should be use: fabsf(fsinf(t * 2) * V_PI) */
 
 #ifdef NDEBUG
-    if (curr_mode() == MODE_LIGHTNING && pulse)
+    if (curr_mode() == MODE_LIGHTNING && pulse
+#else
+    if (WGCL_GAMEMODE_IS_CHALLENGE && pulse
 #endif
+        && ((clock <= 1000 && clock < last) || curr_warningbelowmap()))
     {
-        /*gui_set_flash_intensity(Lhud_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(Lhud_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
         gui_set_flash_intensity(Rhud_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
         gui_set_flash_intensity(time_id,             fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
         gui_set_flash_intensity(speed_id,            fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
-        gui_set_flash_intensity(speedometer_id,      fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(FSLhud_id,           fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
         gui_set_flash_intensity(lightning_topbar_id, fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
-        gui_set_flash_intensity(xppenalty_id,        fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);*/
+        gui_set_flash_intensity(xppenalty_hud_id,    fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(lvlname_id,          fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(fps_id,              fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+        gui_set_flash_intensity(cam_id,              fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+#if defined(LEVELGROUPS_INCLUDES_CAMPAIGN) && ENABLE_COMPASS==1
+        gui_set_flash_intensity(camcompass_id,       fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+#endif
+        gui_set_flash_intensity(Touch_id,            fabsf(fsinf(t * 2) * V_PI) * flashing_threshold);
+    }
+    else
+    {
+        /* Turn off flashing for every widget */
+
+        gui_set_flash_intensity(Lhud_id, 0.0f);
+        gui_set_flash_intensity(Rhud_id, 0.0f);
+        gui_set_flash_intensity(time_id, 0.0f);
+        gui_set_flash_intensity(speed_id, 0.0f);
+        gui_set_flash_intensity(FSLhud_id, 0.0f);
+        gui_set_flash_intensity(lightning_topbar_id, 0.0f);
+        gui_set_flash_intensity(xppenalty_hud_id, 0.0f);
+        gui_set_flash_intensity(lvlname_id, 0.0f);
+        gui_set_flash_intensity(fps_id, 0.0f);
+        gui_set_flash_intensity(cam_id, 0.0f);
+#if defined(LEVELGROUPS_INCLUDES_CAMPAIGN) && ENABLE_COMPASS==1
+        gui_set_flash_intensity(camcompass_id, 0.0f);
+#endif
+        gui_set_flash_intensity(Touch_id, 0.0f);
     }
 
     /* balls and score + select coin widget */
@@ -805,12 +831,7 @@ void hud_update(int pulse, float animdt)
             }
 
             /* Broadband game mode */
-            if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-             || curr_mode() == MODE_HARDCORE)
-#else
-             || curr_mode() == MODE_ROGUE)
-#endif
+            if (WGCL_GAMEMODE_IS_CHALLENGE)
             {
                 if      (last >= 10) gui_pulse(scor_id, 2.00f);
                 else if (last >=  5) gui_pulse(scor_id, 1.50f);
@@ -834,14 +855,7 @@ void hud_update(int pulse, float animdt)
 #if ENABLE_AFFECT==1
     if (hundred_score != (last = ROUND(gui_value(scor_id)) / 100))
     {
-        if (curr_mode() == MODE_CHALLENGE  ||
-            curr_mode() == MODE_BOOST_RUSH ||
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-            curr_mode() == MODE_HARDCORE
-#else
-            curr_mode() == MODE_ROGUE
-#endif
-            )
+        if (WGCL_GAMEMODE_IS_CHALLENGE)
         {
             if (hundred_score + last)
             {
@@ -884,6 +898,9 @@ void hud_timer(float dt)
     hud_cam_timer(dt);
     hud_speed_timer(dt);
     hud_touch_timer(dt);
+
+    /* Used from: ball/main.c */
+
     //hud_incomecall_timer(dt);
 }
 

@@ -1142,7 +1142,7 @@ int curr_warningbelowmap(void)
     }
 
     return gd.vary.uc && gd.vary.uv && curr_balls() <= 0 ?
-           floor_border + 0.25f > gd.vary.uv[0].p[1] : 0;
+           floor_border > gd.vary.uv[0].p[1] - 1.5f : 0;
 }
 
 int curr_viewangle(void)

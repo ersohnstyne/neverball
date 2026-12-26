@@ -526,13 +526,7 @@ static int level_gui(void)
 
 #ifdef CONFIG_INCLUDES_ACCOUNT
         if ((level_master(curr_level())
-          || curr_mode() == MODE_CHALLENGE
-          || curr_mode() == MODE_DAILY
-          || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          || curr_mode() == MODE_HARDCORE
-#endif
-            ) &&
+          || WGCL_GAMEMODE_IS_CHALLENGE) &&
             server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES))
         {
             char account_coinsattr[MAXSTR], account_gemsattr[MAXSTR];
@@ -790,13 +784,7 @@ static int level_gui(void)
     defined(CONFIG_INCLUDES_ACCOUNT) && defined(ENABLE_POWERUP)
         if (!show_info &&
             ((level_master(curr_level())
-           || curr_mode() == MODE_CHALLENGE
-           || curr_mode() == MODE_DAILY
-           || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-           || curr_mode() == MODE_HARDCORE
-#endif
-             ) &&
+           || WGCL_GAMEMODE_IS_CHALLENGE) &&
              server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES)))
         {
             gui_space(id);
@@ -846,13 +834,7 @@ static int level_enter(struct state *st, struct state *prev, int intent)
 #if defined(ENABLE_POWERUP) && defined(CONFIG_INCLUDES_ACCOUNT)
     if (level_infocard_intro)
         show_info = !((level_master(curr_level())
-                    || curr_mode() == MODE_CHALLENGE
-                    || curr_mode() == MODE_DAILY
-                    || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-                    || curr_mode() == MODE_HARDCORE
-#endif
-                      ) &&
+                    || WGCL_GAMEMODE_IS_CHALLENGE) &&
                      server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES));
 #else
     show_info = 1;
@@ -931,13 +913,7 @@ static void level_paint(int id, float t)
         hud_cam_paint();
 
         if ((level_master(curr_level())
-            || curr_mode() == MODE_CHALLENGE
-            || curr_mode() == MODE_DAILY
-            || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-            || curr_mode() == MODE_HARDCORE
-#endif
-            ) &&
+            || WGCL_GAMEMODE_IS_CHALLENGE) &&
             server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES))
             console_gui_desc_paint();
         else console_gui_list_paint();
@@ -1008,13 +984,7 @@ static int level_keybd(int c, int d)
 
 #if defined(ENABLE_POWERUP) && defined(CONFIG_INCLUDES_ACCOUNT)
             if ((level_master(curr_level())
-              || curr_mode() == MODE_CHALLENGE
-              || curr_mode() == MODE_DAILY
-              || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-              || curr_mode() == MODE_HARDCORE
-#endif
-                ) &&
+              || WGCL_GAMEMODE_IS_CHALLENGE) &&
                 server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES) &&
                 (message && *message))
             {
@@ -1041,14 +1011,7 @@ static int level_buttn(int b, int d)
         {
             int active = gui_active();
 #if defined(ENABLE_POWERUP) && defined(CONFIG_INCLUDES_ACCOUNT)
-            if ((level_master(curr_level())
-              || curr_mode() == MODE_CHALLENGE
-              || curr_mode() == MODE_DAILY
-              || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-              || curr_mode() == MODE_HARDCORE
-#endif
-                ) &&
+            if ((level_master(curr_level()) || WGCL_GAMEMODE_IS_CHALLENGE) &&
                 server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES))
             {
                 if (curr_state() == &st_level)
@@ -1070,14 +1033,7 @@ static int level_buttn(int b, int d)
 #endif
 
 #if defined(ENABLE_POWERUP) && defined(CONFIG_INCLUDES_ACCOUNT)
-            if ((level_master(curr_level())
-              || curr_mode() == MODE_CHALLENGE
-              || curr_mode() == MODE_DAILY
-              || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-              || curr_mode() == MODE_HARDCORE
-#endif
-                ) &&
+            if ((level_master(curr_level()) || WGCL_GAMEMODE_IS_CHALLENGE) &&
                 server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES) &&
                 (message && *message))
             {
@@ -1109,14 +1065,7 @@ static int level_click(int b, int d)
     else if (b == SDL_BUTTON_LEFT && d == 0)
     {
 #if defined(ENABLE_POWERUP) && defined(CONFIG_INCLUDES_ACCOUNT)
-        if ((level_master(curr_level())
-          || curr_mode() == MODE_CHALLENGE
-          || curr_mode() == MODE_DAILY
-          || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          || curr_mode() == MODE_HARDCORE
-#endif
-            ) &&
+        if ((level_master(curr_level()) || WGCL_GAMEMODE_IS_CHALLENGE) &&
             server_policy_get_d(SERVER_POLICY_SHOP_ENABLED_CONSUMABLES))
         {
             if (curr_state() == &st_level)
@@ -1601,21 +1550,19 @@ int goto_exit(void)
 
 int goto_abandon(void)
 {
+    if (!progress_dead())
+    {
 #if NB_HAVE_PB_BOTH==1
-    if ((curr_mode() == MODE_CHALLENGE ||
-         curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-      || curr_mode() == MODE_HARDCORE
-#endif
-        )
+        if (WGCL_GAMEMODE_IS_CHALLENGE
 /*#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     && !campaign_used()
+         && !campaign_used()
 #endif*/
-        )
+            )
 #else
-    if (curr_mode() == MODE_CHALLENGE)
+        if (WGCL_GAMEMODE_IS_CHALLENGE)
 #endif
-        return goto_state(&st_abandon);
+            return goto_state(&st_abandon);
+    }
 
     if (curr_status() == GAME_NONE)
         progress_stat(GAME_NONE);
@@ -1832,13 +1779,9 @@ static int abandon_enter(struct state *st, struct state *prev, int intent)
     abandon_back = prev;
 
     /* Cannot pause the game in home room. */
-    if (curr_mode() != MODE_NONE &&
-        curr_mode() != MODE_CHALLENGE &&
-        curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     && curr_mode() != MODE_HARDCORE
-#endif
-        ) audio_music_fade_out(1.0f);
+    if (!WGCL_GAMEMODE_IS_CHALLENGE)
+        audio_music_fade_out(1.0f);
+
     return transition_slide(abandon_gui(), 1, intent);
 }
 

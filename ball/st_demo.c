@@ -1621,14 +1621,7 @@ static int demo_play_enter(struct state *st, struct state *prev, int intent)
         hud_show(0.0f);
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
         EM_ASM({ Neverball.WGCLshowGameHUD(); });
-        if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-        || curr_mode() == MODE_HARDCORE
-#else
-        || curr_mode() == MODE_ROGUE
-#endif
-        || curr_mode() == MODE_DAILY
-        ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
+        if (WGCL_GAMEMODE_IS_CHALLENGE) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
 
         return 0;
@@ -1763,14 +1756,7 @@ static void demo_play_timer(int id, float dt)
 
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
     EM_ASM({ Neverball.WGCLshowGameHUD(); });
-    if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     || curr_mode() == MODE_HARDCORE
-#else
-     || curr_mode() == MODE_ROGUE
-#endif
-     || curr_mode() == MODE_DAILY
-        ) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
+    if (WGCL_GAMEMODE_IS_CHALLENGE) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
 
     if (demo_timer_down && !demo_timer_upward && curr_status() == GAME_NONE &&
@@ -2117,7 +2103,8 @@ static void demo_end_timer(int id, float dt)
     gui_timer(id, dt);
     hud_timer(dt);
 
-    hud_update(config_get_d(CONFIG_SCREEN_ANIMATIONS), dt);
+    if (!config_get_d(CONFIG_SCREEN_ANIMATIONS))
+        hud_update(0, 0.0f);
 }
 
 static int demo_end_keybd(int c, int d)

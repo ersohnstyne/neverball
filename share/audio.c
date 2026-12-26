@@ -173,7 +173,7 @@ static char          voices_music_filename_expected[256];
 /* Normal BGM */
 static char         *voices_music_filename = NULL;
 /* Normal BGM */
-static int           voices_music_loop = 0;
+static int           voices_music_loop = 1;
 /* Normal BGM */
 static float         voices_music_amp = 0.0f;
 /* Normal BGM */
@@ -602,6 +602,9 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
     if (voices_music_intensedanger)
     {
+        if (voices_music_intensedanger_loop)
+            voices_music_intensedanger->loop = voices_music_intensedanger_loop;
+
         if (voices_music_intensedanger->play && voices_music_intensedanger->damp > 0 &&
             (!voices_music ? 1 : voices_music->damp < 0))
             /* Wait for main background music. */;
@@ -739,6 +742,9 @@ static void audio_step(void *data, Uint8 *stream, int length)
 
     if (voices_music)
     {
+        if (voices_music_loop)
+            voices_music->loop = voices_music_loop;
+
         if (voices_music->play &&
             voice_step(voices_music, music_vol * incomecall_amp, stream, length))
         {
@@ -1410,8 +1416,8 @@ void audio_music_stop(void)
             voices_music = NULL;
         }
 
-        voices_music_intensedanger_loop = 0;
-        voices_music_loop = 0;
+        //voices_music_intensedanger_loop = 0;
+        //voices_music_loop = 0;
 
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
@@ -1608,6 +1614,7 @@ void audio_music_fade_to(float t, const char *filename, int loop)
 #endif
         if (voices_music) voice_free(voices_music);
         voices_music = audio_music_play(filename, loop);
+        voices_music_loop = loop;
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
 #endif
@@ -1692,6 +1699,7 @@ void audio_music_intensedanger_fade_to(float t, const char *filename, int loop)
 #endif
         if (voices_music_intensedanger) voice_free(voices_music_intensedanger);
         voices_music_intensedanger = audio_music_play(filename, loop);
+        voices_music_intensedanger_loop = loop;
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
 #endif
@@ -1741,6 +1749,7 @@ void audio_music_enq(const char *filename, int loop)
 #endif
         if (voices_music) voice_free(voices_music);
         voices_music = audio_music_play(filename, loop);
+        voices_music_loop = loop;
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
 #endif
@@ -1792,6 +1801,7 @@ void audio_music_enq_multi(const char *filename_normal, const char *filename_int
 #endif
         if (voices_music_intensedanger) voice_free(voices_music_intensedanger);
         voices_music_intensedanger = audio_music_play(filename_intense, loop);
+        voices_music_intensedanger_loop = loop;
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
 #endif

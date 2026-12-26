@@ -402,12 +402,7 @@ static int goal_gui(void)
 
             gui_space(id);
 
-            if (curr_mode() == MODE_CHALLENGE || curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-             || curr_mode() == MODE_HARDCORE
-#endif
-             || curr_mode() == MODE_DAILY
-                )
+            if (WGCL_GAMEMODE_IS_CHALLENGE)
             {
                 int coins = (!resume || (!resume_locked && goal_intro_animation_phase == 2)) ? curr_coins() : 0,
                     score = (!resume || (!resume_locked && goal_intro_animation_phase == 2)) ? curr_score() - coins : curr_score(),
@@ -746,13 +741,7 @@ static int goal_enter(struct state *st, struct state *prev, int intent)
     if (prev == &st_name)
         progress_rename(0);
 
-    if (curr_mode() != MODE_CHALLENGE &&
-        curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-     && curr_mode() != MODE_HARDCORE
-#endif
-     && curr_mode() != MODE_DAILY
-        )
+    if (!WGCL_GAMEMODE_IS_CHALLENGE)
         audio_music_fade_out(2.0f);
 
     video_clr_grab();
@@ -789,13 +778,7 @@ static int goal_enter(struct state *st, struct state *prev, int intent)
         }
 
 #ifdef MAPC_INCLUDES_CHKP
-        if ((curr_mode() == MODE_CHALLENGE ||
-             curr_mode() == MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          || curr_mode() == MODE_HARDCORE
-#endif
-          || curr_mode() == MODE_DAILY
-            ) && goal_intro_animation_phase == 1)
+        if (WGCL_GAMEMODE_IS_CHALLENGE && goal_intro_animation_phase == 1)
         {
             challenge_has_active_chkp = last_active;
             checkpoints_stop();
@@ -1043,9 +1026,7 @@ static void goal_timer(int id, float dt)
     }
 
     if (challenge_caught_extra && config_get_d(CONFIG_NOTIFICATION_REWARD) &&
-        (curr_mode() == MODE_CHALLENGE  ||
-         curr_mode() == MODE_BOOST_RUSH ||
-         curr_mode() == MODE_DAILY))
+        WGCL_GAMEMODE_IS_CHALLENGE)
         goto_state(&st_goal_extraballs);
 
 #ifdef CONFIG_INCLUDES_ACCOUNT

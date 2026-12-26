@@ -357,14 +357,7 @@ static void game_draw_chnk_chkps(struct s_rend *rend,
     if (base->vc > 0 && base->vv) Y = base->vv[0].p[1];
 
     if (!base->uv || base->uv[0].p[1] < Y ||
-            !(curr_balls() > 0 || (curr_mode() != MODE_CHALLENGE
-#if NB_HAVE_PB_BOTH==1
-          && curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          && curr_mode() != MODE_HARDCORE
-#endif
-#endif
-            ))) return;
+        !(curr_balls() > 0 || !WGCL_GAMEMODE_IS_CHALLENGE)) return;
 
     for (int i = 0; i < base->cc; i++)
     {
@@ -615,14 +608,7 @@ static void game_draw_beams(struct s_rend *rend, const struct game_draw *gd)
     if (gd->chkp_e)
         for (i = 0; i < base->cc; i++)
             if (base->cv[i].p[1] >= Y &&
-            (curr_balls() > 0 || (curr_mode() != MODE_CHALLENGE
-#if NB_HAVE_PB_BOTH==1
-          && curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          && curr_mode() != MODE_HARDCORE
-#endif
-#endif
-            )))
+                (curr_balls() > 0 || !WGCL_GAMEMODE_IS_CHALLENGE))
             {
                 sol_entity_p(beam_p, vary, vary->cv[i].mi, vary->cv[i].mj);
                 sol_entity_e(beam_e, vary, vary->cv[i].mi, vary->cv[i].mj);
@@ -758,14 +744,7 @@ static void game_draw_chkps(struct s_rend *rend,
     for (i = 0; i < base->cc; i++)
     {
         if (base->cv[i].p[1] >= Y &&
-            (curr_balls() > 0 || (curr_mode() != MODE_CHALLENGE
-#if NB_HAVE_PB_BOTH==1
-          && curr_mode() != MODE_BOOST_RUSH
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-          && curr_mode() != MODE_HARDCORE
-#endif
-#endif
-            )))
+            (curr_balls() > 0 || !WGCL_GAMEMODE_IS_CHALLENGE))
         {
             sol_entity_p(chkp_p, vary, vary->cv[i].mi, vary->cv[i].mj);
             sol_entity_e(chkp_e, vary, vary->cv[i].mi, vary->cv[i].mj);

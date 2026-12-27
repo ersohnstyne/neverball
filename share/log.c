@@ -212,7 +212,6 @@ void log_init(const char *name, const char *path)
         {
             /* Printed on first message. */
 
-<<<<<<< HEAD
             const char *curr_date = date_to_str(time(NULL), NULL);
 
             int date_dd = 1, date_mm = 1, date_yyyy = 1900,
@@ -247,11 +246,6 @@ void log_init(const char *name, const char *path)
 #endif
                         "%s", name);
             }
-=======
-            sprintf(log_header, "%s - %s",
-                    date_to_str(time(NULL), NULL),
-                    name);
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
         }
         else
         {

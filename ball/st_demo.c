@@ -69,7 +69,6 @@ typedef SDLKey SDL_Keycode;
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 static int switchball_useable(void)
 {
     const SDL_Keycode k_auto = config_get_d(CONFIG_KEY_CAMERA_TOGGLE);
@@ -78,10 +77,6 @@ static int switchball_useable(void)
     const SDL_Keycode k_cam3 = config_get_d(CONFIG_KEY_CAMERA_3);
     const SDL_Keycode k_caml = config_get_d(CONFIG_KEY_CAMERA_L);
     const SDL_Keycode k_camr = config_get_d(CONFIG_KEY_CAMERA_R);
-=======
-#define DEMO_STEP 10
-#define DEMO_DATE_FORMAT _("%b %d %Y, %I:%M:%S %p")
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
     SDL_Keycode k_arrowkey[4] = {
         config_get_d(CONFIG_KEY_FORWARD),
@@ -265,21 +260,8 @@ static int demo_action(int tok, int val)
             return exit_state(&st_demo);
             break;
 
-<<<<<<< HEAD
         case GUI_NEXT:
             first = MIN(first + DEMO_STEP, total - 1);
-=======
-    case DEMO_SELECT:
-        demo_select(val);
-        break;
-
-    case DEMO_ORDER_BY:
-        config_tgl_d(CONFIG_REPLAY_ORDER_BY);
-        demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
-        first = 0;
-        goto_state(&st_demo);
-        break;
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
             return goto_state(&st_demo);
             break;
@@ -469,13 +451,9 @@ static struct thumb
 {
     int item;
     int row_id;
-<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1
     int dot_id;
 #endif
-=======
-    // int dot_id;
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
     int name_id;
     int time_id;
 } thumbs[DEMO_STEP];
@@ -506,15 +484,10 @@ static int gui_demo_list(int id)
             {
                 if ((kd = gui_hstack(jd)))
                 {
-<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1
                     row->dot_id = gui_label(kd, GUI_CROSS, GUI_SM2,
                                             gui_red, gui_red);
 #endif
-=======
-                    // row->dot_id = gui_label(kd, GUI_CROSS, GUI_SM2,
-                    //                         gui_red, gui_red);
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
                     row->time_id = gui_clock(kd, 35000, GUI_SM2);
 
@@ -541,13 +514,9 @@ static int gui_demo_list(int id)
                 gui_label(jd, " ", GUI_SML, 0, 0);
 
                 row->row_id  = 0;
-<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1
                 row->dot_id  = 0;
 #endif
-=======
-                // row->dot_id  = 0;
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
                 row->name_id = 0;
                 row->time_id = 0;
             }
@@ -593,11 +562,7 @@ static int gui_demo_details(int id)
             }
 
             if ((date_id = gui_label(kd, date_to_str(time(NULL), DEMO_DATE_FORMAT),
-<<<<<<< HEAD
                                      GUI_SM2, gui_wht, gui_wht)))
-=======
-                                     GUI_TNY, gui_wht, gui_wht)))
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
             {
                 gui_set_trunc(date_id, TRUNC_TAIL);
                 gui_set_align(date_id, ALIGN_LEFT);
@@ -607,11 +572,7 @@ static int gui_demo_details(int id)
             {
                 if ((md = gui_hstack(ld)))
                 {
-<<<<<<< HEAD
                     coin_id = gui_label(md, "XXXXXX", GUI_SM2, GUI_COLOR_DEFAULT);
-=======
-                    coin_id = gui_count(md, 123, GUI_SM2);
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
                     nd = gui_label(md, _("Coins"), GUI_SM2, 0, 0);
                     gui_set_fill(nd);
@@ -698,7 +659,6 @@ static void gui_demo_list_update(void)
 
         if (demo)
         {
-<<<<<<< HEAD
             switch (demo->status)
             {
                 case GAME_GOAL: set_max_game_stat(1); break;
@@ -723,19 +683,6 @@ static void gui_demo_list_update(void)
 #endif
         }
         else gui_set_clock(thumbs[i].time_id, -1);
-=======
-            // const GLubyte *c = (demo->status == GAME_GOAL) ? gui_grn : gui_red;
-            // const char *dot = (demo->status == GAME_GOAL) ? GUI_CHECKMARK : GUI_CROSS;
-
-            gui_set_clock(thumbs[i].time_id, demo->timer);
-            // gui_set_color(thumbs[i].dot_id, c, c);
-            // gui_set_label(thumbs[i].dot_id, dot);
-        }
-        else
-        {
-            gui_set_clock(thumbs[i].time_id, -1);
-        }
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
     }
 }
 
@@ -782,7 +729,6 @@ static void gui_demo_details_update(int i)
 
     stat_limit_busy = 1;
 
-<<<<<<< HEAD
     switch (d->status)
     {
         case GAME_GOAL: set_max_game_stat(1); break;
@@ -842,25 +788,6 @@ static void gui_demo_details_update(int i)
     gui_set_label(name_id, d->name);
     gui_set_color(name_id, GUI_COLOR_DEFAULT);
     gui_set_label(date_id, date_to_str(d->date, DEMO_DATE_FORMAT));
-=======
-    if (!d)
-    {
-        gui_set_image(shot_id, NULL);
-        gui_set_label(name_id, _("INVALID REPLAY DATA"));
-        gui_set_color(name_id, gui_red, gui_red);
-        gui_set_label(date_id, "");
-        gui_set_label(player_id, "");
-        gui_set_label(status_id, "");
-        gui_set_count(coin_id, -1);
-        gui_set_clock(time_id, -1);
-        return;
-    }
-
-    gui_set_image(shot_id,   d->shot);
-    gui_set_label(name_id, d->name);
-    gui_set_color(name_id, gui_yel, gui_wht);
-    gui_set_label(date_id,   date_to_str(d->date, DEMO_DATE_FORMAT));
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
     gui_set_label(player_id, d->player);
 
     const GLubyte *c = d->status == GAME_GOAL ? gui_grn : gui_red;
@@ -1140,7 +1067,6 @@ static int demo_gui(void)
         {
             if ((jd = gui_hstack(id)))
             {
-<<<<<<< HEAD
                 if (total != availibility)
                 {
                     char availibility_header_monitor[MAXSTR];
@@ -1168,9 +1094,6 @@ static int demo_gui(void)
                 }
                 else gui_label(jd, _("Select Replay"), GUI_SML, 0, 0);
 
-=======
-                gui_label(jd, _("Select Replay"), GUI_SML, 0, 0);
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
                 gui_filler(jd);
                 gui_space(jd);
 
@@ -1201,15 +1124,11 @@ static int demo_gui(void)
             gui_layout(id, 0, 0);
 
             gui_demo_list_update();
-<<<<<<< HEAD
 
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
             if (current_platform != PLATFORM_PC || console_gui_shown())
 #endif
                 demo_select(first);
-=======
-            demo_select(first);
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
         }
     }
     else if (total && !availibility)
@@ -1256,11 +1175,6 @@ static int demo_gui(void)
         }
     }
     else return exit_state(config_ball() ? &st_ball_title : (config_putt() ? &st_putt_title : NULL));
-
-    int active = gui_active();
-
-    if (gui_token(active) == DEMO_SELECT)
-        gui_demo_details_update(gui_value(active));
 
     int active = gui_active();
 
@@ -2595,15 +2509,9 @@ struct state st_demo_restricted = {
     demo_restricted_enter,
     demo_restricted_leave,
     shared_paint,
-<<<<<<< HEAD
     demo_restricted_timer,
     shared_point,
     shared_stick,
-=======
-    demo_timer,
-    demo_point,
-    demo_stick,
->>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
     shared_angle,
     shared_click_basic,
     demo_restricted_keybd,

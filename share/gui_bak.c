@@ -902,6 +902,7 @@ static int gui_widget(int pd, int type)
             widget[id].pulse_scale = 1.0f;
             widget[id].bg_flashing = 0.0f;
             widget[id].trunc       = TRUNC_NONE;
+            widget[id].align       = ALIGN_CENTER;
             widget[id].text_w      = 0;
             widget[id].text_h      = 0;
 

@@ -384,21 +384,34 @@ static void draw_rect(int id)
 
 static void draw_text(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
+    glBindTexture_(GL_TEXTURE_2D, widget[id].image);
+    glColor4ub_(GUI_COLOR4UB);
+
     glDrawArrays(GL_TRIANGLE_STRIP, id * WIDGET_VERT + RECT_VERT, TEXT_VERT);
 }
 
 static void draw_digit(int id)
 {
-    glBindTexture_(GL_TEXTURE_2D, widget[id].image);
+    FUNC_VOID_CHECK_LIMITS(id);
 
     draw_enable_texcoord(id);
     draw_enable_vertex(id);
+
+    glBindTexture_(GL_TEXTURE_2D, widget[id].image);
+    glColor4ub_(GUI_COLOR4UB);
 
     glDrawArrays(GL_TRIANGLE_STRIP, 0, TEXT_VERT);
 }
 
 static void draw_image(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
+    glBindTexture_(GL_TEXTURE_2D, widget[id].image);
+    glColor4ub_(GUI_COLOR4UB);
+
     glDrawArrays(GL_TRIANGLE_STRIP, id * WIDGET_VERT + RECT_VERT, TEXT_VERT);
 }
 
@@ -598,6 +611,8 @@ static void gui_geom_image(int id, int x, int y, int w, int h, int f)
 
 static void gui_geom_widget(int id, int flags)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd;
 
     int w = widget[id].w;
@@ -1183,6 +1198,9 @@ void gui_set_image(int id, const char *file)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
+    if (widget[id].type != GUI_IMAGE) return;
 
     glDeleteTextures(1, &widget[id].image);
     gui_img_used = 1;
@@ -1192,12 +1210,13 @@ void gui_set_image(int id, const char *file)
 
 void gui_set_label(int id, const char *text)
 {
-    if (id == cursor_id) return;
+    FUNC_VOID_CHECK_LIMITS(id);
 
-    if (id < 0 || id > WIDGET_MAX) {
-        log_errorf("Widget index out of bounds!: %d\n", id);
-        return;
-    }
+    if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
+    if (widget[id].type != GUI_LABEL &&
+        widget[id].type != GUI_BUTTON) return;
 
     if (widget[id].text && strcmp(widget[id].text, text) == 0 &&
         widget[id].image != 0)
@@ -1260,6 +1279,9 @@ void gui_set_count(int id, int value)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
+    if (widget[id].type != GUI_COUNT) return;
 
     widget[id].value = value;
 }
@@ -1269,6 +1291,9 @@ void gui_set_clock(int id, int value)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
+    if (widget[id].type != GUI_CLOCK) return;
 
     widget[id].value = value;
 }
@@ -1279,6 +1304,9 @@ void gui_set_color(int id, const GLubyte *c0,
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE ||
+        widget[id].type == GUI_IMAGE) return;
 
     if (id)
     {
@@ -1310,6 +1338,8 @@ void gui_set_multi(int id, const char *text)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     const char *p;
 
@@ -1354,6 +1384,10 @@ void gui_set_trunc(int id, enum trunc trunc)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
+    if (widget[id].type != GUI_LABEL &&
+        widget[id].type != GUI_BUTTON) return;
 
     widget[id].trunc = trunc;
 }
@@ -1363,6 +1397,8 @@ void gui_set_font(int id, const char *path)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     widget[id].font = gui_font_load(path);
 }
@@ -1372,6 +1408,7 @@ void gui_set_fill(int id)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE) return;
 
     widget[id].flags |= GUI_FILL;
 }
@@ -1397,6 +1434,8 @@ void gui_set_hilite(int id, int hilite)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     if (hilite)
         widget[id].flags |= GUI_HILITE;
@@ -1409,6 +1448,8 @@ void gui_set_rect(int id, int rect)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     widget[id].rect   = rect;
     widget[id].flags |= GUI_RECT;
@@ -1431,6 +1472,8 @@ void gui_set_clip(int id)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id || widget[id].flags & GUI_CLIP) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     widget[id].flags |= GUI_CLIP;
 }
@@ -1440,6 +1483,7 @@ void gui_clr_clip(int id)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id || !(widget[id].flags & GUI_CLIP)) return;
+    if (widget[id].type == GUI_FREE) return;
 
     int jd;
 
@@ -1459,6 +1503,8 @@ void gui_set_hidden(int id, int hidden)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     if (id)
         widget[id].hidden = hidden ? 1u : 0;
@@ -1466,8 +1512,14 @@ void gui_set_hidden(int id, int hidden)
 
 void gui_set_align(int id, enum align align)
 {
-    if (id > 0 && id < WIDGET_MAX)
-        widget[id].align = align;
+    FUNC_VOID_CHECK_LIMITS(id);
+
+    if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE ||
+        widget[id].type == GUI_IMAGE) return;
+
+    widget[id].align = align;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1878,6 +1930,8 @@ static void gui_widget_up(int id);
 
 static void gui_harray_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, c = 0;
 
     /* Find the widest child width and the highest child height. */
@@ -1901,6 +1955,8 @@ static void gui_harray_up(int id)
 
 static void gui_varray_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, c = 0;
 
     /* Find the widest child width and the highest child height. */
@@ -1924,6 +1980,8 @@ static void gui_varray_up(int id)
 
 static void gui_hstack_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd;
 
     /* Find the highest child height.  Sum the child widths. */
@@ -1941,6 +1999,8 @@ static void gui_hstack_up(int id)
 
 static void gui_vstack_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd;
 
     /* Find the widest child width.  Sum the child heights. */
@@ -1958,6 +2018,8 @@ static void gui_vstack_up(int id)
 
 static void gui_button_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (widget[id].w < widget[id].h && widget[id].w > 0)
         widget[id].w = widget[id].h;
 
@@ -1978,6 +2040,8 @@ static void gui_button_up(int id)
 
 static void gui_widget_up(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (id)
         switch (widget[id].type)
         {
@@ -2001,6 +2065,8 @@ static void gui_widget_dn(int id, int x, int y, int w, int h);
 
 static void gui_harray_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, i = 0, c = 0;
 
     widget[id].x = x;
@@ -2026,6 +2092,8 @@ static void gui_harray_dn(int id, int x, int y, int w, int h)
 
 static void gui_varray_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, i = 0, c = 0;
 
     widget[id].x = x;
@@ -2051,6 +2119,8 @@ static void gui_varray_dn(int id, int x, int y, int w, int h)
 
 static void gui_hstack_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, jx = x, jw = 0, dw = 0, c = 0;
 
     widget[id].x = x;
@@ -2093,6 +2163,8 @@ static void gui_hstack_dn(int id, int x, int y, int w, int h)
 
 static void gui_vstack_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, jy = y, jh = 0, c = 0;
 
     widget[id].x = x;
@@ -2131,6 +2203,8 @@ static void gui_vstack_dn(int id, int x, int y, int w, int h)
 
 static void gui_filler_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     /* Filler expands to whatever size it is given. */
 
     widget[id].x = x;
@@ -2141,6 +2215,8 @@ static void gui_filler_dn(int id, int x, int y, int w, int h)
 
 static void gui_button_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     widget[id].x = x;
     widget[id].y = y;
     widget[id].w = w;
@@ -2149,6 +2225,8 @@ static void gui_button_dn(int id, int x, int y, int w, int h)
 
 static void gui_widget_dn(int id, int x, int y, int w, int h)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (id)
         switch (widget[id].type)
         {
@@ -2270,6 +2348,8 @@ void gui_set_slide(int id, int flags, float delay, float t, float stagger)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     if (id)
     {
@@ -2306,6 +2386,8 @@ void gui_slide(int id, int flags, float delay, float t, float stagger)
 
 static void gui_render_text(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd;
 
     if (widget[id].type != GUI_FREE && widget[id].text)
@@ -2324,6 +2406,8 @@ static void gui_render_text(int id)
 
 void gui_layout(int id, int xd, int yd)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int x, y;
 
     int w, W = video.device_w;
@@ -2553,6 +2637,8 @@ static void gui_paint_hmdexperience_pop(void)
 
 static void gui_paint_rect(int id, int st, int flags)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int jd, i = 0;
 
     if (widget[id].hidden)
@@ -2614,6 +2700,8 @@ static void gui_paint_array_pulse(int id, float cx, float cy, float ck)
 
 static void gui_paint_array(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     glPushMatrix();
     {
         GLfloat cx = widget[id].x + widget[id].w / 2.0f + widget[id].offset_x;
@@ -2651,6 +2739,8 @@ static void gui_paint_array(int id)
 
 static void gui_paint_image(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (widget[id].hidden)
         return;
 
@@ -2670,9 +2760,6 @@ static void gui_paint_image(int id)
 
         if (GUI_CONFIG_HWACCEL_DECISION)
             glTranslatef(0, 0, (widget[id].pulse_scale - 1.0f) * (video.device_h / 2.0f));
-
-        glBindTexture_(GL_TEXTURE_2D, widget[id].image);
-        glColor4ub_(GUI_COLOR4UB);
 
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__) && \
@@ -2730,6 +2817,8 @@ static int gui_align_x(int id, int content_w)
 
 static void gui_paint_count(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (widget[id].hidden)
         return;
 
@@ -2798,6 +2887,8 @@ static void gui_paint_count(int id)
 
 static void gui_paint_clock(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (widget[id].hidden)
         return;
 
@@ -2825,7 +2916,7 @@ static void gui_paint_clock(int id)
     GLfloat dx_large = (GLfloat) widget[digit_id[i][0]].text_w;
     GLfloat dx_small = (GLfloat) widget[digit_id[i][0]].text_w * 0.75f;
 
-    int content_w = widget[digit_id[i][0]].text_w * (mt > 0 ? 11 : 9) / 2;
+    int content_w = widget[digit_id[i][0]].text_w * (ht > 0 ? 17 : (ho > 0 ? 15 : (mt > 0 ? 11 : 9))) / 2;
 
     int px = gui_align_x(id, content_w);
     int py = widget[id].h / 2;
@@ -2919,6 +3010,8 @@ static void gui_paint_clock(int id)
 
 static void gui_paint_label(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     int px, py;
 
     /* Short-circuit empty labels. */
@@ -2945,9 +3038,6 @@ static void gui_paint_label(int id)
 
         if (GUI_CONFIG_HWACCEL_DECISION)
             glTranslatef(0, 0, (widget[id].pulse_scale - 1.0f) * (video.device_h / 2.0f));
-
-        glBindTexture_(GL_TEXTURE_2D, widget[id].image);
-        glColor4ub_(GUI_COLOR4UB);
 
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__) && \
@@ -2977,24 +3067,28 @@ static void gui_paint_label(int id)
 
 static void gui_paint_text(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     if (widget[id].hidden || (widget[id].alpha_slide * widget[id].alpha) < .5f)
         return;
 
-    switch (widget[id].type)
-    {
-        case GUI_SPACE:  break;
-        case GUI_FILLER: break;
+    if (widget[id].type == GUI_SPACE ||
+        widget[id].type == GUI_FILLER)
+        return;
 
-        /* Should not include same methods, but THIS! */
-        case GUI_HARRAY:
-        case GUI_VARRAY:
-        case GUI_HSTACK:
-        case GUI_VSTACK:
-        case GUI_ROOT:   gui_paint_array(id); break;
-        case GUI_IMAGE:  gui_paint_image(id); break;
-        case GUI_COUNT:  gui_paint_count(id); break;
-        case GUI_CLOCK:  gui_paint_clock(id); break;
-        default:         gui_paint_label(id); break;
+    if (widget[id].type == GUI_HARRAY ||
+        widget[id].type == GUI_VARRAY ||
+        widget[id].type == GUI_HSTACK ||
+        widget[id].type == GUI_VSTACK ||
+        widget[id].type == GUI_ROOT)
+        gui_paint_array(id);
+
+    else switch (widget[id].type)
+    {
+        case GUI_IMAGE: gui_paint_image(id); break;
+        case GUI_COUNT: gui_paint_count(id); break;
+        case GUI_CLOCK: gui_paint_clock(id); break;
+        default:        gui_paint_label(id); break;
     }
 }
 
@@ -3207,6 +3301,8 @@ void gui_set_flash_intensity(int id, float intensity)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     if (id) {
         gui_set_flash_intensity(widget[id].cdr, intensity);
@@ -3220,6 +3316,8 @@ void gui_set_alpha(int id, float alpha, int direction)
     FUNC_VOID_CHECK_LIMITS(id);
 
     if (id == cursor_id) return;
+    if (widget[id].type == GUI_FREE ||
+        widget[id].type == GUI_SPACE) return;
 
     if (id)
     {
@@ -3400,6 +3498,8 @@ void gui_timer(int id, float dt)
 
 int gui_point(int id, int x, int y)
 {
+    FUNC_INT_CHECK_LIMITS(id);
+
     gui_cursor_shown_gamepad = 1;
 
     static int x_cache = 0;
@@ -3749,6 +3849,8 @@ static int gui_wrap_D(int id, int dd)
 
 int gui_stick(int id, int a, float v, int bump)
 {
+    FUNC_INT_CHECK_LIMITS(id);
+
     int jd = 0;
 
     if (!bump) return 0;
@@ -3847,12 +3949,12 @@ int gui_navig_full(int id, int total, int first, int step, int back_disabled)
             if (current_platform == PLATFORM_PC && !console_gui_shown())
 #endif
             {
-#ifdef SWITCHBALL_GUI
-                gui_maybe_img(jd, "gui/navig/arrow_right_disabled.png", "gui/navig/arrow_right.png", GUI_NEXT, GUI_NONE, next);
-#else
+//#ifdef SWITCHBALL_GUI
+                //gui_maybe_img(jd, "gui/navig/arrow_right_disabled.png", "gui/navig/arrow_right.png", GUI_NEXT, GUI_NONE, next);
+//#else
                 const int icn_id = gui_maybe(jd, GUI_TRIANGLE_RIGHT, GUI_NEXT, GUI_NONE, next);
                 gui_set_font(icn_id, "ttf/DejaVuSans-Bold.ttf");
-#endif
+//#endif
             }
 
             if ((kd = gui_label(jd, "99999/99999", GUI_SM2, gui_wht, gui_wht)))
@@ -3870,12 +3972,12 @@ int gui_navig_full(int id, int total, int first, int step, int back_disabled)
             if (current_platform == PLATFORM_PC && !console_gui_shown())
 #endif
             {
-#ifdef SWITCHBALL_GUI
-                gui_maybe_img(jd, "gui/navig/arrow_left_disabled.png", "gui/navig/arrow_left.png", GUI_PREV, GUI_NONE, prev);
-#else
+//#ifdef SWITCHBALL_GUI
+                //gui_maybe_img(jd, "gui/navig/arrow_left_disabled.png", "gui/navig/arrow_left.png", GUI_PREV, GUI_NONE, prev);
+//#else
                 const int icn_id = gui_maybe(jd, GUI_TRIANGLE_LEFT, GUI_PREV, GUI_NONE, prev);
                 gui_set_font(icn_id, "ttf/DejaVuSans-Bold.ttf");
-#endif
+//#endif
             }
         }
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)

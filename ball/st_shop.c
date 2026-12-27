@@ -1749,6 +1749,9 @@ static int shop_buy_action(int tok, int val)
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
                         console_gui_init();
 #endif
+#if ENABLE_DUALDISPLAY==1
+                        game_dualdisplay_gui_init();
+#endif
                     }
                     else return 1;
                     break;

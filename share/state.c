@@ -194,12 +194,14 @@ int goto_state_full_intent(struct state *st,
     {
         if (state->fade != NULL) state->fade(1.0f);
 
-        gui_set_alpha(state->gui_id, 1.0f, fromdirection);
+        if (state->gui_id) gui_set_alpha(state->gui_id, 1.0f, fromdirection);
     }
 
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
-    console_gui_set_alpha(1.0f);
-    console_gui_slide(GUI_S | GUI_EASE_BACK | GUI_BACKWARD);
+    if (state && state->gui_id) {
+        console_gui_set_alpha(1.0f);
+        console_gui_slide(GUI_S | GUI_EASE_BACK | GUI_BACKWARD);
+    }
 #endif
 
 #if NB_HAVE_PB_BOTH==1
@@ -230,12 +232,14 @@ int goto_state_full_intent(struct state *st,
     {
         if (state->fade != NULL) state->fade(1.0f);
 
-        gui_set_alpha(state->gui_id, 1.0f, todirection);
+        if (state->gui_id) gui_set_alpha(state->gui_id, 1.0f, todirection);
     }
 
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
-    console_gui_set_alpha(1.0f);
-    console_gui_slide(GUI_S | GUI_EASE_BACK);
+    if (state && state->gui_id) {
+        console_gui_set_alpha(1.0f);
+        console_gui_slide(GUI_S | GUI_EASE_BACK);
+    }
 #endif
 
     anim_done  = 1;

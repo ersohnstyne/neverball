@@ -288,7 +288,7 @@ time_t make_time_from_utc(struct tm *tm)
 
 const char *date_to_str(time_t i, const char *fmt)
 {
-    static char str[MAXSTR];
+    char str[MAXSTR];
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
     struct tm output_tm;

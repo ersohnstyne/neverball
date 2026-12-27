@@ -679,7 +679,7 @@ static void audio_step(void *data, Uint8 *stream, int length)
             voice_free(voices_music_intensedanger);
 #endif
 
-            if (voices_queue_intensedanger && voices_music_intensedanger->transition_ready)
+            if (voices_queue_intensedanger)
             {
                 if (voices_queue_intensedanger->name)
                     SAFECPY(voices_music_intensedanger_filename_expected, voices_queue_intensedanger->name);
@@ -816,7 +816,7 @@ static void audio_step(void *data, Uint8 *stream, int length)
             voice_free(voices_music);
 #endif
 
-            if (voices_queue && voices_music->transition_ready)
+            if (voices_queue)
             {
                 if (voices_queue->name)
                     SAFECPY(voices_music_filename_expected, voices_queue->name);

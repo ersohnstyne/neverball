@@ -286,20 +286,16 @@ time_t make_time_from_utc(struct tm *tm)
     return mktime(&local);
 }
 
-const char *date_to_str(time_t i)
+const char *date_to_str(time_t i, const char *fmt)
 {
-    char str[sizeof ("dd.mm.YYYY HH:MM:SS")];
-
-#if _WIN32 && _MSC_VER
-    static_assert(sizeof ("dd.mm.YYYY HH:MM:SS") == sizeof (str), "Mismatched buffer size!");
-#endif
+    static char str[MAXSTR];
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
     struct tm output_tm;
     localtime_s(&output_tm, &i);
-    strftime   (str, sizeof (str), "%d.%m.%Y %H:%M:%S", &output_tm);
+    strftime   (str, sizeof (str), fmt && *fmt ? fmt : "%d.%m.%Y %H:%M:%S", &output_tm);
 #else
-    strftime(str, sizeof (str), "%d.%m.%Y %H:%M:%S", localtime(&i));
+    strftime(str, sizeof (str), fmt && *fmt ? fmt : "%d.%m.%Y %H:%M:%S", localtime(&i));
 #endif
 
     int date_dd = 1, date_mm = 1, date_yyyy = 1900,

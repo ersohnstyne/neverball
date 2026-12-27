@@ -212,7 +212,7 @@ void log_init(const char *name, const char *path)
         {
             /* Printed on first message. */
 
-            const char *curr_date = date_to_str(time(NULL));
+            const char *curr_date = date_to_str(time(NULL), NULL);
 
             int date_dd = 1, date_mm = 1, date_yyyy = 1900,
                 date_h = 0, date_m = 0, date_s = 0;

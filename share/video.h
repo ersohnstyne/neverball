@@ -99,6 +99,12 @@ int  video_display(void);
 
 /*---------------------------------------------------------------------------*/
 
+int  video_init_fbo(void);
+void video_quit_fbo(void);
+int  video_bind_fbo(int f);
+
+/*---------------------------------------------------------------------------*/
+
 #if ENABLE_MOTIONBLUR!=0
 void video_motionblur_init(void);
 void video_motionblur_quit(void);

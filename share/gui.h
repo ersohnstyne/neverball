@@ -55,6 +55,7 @@
 #define GUI_FISHEYE        "🎥" /* Was: "◉" */
 #define GUI_GEAR           "⚙️"
 #define GUI_STAR           "★"
+#define GUI_CIRCLE         "●"
 
 #define GUI_AIRPLANE       "✈"
 #define GUI_COIN           "⛁"
@@ -80,7 +81,7 @@
 //#define GUI_FACE "ttf/TheSansOffice-Bold.ttf"
 
 #define GUI_TNY FONT_SIZE_TNY
-#define GUI_XS  FONT_SIZE_XS
+#define GUI_SM2 FONT_SIZE_SM2
 #define GUI_SML FONT_SIZE_SML
 #define GUI_TCH FONT_SIZE_TCH
 #define GUI_MED FONT_SIZE_MED
@@ -185,6 +186,13 @@ enum trunc
     TRUNC_TAIL
 };
 
+enum align
+{
+    ALIGN_CENTER,
+    ALIGN_LEFT,
+    ALIGN_RIGHT,
+};
+
 /*---------------------------------------------------------------------------*/
 
 void gui_init(void);
@@ -211,6 +219,7 @@ void gui_set_clip  (int);
 void gui_clr_clip  (int);
 void gui_set_cursor(int);
 void gui_set_hidden(int id, int hidden);
+void gui_set_align (int id, enum align);
 
 /*---------------------------------------------------------------------------*/
 

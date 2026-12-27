@@ -1990,7 +1990,7 @@ void level_snap(int i, const char *path)
 #endif
 }
 
-#if !defined(NDEBUG) && !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !defined(NDEBUG) && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
 int level_snap_offscreen(int i, const char *path, struct fbo *snap_fbo)
 {
     char *filename;
@@ -2050,7 +2050,7 @@ int level_snap_offscreen(int i, const char *path, struct fbo *snap_fbo)
                 if (factor > 1)
                 {
                     void *scaled = image_scale(pixels, snap_fbo->width, snap_fbo->height,
-                                               4, &out_w, &out_h);
+                                               4, &out_w, &out_h, 1);
 
                     if (scaled)
                         out = (unsigned char *) scaled;
@@ -2069,6 +2069,8 @@ int level_snap_offscreen(int i, const char *path, struct fbo *snap_fbo)
 
             video.device_w = saved_dw;
             video.device_h = saved_dh;
+
+            glBindFramebuffer_(GL_FRAMEBUFFER, 0);
         }
     }
 

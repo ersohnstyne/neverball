@@ -291,9 +291,9 @@ extern int vsnprintf(char *, size_t, const char *, va_list);
 time_t make_time_from_utc(struct tm *);
 
 #if _WIN32
-_CRT_NB_STRFMT_DEPRECATED(const char *, (time_t), date_to_str, DATE_TO_STR_V2);
+_CRT_NB_STRFMT_DEPRECATED(const char *, (time_t, const char *), date_to_str, DATE_TO_STR_V2);
 #else
-const char *date_to_str(time_t);
+const char *date_to_str(time_t, const char *);
 #endif
 
 /* Files. */

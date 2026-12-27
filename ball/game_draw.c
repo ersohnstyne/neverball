@@ -1178,6 +1178,8 @@ void game_draw(struct game_draw *gd, int pose, float t)
 
     if (gd->state)
     {
+        if (pose == POSE_NONE) video_bind_fbo(1);
+
 #if ENABLE_MOTIONBLUR==1
         motionblur_refl_allow_draw_back = 0;
 #endif
@@ -1351,6 +1353,8 @@ void game_draw(struct game_draw *gd, int pose, float t)
 
         /* if (!game_draw_cam_abovemap(gd)) glPopColor4_(); */
         glPopColor4_();
+
+        if (pose == POSE_NONE) video_bind_fbo(0);
 
         /* Draw the fade overlay. */
 

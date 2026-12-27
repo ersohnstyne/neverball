@@ -400,7 +400,6 @@ int glext_init(void)
     }
     else return 0;
 
-#ifndef _WIN32
     if (glext_check("ARB_shader_objects"))
     {
         SDL_GL_GFPA(glGetShaderiv_,        "glGetShaderiv");
@@ -437,6 +436,7 @@ int glext_init(void)
         gli.framebuffer_object = 1;
     }
 
+#ifndef _WIN32
     if (glext_check("GREMEDY_string_marker"))
     {
         SDL_GL_GFPA(glStringMarkerGREMEDY_, "glStringMarkerGREMEDY");
@@ -444,8 +444,6 @@ int glext_init(void)
         gli.string_marker = 1;
     }
 #else
-    gli.shader_objects     = 0;
-    gli.framebuffer_object = 0;
     gli.string_marker      = 0;
 #endif
 

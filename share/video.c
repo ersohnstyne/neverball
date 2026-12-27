@@ -79,6 +79,7 @@ extern "C" {
 #include "image.h"
 #include "vec3.h"
 #include "glext.h"
+#include "glsl.h"
 #include "config.h"
 #include "gui.h"
 #include "hmd.h"
@@ -484,6 +485,9 @@ void video_resize(int window_w, int window_h)
 #else
     video_mode(1, window_w, window_h);
 #endif
+
+    if (!video_init_fbo())
+        video_quit_fbo();
 }
 
 #if __cplusplus
@@ -1053,6 +1057,9 @@ video_mode_reconf:
         config_set_d(CONFIG_WIDTH,   video.window_w);
         config_set_d(CONFIG_HEIGHT,  video.window_h);
         video.aspect_ratio = (float) video.window_w / video.window_h;
+
+        if (!video_init_fbo())
+            video_quit_fbo();
 
         /* HACK: Get the monitor display device as Hatsune Miku. */
 
@@ -1666,6 +1673,9 @@ video_mode_auto_config_reconf:
         config_set_d(CONFIG_HEIGHT,  video.window_h);
         video.aspect_ratio = (float) video.window_w / video.window_h;
 
+        if (!video_init_fbo())
+            video_quit_fbo();
+
         /* HACK: Get the monitor display device as Hatsune Miku. */
 
         video_get_hatsune_miku();
@@ -1936,6 +1946,202 @@ extern "C"
 int  video_get_grab(void)
 {
     return grabbed;
+}
+
+/*---------------------------------------------------------------------------*/
+
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+static glsl video_glsl;
+
+static struct fbo video_fbo = { 0, 0, 0 };
+#endif
+
+static GLuint video_vbo = 0;
+static GLuint video_ebo = 0;
+
+static const char *video_vert[] = {
+    "void main()\n",
+    "{\n",
+        "gl_TexCoord[0] = gl_MultiTexCoord0;\n",
+        "gl_Position    = gl_Vertex;\n",
+    "}\n",
+};
+
+static const char *video_frag[] = {
+    "#version 120\n",
+
+    "uniform sampler2D fbo_texture;\n",
+
+    "void main()\n",
+    "{\n",
+        "vec2 fbo_uv = gl_TexCoord[0].xy;",
+        "gl_FragColor = texture2D(fbo_texture, fbo_uv);\n",
+    "}\n",
+};
+
+/*
+ * ES3 Fragment Shader (OpenGL only)
+ */
+static const char *video_frag_es3[] = {
+    "#version 330 core\n",
+
+    "in vec2 fbo_uv;\n",
+    "out vec4 fbo_frag_color;\n",
+    "uniform sampler2D fbo_texture;\n",
+
+    "void main()\n",
+    "{\n",
+        "fbo_frag_color = texture(fbo_texture, fbo_uv);\n",
+    "}\n",
+};
+
+#if __cplusplus
+extern "C"
+#endif
+int video_init_fbo(void)
+{
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+    video_quit_fbo();
+
+    if (gli.shader_objects && gli.framebuffer_object &&
+        video.device_w * video.scale_w > 0 &&
+        video.device_h * video.scale_h > 0)
+    {
+        GLboolean res = glsl_create(&video_glsl, sizeof (video_vert) / sizeof (char *), video_vert,
+                                                 sizeof (video_frag) / sizeof (char *), video_frag);
+
+        if (res != GL_TRUE)
+            return 0;
+
+        static const GLfloat data[] = {
+            0.0f,  0.0f, -0.5f, -0.5f, 0.0f,
+            1.0f,  0.0f,  0.5f, -0.5f, 0.0f,
+            0.0f,  1.0f, -0.5f,  0.5f, 0.0f,
+            1.0f,  1.0f,  0.5f,  0.5f, 0.0f,
+        };
+
+        static const GLushort elems[4] = {
+            0u, 1u, 2u, 3u
+        };
+
+        glGenBuffers_(1,              &video_vbo);
+        glBindBuffer_(GL_ARRAY_BUFFER, video_vbo);
+        glBufferData_(GL_ARRAY_BUFFER, sizeof (data), data, GL_STATIC_DRAW);
+        glBindBuffer_(GL_ARRAY_BUFFER, 0);
+
+        glGenBuffers_(1,                      &video_ebo);
+        glBindBuffer_(GL_ELEMENT_ARRAY_BUFFER, video_ebo);
+        glBufferData_(GL_ELEMENT_ARRAY_BUFFER, sizeof (elems), elems, GL_STATIC_DRAW);
+        glBindBuffer_(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+        fbo_create(&video_fbo,
+                   video.device_w * video.scale_w * 2,
+                   video.device_h * video.scale_h * 2);
+    }
+
+    if (!gli.shader_objects || !gli.framebuffer_object)
+        log_errorf("GLEXT shader or frame buffer not initialized!\n");
+    else if (!video_fbo.framebuffer)
+        log_errorf("Init framebuffer error!\n");
+
+    return video_fbo.framebuffer;
+#else
+    return 0;
+#endif
+}
+
+#if __cplusplus
+extern "C"
+#endif
+void video_quit_fbo(void)
+{
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+    if (gli.framebuffer_object)
+    {
+        if (video_fbo.framebuffer != 0)
+        {
+            glBindFramebuffer_(GL_FRAMEBUFFER, 0);
+            fbo_delete(&video_fbo);
+
+            video_fbo.framebuffer = 0;
+        }
+
+        if (video_ebo)
+        {
+            glDeleteBuffers_(1, &video_ebo);
+            video_ebo = 0;
+        }
+
+        if (video_vbo)
+        {
+            glDeleteBuffers_(1, &video_vbo);
+            video_vbo = 0;
+        }
+    }
+
+    if (gli.shader_objects && video_glsl.program)
+        glsl_delete(&video_glsl);
+#endif
+}
+
+#if __cplusplus
+extern "C"
+#endif
+int video_bind_fbo(int f)
+{
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__) && !defined(NDEBUG)
+    if (gli.framebuffer_object && f != 0 &&
+        video_vbo && video_fbo.framebuffer)
+    {
+        glBindFramebuffer_(GL_FRAMEBUFFER, video_fbo.framebuffer);
+        glViewport(0, 0, video.device_w, video.device_h);
+        return 1;
+    }
+
+    glBindFramebuffer_(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, video.device_w, video.device_h);
+
+    if (!video_glsl.program || !video_fbo.color_texture || !video_vbo)
+        return 0;
+
+    glDisableClientState(GL_NORMAL_ARRAY);
+    glDisable(GL_DEPTH_TEST);
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    glUseProgram_(video_glsl.program);
+    glBindTexture_(GL_TEXTURE_2D,           video_fbo.color_texture);
+    glBindBuffer_ (GL_ARRAY_BUFFER,         video_vbo);
+    glBindBuffer_ (GL_ELEMENT_ARRAY_BUFFER, video_ebo);
+
+    {
+        const size_t s = sizeof (GLfloat);
+
+        glTexCoordPointer(2, GL_FLOAT, s * 4, (GLvoid *) (    0));
+        glVertexPointer  (3, GL_FLOAT, s * 4, (GLvoid *) (s * 2));
+
+        glPushMatrix();
+        glScalef(2.0f, 2.0f, 1.0f);
+
+        glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_SHORT, (GLvoid *) 0u);
+
+        glPopMatrix();
+    }
+
+    glBindBuffer_(GL_ARRAY_BUFFER,         0);
+    glBindBuffer_(GL_ELEMENT_ARRAY_BUFFER, 0);
+    glUseProgram_(0);
+
+    glEnable(GL_DEPTH_TEST);
+    glEnableClientState(GL_NORMAL_ARRAY);
+#endif
+
+    return 1;
 }
 
 /*---------------------------------------------------------------------------*/

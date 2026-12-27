@@ -163,9 +163,8 @@ void game_transitions_draw(struct s_rend *rend)
     glBindBuffer_(GL_ELEMENT_ARRAY_BUFFER, game_transitions_ebo);
 
     glDisableClientState(GL_NORMAL_ARRAY);
+    glDisable(GL_DEPTH_TEST);
     {
-        glDisable(GL_DEPTH_TEST);
-
         glVertexPointer  (3, GL_FLOAT, sizeof (GLfloat) * 5, (GLvoid *) (                   0u));
         glTexCoordPointer(2, GL_FLOAT, sizeof (GLfloat) * 5, (GLvoid *) (sizeof (GLfloat) * 3u));
 
@@ -181,9 +180,8 @@ void game_transitions_draw(struct s_rend *rend)
         glPopMatrix();
 
         glColor4f_(1.0f, 1.0f, 1.0f, 1.0f);
-
-        glEnable(GL_DEPTH_TEST);
     }
+    glEnable(GL_DEPTH_TEST);
     glEnableClientState(GL_NORMAL_ARRAY);
 
     glBindBuffer_(GL_ARRAY_BUFFER,         0);

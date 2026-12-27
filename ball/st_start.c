@@ -1447,7 +1447,7 @@ static struct snap_job start_snap;
 
 static void start_snap_finish(void)
 {
-#if !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
     if (snap.fbo.framebuffer)
         fbo_delete(&snap.fbo);
 #endif
@@ -1488,13 +1488,13 @@ static void start_snap_init(void)
     fs_mkdir(snap.dir);
 
     memset(&snap.fbo, 0, sizeof (snap.fbo));
-#if !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
     if (fbo_create(&snap.fbo, 1024, 1024))
         snap.active = 1;
     else
 #endif
     {
-#if !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
         fbo_delete(&snap.fbo);
 
         if (fbo_create(&snap.fbo, 512, 512))
@@ -1504,7 +1504,7 @@ static void start_snap_init(void)
 
     if (!snap.active)
     {
-#if !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
         fbo_delete(&snap.fbo);
 #endif
 
@@ -1527,7 +1527,7 @@ static void start_snap_step(void)
 
     if (snap.curr < snap.count)
     {
-#if !_WIN32 && !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
         level_snap_offscreen(snap.queue[snap.curr], snap.dir, &snap.fbo);
 #endif
         snap.curr++;

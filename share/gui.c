@@ -399,7 +399,7 @@ static void draw_digit(int id)
 
 static void draw_image(int id)
 {
-    glDrawArrays(GL_TRIANGLE_STRIP, id * WIDGET_VERT + RECT_VERT, IMAGE_VERT);
+    glDrawArrays(GL_TRIANGLE_STRIP, id * WIDGET_VERT + RECT_VERT, TEXT_VERT);
 }
 
 static void draw_disable(void)

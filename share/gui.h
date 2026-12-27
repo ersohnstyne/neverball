@@ -192,6 +192,23 @@ enum align
     ALIGN_LEFT,
     ALIGN_RIGHT,
 };
+<<<<<<< HEAD
+=======
+
+#define GUI_ELLIPSIS "…"
+#define GUI_ARROW_DN "⬇"
+#define GUI_CHECKMARK "✔"
+#define GUI_BALLOT_X "✘"
+#define GUI_TRIANGLE_RIGHT "▶"
+#define GUI_TRIANGLE_LEFT "◀"
+#define GUI_CIRCLE_ARROW "⟳"
+#define GUI_CROSS "×"
+#define GUI_ROMAN_2 "Ⅱ"
+#define GUI_FISHEYE "◉"
+#define GUI_GEAR "⚙"
+#define GUI_STAR "★"
+#define GUI_CIRCLE "●"
+>>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
 /*---------------------------------------------------------------------------*/
 
@@ -219,7 +236,11 @@ void gui_set_clip  (int);
 void gui_clr_clip  (int);
 void gui_set_cursor(int);
 void gui_set_hidden(int id, int hidden);
+<<<<<<< HEAD
 void gui_set_align (int id, enum align);
+=======
+void gui_set_align(int id, enum align);
+>>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 
 /*---------------------------------------------------------------------------*/
 

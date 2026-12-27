@@ -289,6 +289,7 @@ time_t make_time_from_utc(struct tm *tm)
 const char *date_to_str(time_t i, const char *fmt)
 {
     static char str[MAXSTR];
+<<<<<<< HEAD
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
     struct tm output_tm;
@@ -310,6 +311,10 @@ const char *date_to_str(time_t i, const char *fmt)
                                   &date_dd, &date_mm, &date_yyyy, &date_h, &date_m, &date_s) == 6;
 
     return date_valid ? str : "--.--.---- --:--:--";
+=======
+    strftime(str, sizeof (str), fmt && *fmt ? fmt : "%Y-%m-%d %H:%M:%S", localtime(&i));
+    return str;
+>>>>>>> bdc84a8b77af4ae1062a9a2c689034669fc61b73
 }
 
 int file_exists(const char *path)

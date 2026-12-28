@@ -1527,7 +1527,7 @@ static void start_snap_step(void)
 
     if (snap.curr < snap.count)
     {
-#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+#if !defined(NDEBUG) !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
         level_snap_offscreen(snap.queue[snap.curr], snap.dir, &snap.fbo);
 #endif
         snap.curr++;

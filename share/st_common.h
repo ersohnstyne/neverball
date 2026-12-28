@@ -92,6 +92,7 @@ extern struct state st_null;
  * These are actually implemented by this module.
  */
 extern struct state st_lang;
+extern struct state st_keyboard;
 extern struct state st_loading;
 
 /*---------------------------------------------------------------------------*/

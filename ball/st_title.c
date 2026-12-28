@@ -117,7 +117,7 @@ typedef SDLKey SDL_Keycode;
         union cmd cmd = { _cmd_fn_enum };            \
         _cmd_fn_body                                 \
         game_proxy_enq(&cmd);                        \
-        game_client_sync(NULL);                      \
+        game_client_sync(0);                         \
     } while (0)
 
 static int switchball_useable(void)

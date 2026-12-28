@@ -42,6 +42,7 @@
 #endif
 
 #include "game_client.h"
+#include "demo.h"
 #include "game_common.h"
 #include "game_proxy.h"
 #include "game_draw.h"
@@ -490,18 +491,18 @@ static void game_run_cmd(const union cmd *cmd)
     }
 }
 
-void game_client_sync(fs_file demo_fp)
+void game_client_sync(int record)
 {
     union cmd *cmdp;
 
     while ((cmdp = game_proxy_deq()))
     {
-        if (demo_fp)
-            cmd_put(demo_fp, cmdp);
-
         game_run_cmd(cmdp);
 
-        cmd_free(cmdp);
+        if (record)
+            demo_play_cmd(cmdp);
+        else
+            cmd_free(cmdp);
     }
 }
 
@@ -1358,7 +1359,7 @@ static void game_client_next_studio_map(void)
         union cmd cmd = { CMD_GOAL_OPEN };
 
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         game_kill_fade();
     }
@@ -1420,7 +1421,7 @@ int game_client_init_studio(int alternatives)
         union cmd cmd = { CMD_GOAL_OPEN };
 
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         game_kill_fade();
 

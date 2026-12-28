@@ -685,7 +685,7 @@ static void init_level_moon_taskloader_done(void *data, void *done_data)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                                  !campaign_hardcore_norecordings() &&
 #endif
-                                 curr_mode() != MODE_NONE ? demo_fp : NULL);
+                                 curr_mode() != MODE_NONE ? demo_play_active() : 0);
 
                 lvl_warn_timer = curr_clock() < 1000 && curr_time_limit() > 0;
                 loading = 0;
@@ -790,17 +790,17 @@ static int init_level(void)
         game_client_toggle_show_balls(1);
 
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
-        EM_ASM({ Pennyball.gamecore_levelmap_loading_finished(true, false); });
+        EM_ASM({ Neverball.gamecore_levelmap_loading_finished(true, false); });
 #endif
 
         game_client_sync(
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                          !campaign_hardcore_norecordings() &&
 #endif
-                         curr_mode() != MODE_NONE ? demo_fp : NULL);
+                         curr_mode() != MODE_NONE ? demo_play_active() : 0);
 
         lvl_warn_timer = curr_clock() <= 1000 && curr_time_limit() > 0;
-        
+
         const int progress_challenge_classic = mode == MODE_CHALLENGE || mode == MODE_BOOST_RUSH
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                                             || mode == MODE_HARDCORE
@@ -809,7 +809,7 @@ static int init_level(void)
 #endif
                                             || mode == MODE_DAILY;
 
-/*#ifdef _DEBUG
+#ifdef _DEBUG
         const int progress_challenge_lightning = progress_challenge_classic;
 #else
         const int progress_challenge_lightning = mode == MODE_LIGHTNING;
@@ -822,7 +822,7 @@ static int init_level(void)
             audio_music_intensedanger_fade_to(0.5f, "bgm/challenge_bjwld_lightning_intense_start.ogg", 0);
             audio_music_enq_multi("bgm/challenge_bjwld_lightning_main_loop.ogg", "bgm/challenge_bjwld_lightning_intense_loop.ogg", 1);
         }
-        else*/
+        else
             audio_music_fade_to(1.0f, progress_challenge_classic
                                       ? "bgm/challenge_mbu.ogg" :
                                       lvl_warn_timer ? "bgm/time-warning.ogg" :
@@ -1371,7 +1371,7 @@ void progress_stat(int s)
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
                  && !config_cheat()
 #endif
-                ){
+                ) {
                     for (int i = curr.score + 1; i <= curr.score + coins; i++)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                         if (progress_reward_ball(i) && mode != MODE_HARDCORE)
@@ -1506,11 +1506,11 @@ void progress_exit(void)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                 account_wgcl_do_finish_challenge(campaign_used(), coins, newgems_rfd, total_balls, timer,
                                                  !campaign_used() && set_star(curr_set()) > 0 && set_star_gained(curr_set()) == 0 ? set_star(curr_set()) : 0,
-                                                 0, xppenalty_calculated, 0, curr.flawless_runs, campaign_used() ? "campaign" : set_id(curr_set()));
+                                                 0, curr_xp_penalty(), 0, curr.flawless_runs, campaign_used() ? "campaign" : set_id(curr_set()));
 #else
                 account_wgcl_do_finish_challenge(0, coins, newgems_rfd, total_balls, timer,
                                                  !campaign_used() && set_star(curr_set()) > 0 && set_star_gained(curr_set()) == 0 ? set_star(curr_set()) : 0,
-                                                 0, xppenalty_calculated, 0, curr.flawless_runs, set_id(curr_set()));
+                                                 0, curr_xp_penalty(), 0, curr.flawless_runs, set_id(curr_set()));
 #endif
             }
             else

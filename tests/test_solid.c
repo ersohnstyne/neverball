@@ -19,6 +19,7 @@
  */
 
 #include "test.h"
+#include "fs.h"
 #include "solid_all.h"
 #include "solid_vary.h"
 
@@ -27,100 +28,74 @@ static void test_sol_body_p_null_base(void)
     struct s_base base;
     struct s_vary vary;
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
-
     vary.base = &base;
-
     sol_body_p(p, &vary, 0, 0.0f);
-
     if (p[0] != 0.0f || p[1] != 0.0f || p[2] != 0.0f)
         exit(1);
 }
-
 static void test_sol_body_e_null_base(void)
 {
     struct s_base base;
     struct s_vary vary;
     float e[4];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
-
     vary.base = &base;
-
     sol_body_e(e, &vary, 0, 0.0f);
-
     if (e[0] != 1.0f || e[1] != 0.0f || e[2] != 0.0f || e[3] != 0.0f)
         exit(1);
 }
-
 static void test_sol_body_w_null_base(void)
 {
     struct s_base base;
     struct s_vary vary;
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
-
     vary.base = &base;
-
     if (sol_body_w(&vary, 0) != 0)
         exit(1);
 }
-
 static void test_sol_load_vary_oob_path_ref(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_body body;
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&body, 0, sizeof (body));
-
     body.p0 = 0;
     body.p1 = -1;
-
     base.bc = 1;
     base.bv = &body;
     base.pc = 0;
     base.pv = NULL;
-
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     sol_entity_p(p, &vary, vary.bv[0].mi, vary.bv[0].mj);
-
     if (p[0] != 0.0f || p[1] != 0.0f || p[2] != 0.0f)
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 #include <math.h>
-
 static int vec3_approx(const float a[3], float x, float y, float z)
 {
     return fabsf(a[0] - x) < 0.001f &&
            fabsf(a[1] - y) < 0.001f &&
            fabsf(a[2] - z) < 0.001f;
 }
-
 static void test_sol_mover_parent_first_eval(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[3];
-    struct b_body bodys[2];
+    struct b_body bodies[2];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Path 0: parent segment start, active */
     paths[0].p[0] = 0.0f;
     paths[0].p[1] = 0.0f;
@@ -132,7 +107,6 @@ static void test_sol_mover_parent_first_eval(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     /* Path 1: parent segment end, loops back */
     paths[1].p[0] = 10.0f;
     paths[1].p[1] = 0.0f;
@@ -144,7 +118,6 @@ static void test_sol_mover_parent_first_eval(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     /* Path 2: child node offset at (0, 5, 0), attached to Path 0, inactive */
     paths[2].p[0] = 0.0f;
     paths[2].p[1] = 5.0f;
@@ -156,42 +129,33 @@ static void test_sol_mover_parent_first_eval(void)
     paths[2].f    = 0;
     paths[2].p0   = 0;
     paths[2].p1   = -1;
-
-    bodys[0].p0 = 0;
-    bodys[0].p1 = -1;
-    bodys[1].p0 = 2;
-    bodys[1].p1 = -1;
-
+    bodies[0].p0 = 0;
+    bodies[0].p1 = -1;
+    bodies[1].p0 = 2;
+    bodies[1].p1 = -1;
     base.pc = 3;
     base.pv = paths;
     base.bc = 2;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     /* Initial evaluation at t = 0 */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 0.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 0.0f, 5.0f, 0.0f))
         exit(1);
-
     /* Advance simulation by 0.5s (parent moves to X=5) */
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     /* Evaluate parent first (clearing parent's dirty flag) */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     /* Evaluate child second: child world position must follow parent to X=5, Y=5 */
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 5.0f, 0.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
 
@@ -200,14 +164,12 @@ static void test_sol_mover_child_first_eval(void)
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[3];
-    struct b_body bodys[2];
+    struct b_body bodies[2];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     paths[0].p[0] = 0.0f;
     paths[0].p[1] = 0.0f;
     paths[0].p[2] = 0.0f;
@@ -218,7 +180,6 @@ static void test_sol_mover_child_first_eval(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     paths[1].p[0] = 10.0f;
     paths[1].p[1] = 0.0f;
     paths[1].p[2] = 0.0f;
@@ -229,7 +190,6 @@ static void test_sol_mover_child_first_eval(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     paths[2].p[0] = 0.0f;
     paths[2].p[1] = 5.0f;
     paths[2].p[2] = 0.0f;
@@ -240,51 +200,40 @@ static void test_sol_mover_child_first_eval(void)
     paths[2].f    = 0;
     paths[2].p0   = 0;
     paths[2].p1   = -1;
-
-    bodys[0].p0 = 0;
-    bodys[0].p1 = -1;
-    bodys[1].p0 = 2;
-    bodys[1].p1 = -1;
-
+    bodies[0].p0 = 0;
+    bodies[0].p1 = -1;
+    bodies[1].p0 = 2;
+    bodies[1].p1 = -1;
     base.pc = 3;
     base.pv = paths;
     base.bc = 2;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
-
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     /* Evaluate child FIRST: should trigger parent evaluation and return X=5, Y=5 */
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 5.0f, 0.0f))
         exit(1);
-
     /* Evaluate parent SECOND: should be a clean cache hit at X=5, Y=0 */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 static void test_sol_mover_multi_children(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[4];
-    struct b_body bodys[3];
+    struct b_body bodies[3];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Parent moving along X */
     paths[0].e[0] = 1.0f;
     paths[0].t    = 1.0f;
@@ -293,7 +242,6 @@ static void test_sol_mover_multi_children(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     paths[1].p[0] = 10.0f;
     paths[1].e[0] = 1.0f;
     paths[1].t    = 1.0f;
@@ -302,7 +250,6 @@ static void test_sol_mover_multi_children(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     /* Child 1 offset at (0, 5, 0), attached to Path 0 */
     paths[2].p[1] = 5.0f;
     paths[2].e[0] = 1.0f;
@@ -312,7 +259,6 @@ static void test_sol_mover_multi_children(void)
     paths[2].f    = 0;
     paths[2].p0   = 0;
     paths[2].p1   = -1;
-
     /* Child 2 offset at (0, -5, 0), attached to Path 0 */
     paths[3].p[1] = -5.0f;
     paths[3].e[0] = 1.0f;
@@ -322,57 +268,45 @@ static void test_sol_mover_multi_children(void)
     paths[3].f    = 0;
     paths[3].p0   = 0;
     paths[3].p1   = -1;
-
-    bodys[0].p0 = 0;
-    bodys[0].p1 = -1;
-    bodys[1].p0 = 2;
-    bodys[1].p1 = -1;
-    bodys[2].p0 = 3;
-    bodys[2].p1 = -1;
-
+    bodies[0].p0 = 0;
+    bodies[0].p1 = -1;
+    bodies[1].p0 = 2;
+    bodies[1].p1 = -1;
+    bodies[2].p0 = 3;
+    bodies[2].p1 = -1;
     base.pc = 4;
     base.pv = paths;
     base.bc = 3;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[2].mi, 0.0f);
-
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     /* Evaluate Parent -> Child 1 -> Child 2 */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 5.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[2].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, -5.0f, 0.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 static void test_sol_mover_multilevel_hierarchy(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[5];
-    struct b_body bodys[3];
+    struct b_body bodies[3];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Mover A: moves along X from 0 to 10 */
     paths[0].e[0] = 1.0f;
     paths[0].t    = 1.0f;
@@ -381,7 +315,6 @@ static void test_sol_mover_multilevel_hierarchy(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     paths[1].p[0] = 10.0f;
     paths[1].e[0] = 1.0f;
     paths[1].t    = 1.0f;
@@ -390,7 +323,6 @@ static void test_sol_mover_multilevel_hierarchy(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     /* Mover B: attached to Path 0, moves along Y from 0 to 10 */
     paths[2].e[0] = 1.0f;
     paths[2].t    = 1.0f;
@@ -399,7 +331,6 @@ static void test_sol_mover_multilevel_hierarchy(void)
     paths[2].f    = 1;
     paths[2].p0   = 0;
     paths[2].p1   = -1;
-
     paths[3].p[1] = 10.0f;
     paths[3].e[0] = 1.0f;
     paths[3].t    = 1.0f;
@@ -408,7 +339,6 @@ static void test_sol_mover_multilevel_hierarchy(void)
     paths[3].f    = 1;
     paths[3].p0   = 0;
     paths[3].p1   = -1;
-
     /* Mover C: attached to Path 2, inactive, offset at Z=5 */
     paths[4].p[2] = 5.0f;
     paths[4].e[0] = 1.0f;
@@ -418,57 +348,45 @@ static void test_sol_mover_multilevel_hierarchy(void)
     paths[4].f    = 0;
     paths[4].p0   = 2;
     paths[4].p1   = -1;
-
-    bodys[0].p0 = 0;
-    bodys[0].p1 = -1;
-    bodys[1].p0 = 2;
-    bodys[1].p1 = -1;
-    bodys[2].p0 = 4;
-    bodys[2].p1 = -1;
-
+    bodies[0].p0 = 0;
+    bodies[0].p1 = -1;
+    bodies[1].p0 = 2;
+    bodies[1].p1 = -1;
+    bodies[2].p0 = 4;
+    bodies[2].p1 = -1;
     base.pc = 5;
     base.pv = paths;
     base.bc = 3;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[2].mi, 0.0f);
-
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     /* Root-to-leaf evaluation: A -> B -> C */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 5.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[2].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 5.0f, 5.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 static void test_sol_mover_split_node_parents(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[4];
-    struct b_body bodys[2];
+    struct b_body bodies[2];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Node 0: unparented (static ground), starts at (0, 0, 0), inactive */
     paths[0].e[0] = 1.0f;
     paths[0].t    = 1.0f;
@@ -477,7 +395,6 @@ static void test_sol_mover_split_node_parents(void)
     paths[0].f    = 0;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     /* Node 1: attached to moving Platform (Path 2), local offset (0, 0, 0) */
     paths[1].e[0] = 1.0f;
     paths[1].t    = 1.0f;
@@ -486,8 +403,6 @@ static void test_sol_mover_split_node_parents(void)
     paths[1].f    = 0;
     paths[1].p0   = 2;
     paths[1].p1   = -1;
-
-
     /* Platform (Path 2 -> 3): moves along X from 0 to 10 */
     paths[2].e[0] = 1.0f;
     paths[2].t    = 1.0f;
@@ -496,7 +411,6 @@ static void test_sol_mover_split_node_parents(void)
     paths[2].f    = 1;
     paths[2].p0   = -1;
     paths[2].p1   = -1;
-
     paths[3].p[0] = 10.0f;
     paths[3].e[0] = 1.0f;
     paths[3].t    = 1.0f;
@@ -505,35 +419,26 @@ static void test_sol_mover_split_node_parents(void)
     paths[3].f    = 1;
     paths[3].p0   = -1;
     paths[3].p1   = -1;
-
     /* Body 0: Platform (Path 2) */
-    bodys[0].p0 = 2;
-    bodys[0].p1 = -1;
-
+    bodies[0].p0 = 2;
+    bodies[0].p1 = -1;
     /* Body 1: Traversing Node 0 -> Node 1 */
-    bodys[1].p0 = 0;
-    bodys[1].p1 = -1;
-
+    bodies[1].p0 = 0;
+    bodies[1].p1 = -1;
     base.pc = 4;
     base.pv = paths;
     base.bc = 2;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     /* Body 1 is stationary halfway along segment 0 -> 1 */
     vary.mv[vary.bv[1].mi].t = 0.5f;
-
     /* Initial eval */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 0.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_move_step(&vary, NULL, 0.5f, 500);
-
-
     /* Platform moved to X=5.
      * Body 1 is at t=0.5 between Node 0 (static 0,0,0) and Node 1 (moving with platform at 5,0,0).
      * Body 1's position must be halfway: X = 2.5!
@@ -541,27 +446,22 @@ static void test_sol_mover_split_node_parents(void)
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 2.5f, 0.0f, 0.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 static void test_sol_mover_rotation_parent(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[3];
-    struct b_body bodys[2];
+    struct b_body bodies[2];
     float p[3];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Node 0: platform start rotation (identity) */
     paths[0].e[0] = 1.0f;
     paths[0].t    = 1.0f;
@@ -570,7 +470,6 @@ static void test_sol_mover_rotation_parent(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     /* Node 1: platform 180 deg rotation about Z: e = (0, 0, 0, 1) */
     paths[1].e[0] = 0.0f;
     paths[1].e[3] = 1.0f;
@@ -580,7 +479,6 @@ static void test_sol_mover_rotation_parent(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     /* Node 2: child at offset (5, 0, 0), attached to Platform's rotation (p1 = 0) */
     paths[2].p[0] = 5.0f;
     paths[2].e[0] = 1.0f;
@@ -590,44 +488,34 @@ static void test_sol_mover_rotation_parent(void)
     paths[2].f    = 0;
     paths[2].p0   = -1;
     paths[2].p1   = 0;
-
     /* Body 0: Platform rotation */
-    bodys[0].p0 = -1;
-    bodys[0].p1 = 0;
-
+    bodies[0].p0 = -1;
+    bodies[0].p1 = 0;
     /* Body 1: Child attached to Platform */
-    bodys[1].p0 = 2;
-    bodys[1].p1 = -1;
-
+    bodies[1].p0 = 2;
+    bodies[1].p1 = -1;
     base.pc = 3;
     base.pv = paths;
     base.bc = 2;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     /* Initial eval: child is at (5, 0, 0) */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     /* Advance 0.5s: Platform rotates 90 deg about Z. Child (5, 0, 0) rotates to (0, 5, 0) */
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     /* Evaluate Platform rotation first (clearing its dirty flag) */
     float e[4];
     sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
-
     /* Evaluate Child second: must be rotated to (0, 5, 0) */
     sol_body_p(p, &vary, vary.bv[1].mi, 0.0f);
     if (!vec3_approx(p, 0.0f, 5.0f, 0.0f))
         exit(1);
-
     sol_free_vary(&vary);
 }
-
 static void test_sol_mover_parented_orientation(void)
 {
     struct s_base base;
@@ -636,12 +524,10 @@ static void test_sol_mover_parented_orientation(void)
     struct b_body body;
     float p[3];
     float e[4];
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
     memset(&body, 0, sizeof (body));
-
     /* Node 0: linear mover start */
     paths[0].p[0] = 0.0f;
     paths[0].e[0] = 1.0f;
@@ -651,7 +537,6 @@ static void test_sol_mover_parented_orientation(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     /* Node 1: linear mover end */
     paths[1].p[0] = 10.0f;
     paths[1].e[0] = 1.0f;
@@ -661,7 +546,6 @@ static void test_sol_mover_parented_orientation(void)
     paths[1].f    = 1;
     paths[1].p0   = -1;
     paths[1].p1   = -1;
-
     /* Node 2: parented orientation mover (90 deg yaw rotation) parented to Node 0 */
     paths[2].e[0] = 0.70710678f;
     paths[2].e[2] = 0.70710678f;
@@ -673,139 +557,45 @@ static void test_sol_mover_parented_orientation(void)
     paths[2].p0   = 0;
     paths[2].p1   = 0;
     paths[2].fl   = P_PARENTED | P_ORIENTED;
-
     body.p0 = 0;
     body.p1 = 2;
-
     base.pc = 3;
     base.pv = paths;
     base.bc = 1;
     base.bv = &body;
-
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     /* Initial state */
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 0.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
     if (fabsf(e[0] - 0.70710678f) > 0.001f || fabsf(e[2] - 0.70710678f) > 0.001f)
         exit(1);
-
     /* Advance by 0.5s */
     sol_move_step(&vary, NULL, 0.5f, 500);
-
     sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
     if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
         exit(1);
-
     sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
     if (fabsf(e[0] - 0.70710678f) > 0.001f || fabsf(e[2] - 0.70710678f) > 0.001f)
         exit(1);
-
     sol_free_vary(&vary);
 }
-
-<<<<<<< HEAD
-static void test_sol_mover_parented_orientation(void)
-{
-    struct s_base base;
-    struct s_vary vary;
-    struct b_path paths[3];
-    struct b_body body;
-    float p[3];
-    float e[4];
-
-    memset(&base, 0, sizeof (base));
-    memset(&vary, 0, sizeof (vary));
-    memset(paths, 0, sizeof (paths));
-    memset(&body, 0, sizeof (body));
-
-    /* Node 0: linear mover start */
-    paths[0].p[0] = 0.0f;
-    paths[0].e[0] = 1.0f;
-    paths[0].t    = 1.0f;
-    paths[0].tm   = 1000;
-    paths[0].pi   = 1;
-    paths[0].f    = 1;
-    paths[0].p0   = -1;
-    paths[0].p1   = -1;
-
-    /* Node 1: linear mover end */
-    paths[1].p[0] = 10.0f;
-    paths[1].e[0] = 1.0f;
-    paths[1].t    = 1.0f;
-    paths[1].tm   = 1000;
-    paths[1].pi   = 0;
-    paths[1].f    = 1;
-    paths[1].p0   = -1;
-    paths[1].p1   = -1;
-
-    /* Node 2: parented orientation mover (90 deg yaw rotation) parented to Node 0 */
-    paths[2].e[0] = 0.70710678f;
-    paths[2].e[2] = 0.70710678f;
-    paths[2].t    = 1.0f;
-    paths[2].tm   = 1000;
-    paths[2].pi   = 2;
-    paths[2].f    = 1;
-    paths[2].s    = 1;
-    paths[2].p0   = 0;
-    paths[2].p1   = 0;
-    paths[2].fl   = P_PARENTED | P_ORIENTED;
-
-    body.p0 = 0;
-    body.p1 = 2;
-
-    base.pc = 3;
-    base.pv = paths;
-    base.bc = 1;
-    base.bv = &body;
-
-    if (!sol_load_vary(&vary, &base))
-        exit(1);
-
-    /* Initial state */
-    sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
-    if (!vec3_approx(p, 0.0f, 0.0f, 0.0f))
-        exit(1);
-
-    sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
-    if (fabsf(e[0] - 0.70710678f) > 0.001f || fabsf(e[2] - 0.70710678f) > 0.001f)
-        exit(1);
-
-    /* Advance by 0.5s */
-    sol_move_step(&vary, NULL, 0.5f, 500);
-
-    sol_body_p(p, &vary, vary.bv[0].mi, 0.0f);
-    if (!vec3_approx(p, 5.0f, 0.0f, 0.0f))
-        exit(1);
-
-    sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
-    if (fabsf(e[0] - 0.70710678f) > 0.001f || fabsf(e[2] - 0.70710678f) > 0.001f)
-        exit(1);
-
-    sol_free_vary(&vary);
-}
-
 static void test_sol_mover_parented_relative_orientation(void)
 {
     struct s_base base;
     struct s_vary vary;
     struct b_path paths[3];
-    struct b_body bodys[2];
+    struct b_body bodies[2];
     float e[4];
-
     /* 45 degree yaw: cos(22.5 deg) ~= 0.92387953, sin(22.5 deg) ~= 0.38268343 */
     const float q45_w = 0.92387953f;
     const float q45_y = 0.38268343f;
-
     memset(&base, 0, sizeof (base));
     memset(&vary, 0, sizeof (vary));
     memset(paths, 0, sizeof (paths));
-    memset(bodys, 0, sizeof (bodys));
-
+    memset(bodies, 0, sizeof (bodies));
     /* Node 0: oriented mover with 45 degree yaw */
     paths[0].e[0] = q45_w;
     paths[0].e[2] = q45_y;
@@ -816,7 +606,6 @@ static void test_sol_mover_parented_relative_orientation(void)
     paths[0].f    = 1;
     paths[0].p0   = -1;
     paths[0].p1   = -1;
-
     /* Node 1: child orientation node with identity relative orientation */
     paths[1].e[0] = 1.0f;
     paths[1].fl   = P_PARENTED | P_ORIENTED;
@@ -826,7 +615,6 @@ static void test_sol_mover_parented_relative_orientation(void)
     paths[1].f    = 1;
     paths[1].p0   = 0;
     paths[1].p1   = 0;
-
     /* Node 2: child orientation node with relative 45 deg yaw to reach 90 deg */
     paths[2].e[0] = q45_w;
     paths[2].e[2] = q45_y;
@@ -837,32 +625,205 @@ static void test_sol_mover_parented_relative_orientation(void)
     paths[2].f    = 1;
     paths[2].p0   = 0;
     paths[2].p1   = 0;
-
-    bodys[0].p0 = 0;
-    bodys[0].p1 = 1;
-
-    bodys[1].p0 = 0;
-    bodys[1].p1 = 2;
-
+    bodies[0].p0 = 0;
+    bodies[0].p1 = 1;
+    bodies[1].p0 = 0;
+    bodies[1].p1 = 2;
     base.pc = 3;
     base.pv = paths;
     base.bc = 2;
-    base.bv = bodys;
-
+    base.bv = bodies;
     if (!sol_load_vary(&vary, &base))
         exit(1);
-
     /* Child 1 with identity relative rotation matches parent 45 deg yaw */
     sol_body_e(e, &vary, vary.bv[0].mj, 0.0f);
     if (fabsf(e[0] - q45_w) > 0.001f || fabsf(e[2] - q45_y) > 0.001f)
         exit(1);
-
     /* Child 2 with 45 deg relative rotation compounds to 90 deg yaw */
     sol_body_e(e, &vary, vary.bv[1].mj, 0.0f);
     if (fabsf(e[0] - 0.70710678f) > 0.001f || fabsf(e[2] - 0.70710678f) > 0.001f)
         exit(1);
+    sol_free_vary(&vary);
+}
+
+static void test_sol_part_bill(void)
+{
+    char dir_tmpl[] = "/tmp/nb_test_solid_XXXXXX";
+    char *dir = mkdtemp(dir_tmpl);
+    char sol_path[512];
+
+    struct s_base src, dst;
+    struct s_vary vary;
+
+    struct b_mtrl mtrls[3];
+    struct b_vert verts[5];
+    struct b_side sides[5];
+    struct b_texc texcs[1];
+    struct b_offs offs[5];
+    struct b_geom geoms[5];
+    struct b_path paths[2];
+    struct b_body bodies[2];
+    int           indx[5];
+    int i;
+
+    if (!dir)
+        exit(1);
+
+    snprintf(sol_path, sizeof (sol_path), "%s/part.sol", dir);
+
+    memset(&src, 0, sizeof (src));
+    memset(mtrls, 0, sizeof (mtrls));
+    memset(verts, 0, sizeof (verts));
+    memset(sides, 0, sizeof (sides));
+    memset(texcs, 0, sizeof (texcs));
+    memset(offs, 0, sizeof (offs));
+    memset(geoms, 0, sizeof (geoms));
+    memset(paths, 0, sizeof (paths));
+    memset(bodies, 0, sizeof (bodies));
+
+    /* Material 0 uses legacy lit particle, material 1 is lit mesh, material 2 uses sparkle particle. */
+    mtrls[0].fl = M_ADDITIVE | M_LIT | M_PARTICLE;
+    mtrls[0].d[0] = 1.0f; mtrls[0].d[1] = 1.0f; mtrls[0].d[3] = 1.0f;
+    strcpy(mtrls[0].f, "geom/goal/goal");
+
+    mtrls[1].fl = M_LIT;
+    mtrls[1].d[0] = 1.0f; mtrls[1].d[1] = 1.0f; mtrls[1].d[2] = 1.0f; mtrls[1].d[3] = 1.0f;
+    strcpy(mtrls[1].f, "mtrl/blue");
+
+    mtrls[2].fl = M_ADDITIVE | M_SPARKLE | M_PARTICLE;
+    mtrls[2].d[0] = 1.0f; mtrls[2].d[1] = 1.0f; mtrls[2].d[2] = 1.0f; mtrls[2].d[3] = 1.0f;
+    strcpy(mtrls[2].f, "geom/jump/jump");
+
+    verts[0].p[0] = 1.0f; verts[0].p[1] = 2.0f; verts[0].p[2] = 3.0f;
+    verts[1].p[0] = 4.0f; verts[1].p[1] = 5.0f; verts[1].p[2] = 6.0f;
+    verts[2].p[0] = 7.0f; verts[2].p[1] = 8.0f; verts[2].p[2] = 9.0f;
+    verts[3].p[0] = 2.0f; verts[3].p[1] = 3.0f; verts[3].p[2] = 4.0f;
+    verts[4].p[0] = 5.0f; verts[4].p[1] = 6.0f; verts[4].p[2] = 7.0f;
+
+    sides[0].n[0] =  1.0f;
+    sides[1].n[1] =  1.0f;
+    sides[2].n[2] =  1.0f;
+    sides[3].n[0] = -1.0f;
+    sides[4].n[1] = -1.0f;
+
+    for (i = 0; i < 5; i++)
+    {
+        offs[i].ti = 0;
+        offs[i].si = i;
+        offs[i].vi = i;
+    }
+
+    /*
+     * Body 0 (p0=0, p1=1):
+     *   geom 0 (mi=0): verts 0, 1, 2
+     *   geom 1 (mi=0): verts 1, 2, 3 -> verts 1 & 2 shared, deduplicated to 4 total
+     *   geom 2 (mi=1): regular mesh, must remain in body 0
+     *   geom 3 (mi=2): verts 0, 1, 4 -> 3 billboards for mi=2
+     * Body 1 (p0=1, p1=0):
+     *   geom 4 (mi=0): verts 2, 3, 4 -> 3 billboards for mi=0
+     *
+     * Expected contiguous grouping by material:
+     *   rv[0..3]: mi=0 from body 0 (p0=0, p1=1), verts 0, 1, 2, 3
+     *   rv[4..6]: mi=0 from body 1 (p0=1, p1=0), verts 2, 3, 4
+     *   rv[7..9]: mi=2 from body 0 (p0=0, p1=1), verts 0, 1, 4
+     */
+    geoms[0].mi = 0; geoms[0].oi = 0; geoms[0].oj = 1; geoms[0].ok = 2;
+    geoms[1].mi = 0; geoms[1].oi = 1; geoms[1].oj = 2; geoms[1].ok = 3;
+    geoms[2].mi = 1; geoms[2].oi = 0; geoms[2].oj = 1; geoms[2].ok = 2;
+    geoms[3].mi = 2; geoms[3].oi = 0; geoms[3].oj = 1; geoms[3].ok = 4;
+    geoms[4].mi = 0; geoms[4].oi = 2; geoms[4].oj = 3; geoms[4].ok = 4;
+
+    for (i = 0; i < 2; i++)
+    {
+        paths[i].e[0] = 1.0f;
+        paths[i].t    = 1.0f;
+        paths[i].tm   = 1000;
+        paths[i].pi   = i;
+        paths[i].f    = 1;
+        paths[i].p0   = -1;
+        paths[i].p1   = -1;
+    }
+
+    for (i = 0; i < 5; i++)
+        indx[i] = i;
+
+    bodies[0].p0 = 0;
+    bodies[0].p1 = 1;
+    bodies[0].ni = -1;
+    bodies[0].g0 = 0;
+    bodies[0].gc = 4;
+
+    bodies[1].p0 = 1;
+    bodies[1].p1 = 0;
+    bodies[1].ni = -1;
+    bodies[1].g0 = 4;
+    bodies[1].gc = 1;
+
+    src.mc = 3; src.mv = mtrls;
+    src.vc = 5; src.vv = verts;
+    src.sc = 5; src.sv = sides;
+    src.tc = 1; src.tv = texcs;
+    src.oc = 5; src.ov = offs;
+    src.gc = 5; src.gv = geoms;
+    src.pc = 2; src.pv = paths;
+    src.bc = 2; src.bv = bodies;
+    src.ic = 5; src.iv = indx;
+
+    if (!fs_init(NULL))
+        exit(1);
+
+    fs_add_path(dir);
+    fs_set_write_dir(dir);
+
+    if (!sol_stor_base(&src, "part.sol"))
+        exit(1);
+
+    if (!sol_load_base(&dst, "part.sol"))
+        exit(1);
+
+    if (dst.rc != 10) exit(1);
+    if ((dst.mv[0].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) exit(1);
+    if ((dst.mv[0].fl & M_LIT) != 0) exit(1);
+    if ((dst.mv[1].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != 0) exit(1);
+    if ((dst.mv[1].fl & M_LIT) == 0) exit(1);
+    if ((dst.mv[2].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) exit(1);
+    if ((dst.mv[2].fl & M_LIT) != 0) exit(1);
+
+    {
+        static const int exp_mi[10] = { 0, 0, 0, 0, 0, 0, 0, 2, 2, 2 };
+        static const int exp_p0[10] = { 0, 0, 0, 0, 1, 1, 1, 0, 0, 0 };
+        static const int exp_p1[10] = { 1, 1, 1, 1, 0, 0, 0, 1, 1, 1 };
+        static const int exp_vi[10] = { 0, 1, 2, 3, 2, 3, 4, 0, 1, 4 };
+
+        for (i = 0; i < 10; i++)
+        {
+            const struct b_bill *rp = dst.rv + i;
+            int vi = exp_vi[i];
+
+            if (rp->fl != 0) exit(1);
+            if (rp->mi != exp_mi[i]) exit(1);
+            if (rp->p0 != exp_p0[i] || rp->p1 != exp_p1[i]) exit(1);
+            if (fabsf(rp->w[0] - 0.16f) > 0.001f) exit(1);
+            if (fabsf(rp->h[0] - 0.16f) > 0.001f) exit(1);
+            if (rp->rx[0] != 0.0f || rp->rx[1] != 0.0f || rp->rx[2] != 0.0f) exit(1);
+            if (!vec3_approx(rp->p, verts[vi].p[0], verts[vi].p[1], verts[vi].p[2])) exit(1);
+        }
+    }
+
+    if (!sol_load_vary(&vary, &dst))
+        exit(1);
+
+    if (vary.rc != 10) exit(1);
+    for (i = 0; i < 10; i++)
+        if (vary.rv[i].mi < 0 || vary.rv[i].mj < 0)
+            exit(1);
 
     sol_free_vary(&vary);
+    sol_free_base(&dst);
+    fs_quit();
+
+    remove(sol_path);
+    rmdir(dir);
 }
 
 int test_solid_all(void)
@@ -881,6 +842,7 @@ int test_solid_all(void)
     RUN_TEST("test_sol_mover_rotation_parent", test_sol_mover_rotation_parent, pass);
     RUN_TEST("test_sol_mover_parented_orientation", test_sol_mover_parented_orientation, pass);
     RUN_TEST("test_sol_mover_parented_relative_orientation", test_sol_mover_parented_relative_orientation, pass);
+    RUN_TEST("test_sol_part_bill", test_sol_part_bill, pass);
 
     return pass;
 }

@@ -83,7 +83,7 @@ static int switchball_speeding_action(int tok, int val)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                              !campaign_hardcore_norecordings() &&
 #endif
-                             curr_mode() != MODE_NONE ? demo_fp : NULL);
+                             curr_mode() != MODE_NONE);
 
             progress_stat(curr_status());
             return goto_state(&st_fail);

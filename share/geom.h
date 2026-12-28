@@ -84,10 +84,10 @@ void back_load_objects(void);
 void maxspeed_draw(struct s_rend *);
 
 void beam_draw(struct s_rend *, const GLfloat *, const GLfloat *, GLfloat, GLfloat);
-void goal_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat, GLfloat);
-void jump_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat, GLfloat);
+void goal_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat, const GLfloat *, GLfloat);
+void jump_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat, const GLfloat *, GLfloat);
 #ifdef MAPC_INCLUDES_CHKP
-void chkp_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat);
+void chkp_draw(struct s_rend *, const GLfloat *, GLfloat, GLfloat, const GLfloat *, GLfloat);
 #endif
 void flag_draw(struct s_rend *, const GLfloat *);
 void mark_draw(struct s_rend *);

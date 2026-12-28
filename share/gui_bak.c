@@ -2743,8 +2743,8 @@ static void gui_paint_clock(int id)
 
         /* Translate to the widget center, and apply the pulse scale. */
 
-        glTranslatef((GLfloat) (widget[id].x + widget[id].w / 2 + widget[id].offset_x),
-                     (GLfloat) (widget[id].y + widget[id].h / 2 + widget[id].offset_y), 0.0f);
+        glTranslatef((GLfloat) (widget[id].x + px + widget[id].offset_x),
+                     (GLfloat) (widget[id].y + py + widget[id].offset_y), 0.0f);
 
         if (!GUI_CONFIG_HWACCEL_DECISION)
             glScalef(widget[id].pulse_scale,

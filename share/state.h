@@ -131,6 +131,7 @@ void st_angle(float, float);
 void st_wheel(int, int);
 int  st_click(int, int);
 int  st_keybd(int, int);
+int  st_keybd_raw(int);
 int  st_buttn(int, int);
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__)

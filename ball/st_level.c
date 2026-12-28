@@ -222,12 +222,12 @@ static int level_loading_enter(struct state *st, struct state *prev, int intent)
 /*---------------------------------------------------------------------------*/
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-#define ST_LEVEL_CHECK_NODEMO                                       \
-    (check_nodemo == 1 && !demo_fp && nodemo_warnonlyonce &&        \
+#define ST_LEVEL_CHECK_NODEMO                                           \
+    (check_nodemo == 1 && !demo_play_active() && nodemo_warnonlyonce && \
      !campaign_hardcore_norecordings() && curr_mode() != MODE_NONE)
 #else
-#define ST_LEVEL_CHECK_NODEMO                                \
-    (check_nodemo == 1 && !demo_fp && nodemo_warnonlyonce && \
+#define ST_LEVEL_CHECK_NODEMO                                           \
+    (check_nodemo == 1 && !demo_play_active() && nodemo_warnonlyonce && \
      curr_mode() != MODE_NONE)
 #endif
 
@@ -839,13 +839,6 @@ static int level_enter(struct state *st, struct state *prev, int intent)
 #else
     show_info = 1;
 #endif
-
-    /* New: Checkpoints */
-    game_client_sync(
-#ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
-                     !campaign_hardcore_norecordings() &&
-#endif
-                     curr_mode() != MODE_NONE ? demo_fp : NULL);
 
     game_client_fly(1.0f);
     hud_update(0, 0.0f);

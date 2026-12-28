@@ -80,6 +80,7 @@ enum fs_path_type
 struct fs_file_s
 {
     FILE *handle;
+    char *buffer;
 
     void   *zip_file_data;
     size_t  zip_file_pos;
@@ -721,6 +722,25 @@ fs_file fs_open_append(const char *path)
     return fs_open_write_flags(path, 1);
 }
 
+int fs_set_buffer(fs_file fh, size_t size)
+{
+    if (fh && fh->handle && !fh->buffer && size > 0)
+    {
+        char *buf = (char *) malloc(size);
+
+        if (buf)
+        {
+            if (setvbuf(fh->handle, buf, _IOFBF, size) == 0)
+            {
+                fh->buffer = buf;
+                return 1;
+            }
+            free(buf);
+        }
+    }
+    return 0;
+}
+
 int fs_close(fs_file fh)
 {
     int closed = 0;
@@ -731,6 +751,12 @@ int fs_close(fs_file fh)
         {
             if (fclose(fh->handle) == 0)
                 closed = 1;
+        }
+
+        if (fh->buffer)
+        {
+            free(fh->buffer);
+            fh->buffer = NULL;
         }
 
         if (fh->zip_file_data)

@@ -18,11 +18,15 @@ int main(void)
         pass = 0;
     if (!test_common_all())
         pass = 0;
+    if (!test_fs_all())
+        pass = 0;
     if (!test_level_all())
         pass = 0;
     if (!test_solid_all())
         pass = 0;
     if (!test_mapc_all())
+        pass = 0;
+    if (!test_vec3_all())
         pass = 0;
 
     return pass ? 0 : 1;

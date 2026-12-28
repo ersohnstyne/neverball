@@ -84,8 +84,10 @@ int test_array_all(void);
 int test_list_all(void);
 int test_queue_all(void);
 int test_common_all(void);
+int test_fs_all(void);
 int test_level_all(void);
 int test_solid_all(void);
 int test_mapc_all(void);
+int test_vec3_all(void);
 
 #endif

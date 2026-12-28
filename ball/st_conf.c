@@ -113,7 +113,6 @@ struct state st_conf_gameplay;
 struct state st_conf_notification;
 struct state st_conf_controls;
 struct state st_conf_touch;
-struct state st_conf_keybd;
 struct state st_conf_controllers;
 struct state st_conf_calibrate;
 struct state st_conf_audio;
@@ -576,7 +575,6 @@ static int conf_account_action(int tok, int val)
             }
 #endif
             audio_play(config_get_d(CONFIG_ACCOUNT_SAVE) != 0 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_save();
             break;
 
         case CONF_ACCOUNT_LOAD:
@@ -622,7 +620,6 @@ static int conf_account_action(int tok, int val)
             }
 #endif
             audio_play(config_get_d(CONFIG_ACCOUNT_LOAD) != 1 ? "snd/2.2/game_button_down.ogg" : "snd/2.2/game_button_up.ogg", 1.0f);
-            config_save();
             break;
     }
 
@@ -1447,11 +1444,21 @@ static struct state *conf_controls_back;
 static int preset_id;
 static int key_preset_id;
 
+/*
+ * Map mouse_sense values to [0, 10], with 300 (default) at index 6.
+ * A higher mouse_sense value means lower sensitivity, so lower indices
+ * hold larger values and more steps remain below the default than above.
+ */
+
+static const int mouse_range[11] = {
+    1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
+};
+
 #ifdef SWITCHBALL_GUI
 static int camrot_mode_id;
 static int mouse_id;
 #else
-static int mouse_id[11];
+static int mouse_id[ARRAYSIZE(mouse_range)];
 #endif
 
 static int conf_controls_tiltingfloor_id  = 0;
@@ -1459,27 +1466,25 @@ static int conf_controls_autocalibrate_id = 0;
 
 static int conf_controls_invertyaxis_ids[2];
 
-/*
- * This maps mouse_sense 300 (default) to the 7th of an 11 button
- * series. Effectively there are more options for a lower-than-default
- * sensitivity than for a higher one.
- */
+static int mouse_range_map(int m)
+{
+    int best = 0;
+    int best_diff = abs(mouse_range[0] - m);
+    int i;
 
-#define MOUSE_RANGE_MIN  100
-#define MOUSE_RANGE_INC  50
-#define MOUSE_RANGE_MAX (MOUSE_RANGE_MIN + (MOUSE_RANGE_INC * 10))
+    for (i = 1; i < (int) ARRAYSIZE(mouse_range); i++)
+    {
+        int diff = abs(mouse_range[i] - m);
 
-/*
- * Map mouse_sense values to [0, 10]. A higher mouse_sense value means
- * lower sensitivity, thus counter-intuitively, 0 maps to the higher
- * value.
- */
+        if (diff < best_diff)
+        {
+            best_diff = diff;
+            best = i;
+        }
+    }
 
-#define MOUSE_RANGE_MAP(m) \
-    CLAMP(0, (MOUSE_RANGE_MAX - m) / MOUSE_RANGE_INC, 10)
-
-#define MOUSE_RANGE_UNMAP(i) \
-    (MOUSE_RANGE_MAX - (i * MOUSE_RANGE_INC))
+    return best;
+}
 
 static int control_get_input(void)
 {
@@ -1547,7 +1552,7 @@ static void control_set_input()
 
 static int conf_controls_action(int tok, int val)
 {
-    int mouse = MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
     int r = 1;
 
     CONF_SLIDER_CHECK_RANGE(CONTROLS_MOUSE_SENSE, mouse);
@@ -1589,7 +1594,7 @@ static int conf_controls_action(int tok, int val)
 
         case CONTROLS_MOUSE_SENSE:
             CONF_SLIDER_SET_RANGE(CONTROLS_MOUSE_SENSE, mouse);
-            config_set_d(CONFIG_MOUSE_SENSE, MOUSE_RANGE_UNMAP(mouse));
+            config_set_d(CONFIG_MOUSE_SENSE, mouse_range[mouse]);
 
 #ifdef SWITCHBALL_GUI
             conf_set_slider_v2(mouse_id, mouse);
@@ -1610,7 +1615,7 @@ static int conf_controls_action(int tok, int val)
             break;
 
         case CONTROLS_KEYBD:
-            return goto_state(&st_conf_keybd);
+            return goto_state(&st_keyboard);
 
         case CONTROLS_JOYSTICK:
             return goto_state(&st_conf_controllers);
@@ -1660,7 +1665,7 @@ static int conf_controls_gui(void)
 
     if ((id = gui_vstack(0)))
     {
-        int mouse = MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE));
+        int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
 
         conf_header(id, _("Controls"), GUI_BACK);
 
@@ -1739,6 +1744,7 @@ static int conf_controls_gui(void)
                                                                _("On"), 1, _("Off"), 0);
 #endif
             gui_space(id);
+
             conf_state_icon(id, _("Keyboard"), GUI_TRIANGLE_RIGHT, _("Configure"), CONTROLS_KEYBD);
         }
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
@@ -1959,406 +1965,6 @@ static int conf_touch_enter(struct state *st, struct state *prev, int intent)
  * please change from `conf_touch_enter()` to `touch_enter()`.
  */
 #define touch_enter conf_touch_enter
-
-/*---------------------------------------------------------------------------*/
-
-enum
-{
-    CONF_KEYBD_ASSIGN_KEY = GUI_LAST,
-};
-
-/*
- * This enum name will be redirected to CONF_KEYBD_ASSIGN_KEY for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `CONF_KEYBD_ASSIGN_KEY` to `KEYBD_ASSIGN_KEY`.
- */
-#define KEYBD_ASSIGN_KEY CONF_KEYBD_ASSIGN_KEY
-
-static struct state *conf_keybd_back;
-
-/*
- * This variable name will be redirected to conf_keybd_back for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_back` to `keybd_back`.
- */
-#define keybd_back conf_keybd_back
-
-static int conf_keybd_modal_key_id;
-static int conf_keybd_modal;
-static int conf_keybd_option_index;
-
-/*
- * This variable name will be redirected to conf_keybd_modal_key_id for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_modal_key_id` to `keybd_modal_key_id`.
- */
-#define keybd_modal_key_id conf_keybd_modal_key_id
-
-/*
- * This variable name will be redirected to conf_keybd_modal for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_modal` to `keybd_modal`.
- */
-#define keybd_modal conf_keybd_modal
-
-/*
- * This variable name will be redirected to conf_keybd_option_index for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_option_index` to `keybd_option_index`.
- */
-#define keybd_option_index conf_keybd_option_index
-
-static float keybd_modal_alpha = 0.0f;
-
-static const char *conf_keybd_option_names[] = {
-    N_("Auto-Camera"),
-    "KEYBD_KEY_CAM_1",
-    "KEYBD_KEY_CAM_2",
-    "KEYBD_KEY_CAM_3",
-    "",
-    N_("Restart Level"),
-    "",
-    N_("Tilt/Roll Forward"),
-    N_("Tilt/Roll Backward"),
-    N_("Tilt/Roll Left"),
-    N_("Tilt/Roll Right"),
-    "",
-    N_("Rotate Left"),
-    N_("Rotate Right")
-};
-
-/*
- * This variable name will be redirected to conf_keybd_option_names[] for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_option_names[]` to `keybd_option_names[]`.
- */
-#define keybd_option_names conf_keybd_option_names
-
-static int *conf_keybd_options[] = {
-    &CONFIG_KEY_CAMERA_TOGGLE,
-    &CONFIG_KEY_CAMERA_1,
-    &CONFIG_KEY_CAMERA_2,
-    &CONFIG_KEY_CAMERA_3,
-    NULL,
-    &CONFIG_KEY_RESTART,
-    NULL,
-    &CONFIG_KEY_FORWARD,
-    &CONFIG_KEY_BACKWARD,
-    &CONFIG_KEY_LEFT,
-    &CONFIG_KEY_RIGHT,
-    NULL,
-    &CONFIG_KEY_CAMERA_R,
-    &CONFIG_KEY_CAMERA_L
-};
-
-/*
- * This variable name will be redirected to conf_keybd_options[] for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_options[]` to `conf_keybd_options[]`.
- */
-#define keybd_options conf_keybd_options
-
-static int conf_keybd_option_ids[ARRAYSIZE(keybd_options)];
-
-/*
- * This variable name will be redirected to conf_keybd_option_ids[] for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_option_ids[]` to `conf_keybd_option_ids[]`.
- */
-#define keybd_option_ids conf_keybd_option_ids
-
-static void conf_keybd_set_label(int id, int value)
-{
-    gui_set_label(id, value ? SDL_GetKeyName(value) : _("Unassigned"));
-}
-
-/*
- * This function name will be redirected to conf_keybd_set_label() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_set_label()` to `keybd_set_label()`.
- */
-#define keybd_set_label conf_keybd_set_label
-
-static void conf_keybd_set_option(int index, int value)
-{
-    for (int i = 0; i < ARRAYSIZE(keybd_options); i++)
-    {
-        int option_id = *keybd_options[index];
-
-        if (value == config_get_d(option_id))
-        {
-            config_set_d(option_id, 0);
-            keybd_set_label(option_id, 0);
-        }
-    }
-
-    if (index < ARRAYSIZE(keybd_options))
-    {
-        int option_new = *keybd_options[index];
-
-        config_set_d(option_new, value);
-
-        keybd_set_label(keybd_option_ids[index], value);
-
-        /* Focus the next button. */
-
-        if (index < ARRAYSIZE(keybd_options) - 1)
-        {
-            /* Skip over marker, if any. */
-
-            if (index < ARRAYSIZE(keybd_options) - 2 &&
-                keybd_options[index + 1] == NULL)
-                gui_focus(keybd_option_ids[index + 2]);
-            else
-                gui_focus(keybd_option_ids[index + 1]);
-        }
-    }
-}
-
-/*
- * This function name will be redirected to conf_keybd_set_option() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_set_option()` to `keybd_set_option()`.
- */
-#define keybd_set_option conf_keybd_set_option
-
-static int conf_keybd_action(int tok, int val)
-{
-    GENERIC_GAMEMENU_ACTION;
-
-    int r = 1;
-
-    switch (tok)
-    {
-        case GUI_BACK:
-            if (keybd_modal)
-                keybd_modal = 0;
-            else
-            {
-                r = exit_state(keybd_back);
-                while (curr_state() != keybd_back)
-                {
-                    r = exit_state(keybd_back);
-                    keybd_back = NULL;
-                }
-            }
-            break;
-
-        case KEYBD_ASSIGN_KEY:
-            keybd_modal        = tok;
-            keybd_option_index = val;
-            break;
-    }
-
-    return r;
-}
-
-/*
- * This function name will be redirected to conf_keybd_action() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_action()` to `keybd_action()`.
- */
-#define keybd_action conf_keybd_action
-
-static int conf_keybd_gui(void)
-{
-    int id;
-
-    /* Initialize the configuration GUI. */
-
-    if ((id = gui_vstack(0)))
-    {
-        conf_header(id, _("Keyboard"), GUI_BACK);
-
-        int btn_id;
-        int value;
-
-        for (int i = 0; i < ARRAYSIZE(keybd_option_names); i++)
-        {
-            if (keybd_options[i])
-            {
-                char tmp_opt_name[MAXSTR];
-
-                if      (str_starts_with(keybd_option_names[i], "KEYBD_KEY_CAM_1"))
-                    SAFECPY(tmp_opt_name, cam_to_str(CAM_1));
-                else if (str_starts_with(keybd_option_names[i], "KEYBD_KEY_CAM_2"))
-                    SAFECPY(tmp_opt_name, cam_to_str(CAM_2));
-                else if (str_starts_with(keybd_option_names[i], "KEYBD_KEY_CAM_3"))
-                    SAFECPY(tmp_opt_name, cam_to_str(CAM_3));
-                else
-                    SAFECPY(tmp_opt_name, _(keybd_option_names[i]));
-
-                value = config_get_d(*keybd_options[i]);
-
-                if ((btn_id = conf_state(id, tmp_opt_name,
-                                             value ? SDL_GetKeyName(value) : _("Unassigned"),
-                                             KEYBD_ASSIGN_KEY)))
-                {
-                    keybd_option_ids[i] = btn_id;
-
-                    gui_set_state(btn_id, KEYBD_ASSIGN_KEY, i);
-
-                    keybd_set_label(btn_id, value);
-                }
-            }
-            else gui_space(id);
-        }
-
-        gui_layout(id, 0, 0);
-    }
-
-    return id;
-}
-
-/*
- * This function name will be redirected to conf_keybd_gui() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_gui()` to `keybd_gui()`.
- */
-#define keybd_gui conf_keybd_gui
-
-static int conf_keybd_modal_key_gui(void)
-{
-    int id;
-
-#if NB_HAVE_PB_BOTH==1
-    if ((id = gui_multi(0,
-                        _("Press any key on the keyboard\n"
-                          "to assign. Press ESC to cancel."),
-                        GUI_SML, GUI_COLOR_WHT)))
-#else
-    if ((id = gui_title_header(0, _("Press any key..."), GUI_MED, GUI_COLOR_WHT)))
-#endif
-        gui_layout(id, 0, 0);
-
-    return id;
-}
-
-/*
- * This function name will be redirected to conf_keybd_modal_key_gui() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_modal_key_gui()` to `keybd_modal_key_gui()`.
- */
-#define keybd_modal_key_gui conf_keybd_modal_key_gui
-
-static int conf_keybd_enter(struct state *st, struct state *prev, int intent)
-{
-    if (!keybd_back)
-        keybd_back = prev;
-
-    if (mainmenu_conf && !game_server_state() && !demo_state())
-        game_client_free(NULL);
-
-    conf_common_init(keybd_action, mainmenu_conf);
-
-    keybd_modal        = 0;
-    keybd_modal_key_id = keybd_modal_key_gui();
-
-    return transition_slide(keybd_gui(), 1, intent);
-}
-
-/*
- * This function name will be redirected to conf_keybd_enter() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_enter()` to `keybd_enter()`.
- */
-#define keybd_enter conf_keybd_enter
-
-static int conf_keybd_leave(struct state *st, struct state *next, int id, int intent)
-{
-    conf_common_leave(st, next, id, intent);
-
-    gui_delete(keybd_modal_key_id);
-    keybd_modal_key_id = 0;
-
-    keybd_modal_alpha = 0.0f;
-
-    return transition_slide(id, 0, intent);
-}
-
-/*
- * This function name will be redirected to conf_keybd_leave() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_leave()` to `keybd_leave()`.
- */
-#define keybd_leave conf_keybd_leave
-
-static void conf_keybd_paint(int id, float t)
-{
-    if (mainmenu_conf && !game_server_state() && !demo_state())
-    {
-        video_set_perspective((float) config_get_d(CONFIG_VIEW_FOV), 0.1f, FAR_DIST);
-        back_draw_easy();
-    }
-    else game_client_draw(0, t);
-
-    gui_paint(id);
-
-    if (conf_keybd_modal == KEYBD_ASSIGN_KEY)
-        gui_paint(keybd_modal_key_id);
-
-#if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
-    if (current_platform != PLATFORM_PC || console_gui_shown())
-        console_gui_list_paint();
-#endif
-}
-
-/*
- * This function name will be redirected to conf_keybd_paint() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_paint()` to `keybd_paint()`.
- */
-#define keybd_paint conf_keybd_paint
-
-static void conf_keybd_timer(int id, float dt)
-{
-    gui_timer(id, dt);
-    gui_alpha(id, 1 - keybd_modal_alpha);
-
-    if (conf_keybd_modal == KEYBD_ASSIGN_KEY)
-        keybd_modal_alpha = keybd_modal_alpha + (dt * 4);
-    else
-        keybd_modal_alpha = keybd_modal_alpha - (dt * 4);
-
-    keybd_modal_alpha = CLAMP(0.0f, keybd_modal_alpha, 1.0f);
-    gui_alpha(keybd_modal_key_id, keybd_modal_alpha);
-}
-
-/*
- * This function name will be redirected to conf_keybd_timer() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_timer()` to `keybd_timer()`.
- */
-#define keybd_timer conf_keybd_timer
-
-static int conf_keybd_keybd(int c, int d)
-{
-    if (d)
-    {
-        if (c == KEY_EXIT && conf_keybd_modal)
-        {
-            /* Allow backing out of other modal types with Escape key. */
-
-            conf_keybd_modal = 0;
-            return 1;
-        }
-        else if (conf_keybd_modal == KEYBD_ASSIGN_KEY)
-        {
-            keybd_set_option(keybd_option_index, c);
-            conf_keybd_modal = 0;
-            return 1;
-        }
-    }
-
-    return common_keybd(c, d);
-}
-
-/*
- * This function name will be redirected to conf_keybd_keybd() for modern WGCL source project.
- * To continue with legacy source project Neverball,
- * please change from `conf_keybd_keybd()` to `keybd_keybd()`.
- */
-#define keybd_keybd conf_keybd_keybd
 
 /*---------------------------------------------------------------------------*/
 
@@ -2848,6 +2454,19 @@ static void conf_controllers_set_option(int index, int value)
  */
 #define joystick_set_option conf_controllers_set_option
 
+static void conf_controllers_set_modal(int modal)
+{
+    conf_controllers_modal = modal;
+    st_keybd_raw(modal != 0);
+}
+
+/*
+ * This function name will be redirected to conf_controllers_set_modal() for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `conf_controllers_set_modal()` to `joystick_set_modal()`.
+ */
+#define joystick_set_modal conf_controllers_set_modal
+
 static int conf_controllers_action(int tok, int val)
 {
     int r = 1;
@@ -2858,18 +2477,19 @@ static int conf_controllers_action(int tok, int val)
     {
         case GUI_BACK:
             if (joystick_modal)
-                joystick_modal = 0;
+                joystick_set_modal(0);
             else
             {
                 r = exit_state(joystick_back);
                 joystick_back = NULL;
+                joystick_set_modal(0);
                 return r;
             }
             break;
 
         case JOYSTICK_ASSIGN_BUTTON:
         case JOYSTICK_ASSIGN_AXIS:
-            joystick_modal        = tok;
+            joystick_set_modal(tok);
             joystick_option_index = val;
             break;
     }
@@ -3015,7 +2635,7 @@ static int conf_controllers_enter(struct state *st, struct state *prev, int inte
 
     conf_common_init(joystick_action, mainmenu_conf);
 
-    conf_controllers_modal = 0;
+    joystick_set_modal(0);
 
     joystick_modal_button_id = joystick_modal_button_gui();
     joystick_modal_axis_id   = joystick_modal_axis_gui();
@@ -3032,6 +2652,8 @@ static int conf_controllers_enter(struct state *st, struct state *prev, int inte
 
 static int conf_controllers_leave(struct state *st, struct state *next, int id, int intent)
 {
+    joystick_set_modal(0);
+
     conf_common_leave(st, next, id, intent);
 
     gui_delete(joystick_modal_button_id);
@@ -3082,6 +2704,26 @@ static void conf_controllers_paint(int id, float t)
  */
 #define joystick_paint conf_controllers_paint
 
+static int conf_controllers_keybd(int c, int d)
+{
+    if (joystick_modal)
+    {
+        if (d & KEY_IS_PAUSE(c))
+            return joystick_action(GUI_BACK, 0);
+
+        return 1;
+    }
+
+    return common_keybd(c, d);
+}
+
+/*
+ * This function name will be redirected to conf_controllers_keybd() for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `conf_controllers_keybd()` to `joystick_keybd()`.
+ */
+#define joystick_keybd conf_controllers_keybd
+
 static int conf_controllers_buttn(int b, int d)
 {
     if (d)
@@ -3089,7 +2731,7 @@ static int conf_controllers_buttn(int b, int d)
         if (joystick_modal == JOYSTICK_ASSIGN_BUTTON)
         {
             joystick_set_option(joystick_option_index, b);
-            joystick_modal = 0;
+            joystick_set_modal(0);
             return 1;
         }
         else if (joystick_modal)
@@ -3097,7 +2739,7 @@ static int conf_controllers_buttn(int b, int d)
             /* Allow backing out of other modal types with B. */
 
             if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-                joystick_modal = 0;
+                joystick_set_modal(0);
 
             return 1;
         }
@@ -3120,7 +2762,7 @@ static void conf_controllers_stick(int id, int a, float v, int bump)
         if (bump)
         {
             joystick_set_option(joystick_option_index, a);
-            joystick_modal = 0;
+            joystick_set_modal(0);
         }
 
         return;
@@ -3411,13 +3053,6 @@ enum
  */
 #define AUDIO_NARRATOR_VOLUME CONF_AUDIO_NARRATOR_VOLUME
 #endif
-
-#define CONF_SLIDER_CHECK_RANGE(_tok_target, _val_curr) \
-    do { if (tok == _tok_target)                       \
-        if (val < 0 || val > 10) {                     \
-            audio_play(AUD_DISABLED, 1.0f); return 1;  \
-        }                                              \
-    } while (0)
 
 static int conf_audio_action(int tok, int val)
 {
@@ -4301,18 +3936,6 @@ struct state st_conf_touch = {
     common_buttn
 };
 
-struct state st_conf_keybd = {
-    keybd_enter,
-    keybd_leave,
-    keybd_paint,
-    keybd_timer,
-    common_point,
-    common_stick,
-    NULL,
-    common_click,
-    conf_keybd_keybd
-};
-
 struct state st_conf_controllers = {
     joystick_enter,
     conf_common_leave,
@@ -4322,7 +3945,7 @@ struct state st_conf_controllers = {
     joystick_stick,
     NULL,
     common_click,
-    common_keybd,
+    joystick_keybd,
     joystick_buttn
 };
 

@@ -317,7 +317,7 @@ static int play_ready_enter(struct state *st, struct state *prev, int intent)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                          !campaign_hardcore_norecordings() &&
 #endif
-                         curr_mode() != MODE_NONE ? demo_fp : NULL);
+                         curr_mode() != MODE_NONE ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
 
         play_update_client = 0;
@@ -372,7 +372,7 @@ static void play_ready_timer(int id, float dt)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                          !campaign_hardcore_norecordings() &&
 #endif
-                         curr_mode() != MODE_NONE ? demo_fp : NULL);
+                         curr_mode() != MODE_NONE ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
 
         play_update_client = 0;
@@ -470,7 +470,7 @@ static void play_set_timer(int id, float dt)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                          !campaign_hardcore_norecordings() &&
 #endif
-                         curr_mode() != MODE_NONE ? demo_fp : NULL);
+                         curr_mode() != MODE_NONE ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
 
         play_update_client = 0;
@@ -822,9 +822,6 @@ static int play_loop_enter(struct state *st, struct state *prev, int intent)
     if (WGCL_GAMEMODE_IS_CHALLENGE) EM_ASM({ Neverball.WGCLshowChallengeHUD(); });
 #endif
 
-    if (curr_clock() >= 1000)
-        audio_music_intensedanger_fade_out(0.5f);
-
     play_loop_touch_init();
 
     if ((prev != &st_play_ready &&
@@ -1054,7 +1051,7 @@ static void play_loop_timer(int id, float dt)
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
                          !campaign_hardcore_norecordings() &&
 #endif
-                         curr_mode() != MODE_NONE ? demo_fp : NULL);
+                         curr_mode() != MODE_NONE ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
 
         play_update_client = 0;
@@ -1642,6 +1639,7 @@ void wgcl_play_touch_pause(void)
     play_loop_touch_reset();
     touch_arrow_enabled = 0;
     game_client_maxspeed(0.0f, touch_arrow_enabled);
+    hud_speedup_reset();
     goto_ball_pause(curr_state());
 }
 

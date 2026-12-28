@@ -228,6 +228,7 @@ int CONFIG_CAMERA_3_ROTATE_MAX;
 int CONFIG_TOUCH_ROTATE;
 int CONFIG_TOUCH_MODE;
 int CONFIG_TOUCH_ROTATE_INVERT;
+int CONFIG_PUTT_STROKE_RATE;
 
 int CONFIG_ONLINE;
 int CONFIG_GAME;
@@ -432,6 +433,7 @@ static struct
     { &CONFIG_TOUCH_ROTATE,        "touch_rotate",        16 },
     { &CONFIG_TOUCH_MODE,          "touch_mode",          TOUCH_MODE_LR },
     { &CONFIG_TOUCH_ROTATE_INVERT, "touch_rotate_invert", 0 },
+    { &CONFIG_PUTT_STROKE_RATE,    "putt_stroke_rate",    60 },
 
     { &CONFIG_ONLINE, "online", 1 },
     { &CONFIG_GAME, "game", GAME_BALL },
@@ -470,16 +472,21 @@ static int dirty = 0;
 
 static void config_key(const char *s, int i)
 {
+    if (strcmp(s, "none") == 0)
+        config_set_d(i, 0);
+    else
+    {
 #if !defined(__GAMECUBE__) && !defined(__WII__)
-    SDL_Keycode c = SDL_GetKeyFromName(s);
+        SDL_Keycode c = SDL_GetKeyFromName(s);
 #else
-    SDL_Keycode c = 0;
+        SDL_Keycode c = 0;
 #endif
 
-    if (c == SDLK_UNKNOWN)
-        config_set_d(i, option_d[i].def);
-    else
-        config_set_d(i, c);
+        if (c == SDLK_UNKNOWN)
+            config_set_d(i, option_d[i].def);
+        else
+            config_set_d(i, c);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -951,7 +958,12 @@ void config_save(void)
                      i == CONFIG_KEY_RESTART       ||
                      i == CONFIG_KEY_SCORE_NEXT    ||
                      i == CONFIG_KEY_ROTATE_FAST)
-                s = SDL_GetKeyName((SDL_Keycode) option_d[i].cur);
+            {
+                s = option_d[i].cur ?
+                    SDL_GetKeyName((SDL_Keycode) option_d[i].cur) : "none";
+                if (!s || !s[0])
+                    s = "none";
+            }
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
             else if (i == CONFIG_CHEAT)
             {

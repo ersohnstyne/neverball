@@ -292,7 +292,7 @@ static int goal_gui(void)
 
                 if ((jd = gui_title_header(id, s2, GUI_LRG, gui_blu, gui_grn)))
                     gui_pulse(jd, 1.2f);
-                
+
                 int timer_diff = curr_times_diff();
 
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
@@ -883,7 +883,7 @@ static void goal_timer(int id, float dt)
                       && goal_intro_animation_time < 1.0f
                       && record_modes
                       && record_campaign
-                      && goal_intro_animation_phase == 1 ? demo_fp : NULL);
+                      && goal_intro_animation_phase == 1 ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
 
         while ((t > 0.05f && coins_id) &&
@@ -1295,7 +1295,7 @@ static void goal_hardcore_timer(int id, float dt)
     if (!restrict_hardcore_nextstate)
     {
         game_server_step(dt);
-        game_client_sync(NULL);
+        game_client_sync(0);
         game_client_blend(game_server_blend());
 
         game_step_fade(dt);

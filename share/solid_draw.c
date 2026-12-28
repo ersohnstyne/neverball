@@ -22,7 +22,6 @@
 #include <math.h>
 
 #include "glext.h"
-#include "video.h"
 #include "vec3.h"
 #include "geom.h"
 #include "image.h"
@@ -57,11 +56,11 @@ static const struct
     int in;
     int ex;
 } passes[PASS_MAX] = {
-    { 0,                       M_REFLECTIVE | M_TRANSPARENT | M_DECAL },
-    { M_DECAL,                 M_REFLECTIVE | M_TRANSPARENT },
-    { M_DECAL | M_TRANSPARENT, M_REFLECTIVE },
-    { M_TRANSPARENT,           M_REFLECTIVE | M_DECAL },
-    { M_REFLECTIVE,            0 }
+    { 0,                       M_REFLECTIVE | M_TRANSPARENT | M_DECAL | M_PARTICLE },
+    { M_DECAL,                 M_REFLECTIVE | M_TRANSPARENT | M_PARTICLE },
+    { M_DECAL | M_TRANSPARENT, M_REFLECTIVE | M_PARTICLE },
+    { M_TRANSPARENT,           M_REFLECTIVE | M_DECAL | M_PARTICLE },
+    { M_REFLECTIVE,            M_PARTICLE }
 };
 
 /*---------------------------------------------------------------------------*/
@@ -253,6 +252,11 @@ static int sol_count_body(const struct b_body *bp,
                           const struct s_base *base, int mi)
 {
     int li, c = 0;
+
+    /* Particle meshes are rendered as billboards, not mesh VBOs. */
+
+    if (base->mv[mi].fl & M_PARTICLE)
+        return 0;
 
     /* Count all lump geoms with the given material. */
 
@@ -548,9 +552,7 @@ static void sol_draw_mesh(const struct d_mesh *mp,
 
         /* Draw the mesh. */
 
-        if (rend && rend->curr_mtrl.base.fl & M_PARTICLE)
-            glDrawArrays(GL_POINTS, 0, mp->vbc);
-        else glDrawElements(GL_TRIANGLES, mp->ebc, GL_UNSIGNED_SHORT, 0);
+        glDrawElements(GL_TRIANGLES, mp->ebc, GL_UNSIGNED_SHORT, 0);
     }
 }
 
@@ -576,9 +578,7 @@ static void sol_draw_mesh_debug(const struct d_mesh *mp,
 
         /* Draw the mesh. */
 
-        if (rend && rend->curr_mtrl.base.fl & M_PARTICLE)
-            glDrawArrays(GL_POINTS, 0, mp->vbc);
-        else glDrawElements(GL_TRIANGLES, mp->ebc, GL_UNSIGNED_SHORT, 0);
+        glDrawElements(GL_TRIANGLES, mp->ebc, GL_UNSIGNED_SHORT, 0);
 
         glBindBuffer_(GL_ARRAY_BUFFER,         0);
         glBindBuffer_(GL_ELEMENT_ARRAY_BUFFER, 0);
@@ -710,7 +710,7 @@ int sol_load_draw(struct s_draw *draw, struct s_vary *vary, int s)
     draw->shadowed  = s;
 
     /* Initialize all bodies for this file. */
-    
+
     if (draw->base->bc)
     {
         if (!(draw->bv = (struct d_body *) (calloc(draw->base->bc, sizeof (*draw->bv)))))
@@ -864,11 +864,6 @@ void sol_back(const struct s_draw *draw,
     if (!(draw && draw->base &&
           draw->base->rc && draw->base->rv)) return;
 
-    //glDisable(GL_LIGHTING);
-    //glDisable(GL_LIGHT0);
-    //glDisable(GL_LIGHT1);
-    //glDisable(GL_LIGHT2);
-
     glDepthMask(GL_FALSE);
 
     sol_bill_enable(draw);
@@ -880,6 +875,11 @@ void sol_back(const struct s_draw *draw,
         for (ri = 0; ri < draw->base->rc; ri++)
         {
             const struct b_bill *rp = draw->base->rv + ri;
+
+            /* Skip particle billboards in background distance pass. */
+
+            if (draw->base->mv[rp->mi].fl & M_PARTICLE)
+                continue;
 
             /* Render only billboards at distances between n and f. */
 
@@ -931,10 +931,19 @@ void sol_back(const struct s_draw *draw,
     glDepthMask(GL_TRUE);
 }
 
+/*
+ * Render billboards with optional entity position scaling s. Position scaling
+ * is applied separately from quad size so particle quads stay square under
+ * non-uniform {r, h, r} transforms.
+ */
 void sol_bill(const struct s_draw *draw,
-              struct s_rend *rend, const float *M, float t)
+              struct s_rend *rend,
+              const float *M,
+              const float *s,
+              float t)
 {
     float p[3];
+    int color_set = 0;
 
     if (!(draw && draw->base &&
           draw->base->rc && draw->base->rv)) return;
@@ -947,20 +956,68 @@ void sol_bill(const struct s_draw *draw,
         {
             const struct b_bill *rp = draw->base->rv + ri;
 
-            float T = rp->t * t;
-            float S = fsinf(T);
-
-            float w  = rp->w [0] + rp->w [1] * T + rp->w [2] * S;
-            float h  = rp->h [0] + rp->h [1] * T + rp->h [2] * S;
-            float rx = rp->rx[0] + rp->rx[1] * T + rp->rx[2] * S;
-            float ry = rp->ry[0] + rp->ry[1] * T + rp->ry[2] * S;
-            float rz = rp->rz[0] + rp->rz[1] * T + rp->rz[2] * S;
+            int fl;
+            float T, S, w, h, rx, ry, rz;
+            float k = 1.0f;
 
             /* Calculate the position without modelview to preserve the billboard effect. */
 
-            sol_entity_world(p, draw->vary, draw->vary->rv[ri].mi, draw->vary->rv[ri].mj, rp->p);
-
             r_apply_mtrl(rend, draw->base->mtrls[rp->mi]);
+
+            /* Apply optional entity position scale without shearing the quad. */
+
+            if (s)
+            {
+                p[0] *= s[0];
+                p[1] *= s[1];
+                p[2] *= s[2];
+            }
+
+            fl = rend->curr_mtrl.base.fl;
+
+            /*
+             * Pulse brightness over time (2 rad/s); offset each billboard
+             * by the golden angle (pi * (3 - sqrt(5)) ~= 2.3999632 rad)
+             * so phases spread evenly across ri without pulsing in sync
+             * or forming repeating patterns.
+             */
+
+            if (fl & M_SPARKLE)
+            {
+                k = fsinf(t * 2.0f + (float)ri * 2.3999632f);
+
+                if (k <= 0.0f)
+                    continue;
+            }
+
+            T = rp->t * t;
+            S = fsinf(T);
+
+            w  = rp->w[0] + rp->w[1] * T + rp->w[2] * S;
+            h  = rp->h[0] + rp->h[1] * T + rp->h[2] * S;
+            rx = rp->rx[0] + rp->rx[1] * T + rp->rx[2] * S;
+            ry = rp->ry[0] + rp->ry[1] * T + rp->ry[2] * S;
+            rz = rp->rz[0] + rp->rz[1] * T + rp->rz[2] * S;
+
+            /* Apply material diffuse and sparkle intensity via glColor. */
+
+            if (fl & M_PARTICLE)
+            {
+                const float *d = rend->curr_mtrl.base.d;
+
+                glColor4f_(d[0], d[1], d[2], d[3] * k);
+                color_set = 1;
+            }
+            else if (fl & M_SPARKLE)
+            {
+                glColor4f_(1.0f, 1.0f, 1.0f, k);
+                color_set = 1;
+            }
+            else if (color_set)
+            {
+                glColor4f_(1.0f, 1.0f, 1.0f, 1.0f);
+                color_set = 0;
+            }
 
             glPushMatrix();
             {
@@ -980,6 +1037,11 @@ void sol_bill(const struct s_draw *draw,
         }
     }
     sol_bill_disable();
+
+    /* Restore default color if any billboard modified it. */
+
+    if (color_set)
+        glColor4f_(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1374,24 +1436,6 @@ void r_apply_mtrl(struct s_rend *rend, int mi)
         /* Update alpha function. */
 
         glAlphaFunc(mtrl_func(mp->base.alpha_func), mp->base.alpha_ref);
-    }
-
-    /* Point sprite. */
-
-    if ((mp_flags & M_PARTICLE) ^ (mq_flags & M_PARTICLE))
-    {
-        if (mp_flags & M_PARTICLE)
-        {
-            const int s = video.device_h / 4;
-            const GLfloat c[3] = { 0.0f, 0.0f, 1.0f };
-
-            glEnable (GL_POINT_SPRITE);
-            glTexEnvi(GL_POINT_SPRITE, GL_COORD_REPLACE, GL_TRUE);
-            glPointParameterfv_(GL_POINT_DISTANCE_ATTENUATION, c);
-            glPointParameterf_ (GL_POINT_SIZE_MIN, 1);
-            glPointParameterf_ (GL_POINT_SIZE_MAX, s);
-        }
-        else glDisable(GL_POINT_SPRITE);
     }
 
     /* Lighting. */

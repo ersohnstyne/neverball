@@ -156,6 +156,8 @@ void   m_basis(float *M, const float e0[3],
 void   m_xlt(float *, const float v[3]);               /* Translation (Matrix) */
 void   m_scl(float *, const float v[3]);               /* Scale (Matrix)     */
 void   m_rot(float *, const float v[3], float);        /* Rotate Axis (Matrix) */
+void   m_quat(float *, const float *);
+void   m_bill(float *, const float *, const float *);
 
 void   m_mult(float *, const float *, const float *);  /* Multiply (Matrix)  */
 void   m_pxfm(float *, const float *, const float *);

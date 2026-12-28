@@ -14,6 +14,18 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#elif NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
+#define SDL_ENABLE_OLD_NAMES
+#include <SDL3/SDL_thread.h>
+#include <SDL3/SDL_oldnames.h>
+#elif _WIN32 && __MINGW32__
+#include <SDL2/SDL_thread.h>
+#elif _WIN32 && _MSC_VER
+#include <SDL_thread.h>
+#elif _WIN32
+#error Security compilation error: No target include file in path for Windows specified!
+#else
+#include <SDL_thread.h>
 #endif
 
 #include <stdio.h>
@@ -31,6 +43,8 @@
 #include "level.h"
 #include "array.h"
 #include "dir.h"
+#include "cmd.h"
+#include "queue.h"
 
 #include "game_server.h"
 #include "game_client.h"
@@ -418,14 +432,161 @@ const char *demo_format_name(const char *fmt,
 }
 
 /*---------------------------------------------------------------------------*/
+/*
+ * Offload cmd_put() and stdio writes to a background thread so gameplay does
+ * not block on disk I/O. Emscripten writes directly because MEMFS is already
+ * in-memory.
+ */
+
+static fs_file writer_fp;
+
+#ifdef __EMSCRIPTEN__
+
+static void demo_writer_init(fs_file fp)
+{
+    writer_fp = fp;
+}
+
+void demo_play_cmd(union cmd *cmdp)
+{
+    cmd_put(writer_fp, cmdp);
+    cmd_free(cmdp);
+}
+
+static void demo_writer_stop(void)
+{
+    writer_fp = NULL;
+}
+
+#else
+
+static Queue       writer_queue;
+static SDL_mutex  *writer_mutex;
+static SDL_cond   *writer_cond;
+static SDL_Thread *writer_thread;
+static int         writer_stop;
+
+static int demo_writer_main(void *data)
+{
+    (void) data;
+
+    SDL_LockMutex(writer_mutex);
+
+    for (;;)
+    {
+        while (queue_empty(writer_queue) && !writer_stop)
+            SDL_CondWait(writer_cond, writer_mutex);
+
+        if (!queue_empty(writer_queue))
+        {
+            union cmd *cmdp = (union cmd *) queue_deq(writer_queue);
+
+            SDL_UnlockMutex(writer_mutex);
+
+            cmd_put(writer_fp, cmdp);
+            cmd_free(cmdp);
+
+            SDL_LockMutex(writer_mutex);
+        }
+        else if (writer_stop)
+        {
+            break;
+        }
+    }
+
+    SDL_UnlockMutex(writer_mutex);
+    fs_flush(writer_fp);
+    return 0;
+}
+
+static void demo_writer_init(fs_file fp)
+{
+    writer_fp    = fp;
+    writer_queue = queue_new();
+    writer_mutex = SDL_CreateMutex();
+    writer_cond  = SDL_CreateCond();
+    writer_stop  = 0;
+
+    if (writer_queue && writer_mutex && writer_cond)
+        writer_thread = SDL_CreateThread(demo_writer_main, "demo_writer", NULL);
+
+    if (!writer_thread)
+    {
+        if (writer_cond)  { SDL_DestroyCond(writer_cond);   writer_cond  = NULL; }
+        if (writer_mutex) { SDL_DestroyMutex(writer_mutex); writer_mutex = NULL; }
+        if (writer_queue) { queue_free(writer_queue);       writer_queue = NULL; }
+    }
+}
+
+void demo_play_cmd(union cmd *cmdp)
+{
+    if (writer_thread)
+    {
+        int was_empty;
+
+        SDL_LockMutex(writer_mutex);
+        was_empty = queue_empty(writer_queue);
+        queue_enq(writer_queue, cmdp);
+        SDL_UnlockMutex(writer_mutex);
+
+        /*
+         * Signal outside the lock to avoid immediate lock contention; wakeup
+         * cannot be lost because was_empty and queue_enq ran under writer_mutex.
+         */
+        if (was_empty)
+            SDL_CondSignal(writer_cond);
+        return;
+    }
+
+    cmd_put(writer_fp, cmdp);
+    cmd_free(cmdp);
+}
+
+static void demo_writer_stop(void)
+{
+    if (writer_thread)
+    {
+        SDL_LockMutex(writer_mutex);
+        writer_stop = 1;
+        SDL_UnlockMutex(writer_mutex);
+
+        SDL_CondSignal(writer_cond);
+
+        SDL_WaitThread(writer_thread, NULL);
+        writer_thread = NULL;
+
+        SDL_DestroyCond(writer_cond);
+        writer_cond = NULL;
+
+        SDL_DestroyMutex(writer_mutex);
+        writer_mutex = NULL;
+
+        queue_free(writer_queue);
+        writer_queue = NULL;
+    }
+
+    writer_fp = NULL;
+}
+
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+#define DEMO_WRITE_BUF_SIZE (256 * 1024)
 
 static struct demo demo_play;
+
+static int demo_stat_valid;
 
 int demo_play_init(const char *name, const struct level *level,
                    int mode, int scores, int balls, int times, float speedpercent)
 {
 #if !DISABLE_RECORDINGS
     struct demo *d = &demo_play;
+
+    /* Stop any prior active recording before memset overwrites demo_play.path. */
+    if (demo_play_active())
+        demo_play_stop(1);
 
     memset(d, 0, sizeof (*d));
 
@@ -446,26 +607,37 @@ int demo_play_init(const char *name, const struct level *level,
     d->speedpercent = speedpercent;
     if ((demo_fp = fs_open_write(d->path)))
     {
+        /* Write the header before the worker thread starts and takes ownership of demo_fp. */
+#ifndef __EMSCRIPTEN__
+        fs_set_buffer(demo_fp, DEMO_WRITE_BUF_SIZE);
+#endif
         demo_header_write(demo_fp, d);
+        demo_stat_valid = 0;
+
+        demo_writer_init(demo_fp);
         return 1;
     }
 #endif
     return 0;
 }
 
+int demo_play_active(void)
+{
+    return demo_fp != NULL && writer_fp != NULL;
+}
+
 void demo_play_stat(int status, int coins, int timer)
 {
-    if (demo_fp)
+    /*
+     * Defer header patching until demo_play_stop() joins the writer thread,
+     * since writer_thread owns demo_fp.
+     */
+    if (demo_play_active())
     {
-        long pos = fs_tell(demo_fp);
-
-        fs_seek(demo_fp, 8, SEEK_SET);
-
-        put_index(demo_fp, timer);
-        put_index(demo_fp, coins);
-        put_index(demo_fp, status);
-
-        fs_seek(demo_fp, pos, SEEK_SET);
+        demo_play.status = status;
+        demo_play.coins  = coins;
+        demo_play.timer  = timer;
+        demo_stat_valid  = 1;
     }
 }
 
@@ -480,13 +652,24 @@ static void demo_refresh(void)
 
 void demo_play_stop(int d)
 {
-    if (demo_fp)
+    if (demo_play_active())
     {
+        demo_writer_stop();
+
+        /* writer_thread has joined, so demo_fp is safe to seek and patch. */
+        if (!d && demo_stat_valid)
+        {
+            fs_seek(demo_fp, 8, SEEK_SET);
+            put_index(demo_fp, demo_play.timer);
+            put_index(demo_fp, demo_play.coins);
+            put_index(demo_fp, demo_play.status);
+        }
+
         fs_close(demo_fp);
         demo_fp = NULL;
+        demo_stat_valid = 0;
 
-        if (d)
-            fs_remove(demo_play.path);
+        if (d) fs_remove(demo_play.path);
 
         demo_refresh();
     }
@@ -494,7 +677,8 @@ void demo_play_stop(int d)
 
 int demo_saved(void)
 {
-    return fs_exists(demo_play.path);
+    /* Avoid probing the filesystem while recording is still active. */
+    return demo_play_active() || fs_exists(demo_play.path);
 }
 
 int demo_rename(const char *name)
@@ -541,7 +725,7 @@ static void demo_update_read(float dt)
 
             if (cmd.type == CMD_END_OF_UPDATE)
             {
-                game_client_sync(NULL);
+                game_client_sync(0);
                 break;
             }
         }
@@ -564,7 +748,7 @@ const char *curr_demo(void)
     return curr_demo_path();
 }
 
-const char *curr_demo(void)
+const char *curr_demo_path(void)
 {
     return demo_replay.path;
 }
@@ -587,6 +771,9 @@ int curr_demo_status(void)
 int demo_replay_init(const char *path, int *g, int *m, int *b, int *s, int *tt, float *spp)
 {
     lockstep_clr(&update_step);
+
+    if (demo_play_active())
+        demo_play_stop(1);
 
     if ((demo_fp = fs_open_read(path)))
     {
@@ -626,7 +813,7 @@ int demo_replay_init(const char *path, int *g, int *m, int *b, int *s, int *tt, 
 #endif
                                                             || demo_replay.mode == MODE_DAILY;
 
-/*#ifdef _DEBUG
+#ifdef _DEBUG
                         const int progress_challenge_lightning = progress_challenge_classic;
 #else
                         const int progress_challenge_lightning = demo_replay.mode == MODE_LIGHTNING;
@@ -639,7 +826,7 @@ int demo_replay_init(const char *path, int *g, int *m, int *b, int *s, int *tt, 
                             audio_music_intensedanger_fade_to(0.5f, "bgm/challenge_bjwld_lightning_intense_start.ogg", 0);
                             audio_music_enq_multi("bgm/challenge_bjwld_lightning_main_loop.ogg", "bgm/challenge_bjwld_lightning_intense_loop.ogg", 1);
                         }
-                        else*/
+                        else
                             audio_music_fade_to(1.0f, progress_challenge_classic
                                                     ? "bgm/challenge_mbu.ogg" :
                                                       BGM_TITLE_MAP(level.song), 1);
@@ -672,7 +859,10 @@ int demo_replay_step(float dt)
 
 void demo_replay_stop(int d)
 {
-    if (demo_fp)
+    if (demo_fp_state)
+        demo_fp_state = 0;
+
+    if (demo_fp && !demo_play_active())
     {
         fs_close(demo_fp);
         demo_fp = NULL;

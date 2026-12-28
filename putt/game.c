@@ -335,14 +335,14 @@ static void putt_draw_flags(struct s_rend *rend, const struct s_base *bp,
 static void putt_draw_beams(struct s_rend *rend, const struct s_base *bp,
                                                  const struct s_vary *vp)
 {
-    static const GLfloat goal_c[4]       =   { 1.0f, 1.0f, 0.0f, 0.5f };
-    static const GLfloat jump_c[2][4]    =  {{ 0.7f, 0.5f, 1.0f, 0.5f },
-                                             { 0.7f, 0.5f, 1.0f, 0.8f }};
-    static const GLfloat swch_c[2][2][4] = {{{ 1.0f, 0.0f, 0.0f, 0.5f },
-                                             { 1.0f, 0.0f, 0.0f, 0.8f }},
-                                            {{ 0.0f, 1.0f, 0.0f, 0.5f },
-                                             { 0.0f, 1.0f, 0.0f, 0.8f }}};
-    
+    static const GLfloat goal_c[4]       =   { 1.0f, 1.0f, 0.0f, 0.3f };
+    static const GLfloat jump_c[2][4]    =  {{ 0.7f, 0.5f, 1.0f, 0.3f },
+                                             { 0.7f, 0.5f, 1.0f, 0.6f }};
+    static const GLfloat swch_c[2][2][4] = {{{ 1.0f, 0.0f, 0.0f, 0.3f },
+                                             { 1.0f, 0.0f, 0.0f, 0.6f }},
+                                            {{ 0.0f, 1.0f, 0.0f, 0.3f },
+                                             { 0.0f, 1.0f, 0.0f, 0.6f }}};
+
     float beam_p[3], beam_e[4], u[3], a;
     int i;
 
@@ -412,6 +412,8 @@ static void putt_shadow_conf(int enable)
 
 void putt_draw(int pose, float t)
 {
+    const float light_p[4] = { 8.f, 32.f, 8.f, 0.f };
+
     struct s_draw *fp = &file.draw;
     struct s_rend rend;
 
@@ -465,9 +467,8 @@ void putt_draw(int pose, float t)
         }
         glPopMatrix();
 
-        /* Configure the lighting. */
-
-        light_conf();
+        glEnable(GL_LIGHT0);
+        glLightfv(GL_LIGHT0, GL_POSITION, light_p);
 
         /* Configure the lighting. */
 
@@ -794,13 +795,12 @@ void putt_putt(void)
 
 /*---------------------------------------------------------------------------*/
 
-void putt_set_rot(int d)
+void putt_set_rot(float d)
 {
     if (!state) return;
 
     stroke_mode = 1;
-    int _d = d * (config_get_d(CONFIG_CAMERA_ROTATE_MODE) == 1 ? -1 : 1);
-    view_a += (float)(30.f * _d) / config_get_d(CONFIG_MOUSE_SENSE);
+    view_a += (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 }
 
 void putt_clr_mag(void)
@@ -811,13 +811,12 @@ void putt_clr_mag(void)
     view_m = 1.f;
 }
 
-void putt_set_mag(int d)
+void putt_set_mag(float d)
 {
     if (!state) return;
 
     stroke_mode = 1;
-    int _d = d * (config_get_d(CONFIG_MOUSE_INVERT) == 1 ? -1 : 1);
-    view_m -= (float) (1.f * _d) / config_get_d(CONFIG_MOUSE_SENSE);
+    view_a += (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 
     switch (curr_stroke_type())
     {

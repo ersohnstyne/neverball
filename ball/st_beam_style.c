@@ -188,7 +188,7 @@ static int beam_style_enter(struct state *st, struct state *prev, int intent)
         union cmd cmd = { CMD_GOAL_OPEN };
 
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         game_client_fly(1.0f);
 

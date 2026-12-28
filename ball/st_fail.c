@@ -1064,13 +1064,6 @@ static int fail_leave(struct state *st, struct state *next, int id, int intent)
         return 0;
     }
 
-    if (next == &st_null ||
-        (next == &st_fail && resume_locked))
-    {
-        gui_delete(id);
-        return 0;
-    }
-
     return transition_slide(id, 0, intent);
 }
 
@@ -1150,7 +1143,7 @@ static void fail_timer(int id, float dt)
                       && fail_intro_animation_time < 1.0f
                       && record_modes
                       && record_campaign
-                      && fail_intro_animation_phase == 1 ? demo_fp : NULL);
+                      && fail_intro_animation_phase == 1 ? demo_play_active() : 0);
         game_client_blend(game_server_blend());
     }
 
@@ -1946,7 +1939,7 @@ static int raise_gems_prepare_gui(void)
         {
             if (pay_debt_ready)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
-                sprintf_s(infoattr_full, sizeof(infoattr_full),
+                sprintf_s(infoattr_full, sizeof (infoattr_full),
 #else
                 sprintf(infoattr_full,
 #endif

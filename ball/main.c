@@ -105,14 +105,6 @@ extern "C" {
  */
 #include "console_control_gui.h"
 
-#if ENABLE_DUALDISPLAY==1
-#include "game_dualdisplay.h"
-#endif
-#include "game_common.h"
-#include "game_client.h"
-#include "game_server.h"
-#include "game_proxy.h"
-
 #if NB_HAVE_PB_BOTH==1
 #include "networking.h"
 #include "account.h"
@@ -168,6 +160,10 @@ extern "C" {
 #include "rfd.h"
 #endif
 #include "log.h"
+#if ENABLE_DUALDISPLAY==1
+#include "game_dualdisplay.h"
+#endif
+#include "game_common.h"
 #include "game_client.h"
 #include "game_server.h"
 #include "game_proxy.h"
@@ -582,28 +578,11 @@ static void toggle_wire(void)
 
 /*---------------------------------------------------------------------------*/
 
-/*
- * Track held direction keys.
- */
-static char key_pressed[4];
-
-static const int key_other[4] = { 1, 0, 3, 2 };
-
-static const int *key_axis[4] = {
-    &CONFIG_JOYSTICK_AXIS_Y0,
-    &CONFIG_JOYSTICK_AXIS_Y0,
-    &CONFIG_JOYSTICK_AXIS_X0,
-    &CONFIG_JOYSTICK_AXIS_X0
-};
-
-static const float key_tilt[4] = { -1.0f, +1.0f, -1.0f, +1.0f };
 
 static int handle_key_dn(SDL_Event *e)
 {
     int d = 1;
     int c = SDL_GET_KEYSYM(e); // Was: e->key.keysym.sym
-
-    int dir = -1;
 
 #ifdef _DEBUG
     //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
@@ -647,23 +626,22 @@ static int handle_key_dn(SDL_Event *e)
     /* CAPSLOCK + F1-F12 + PRINT + SCROLL + PAUSE */
 
     for (unsigned int i_fn_key = SDLK_CAPSLOCK; i_fn_key <= SDLK_PAUSE; i_fn_key++)
-        if (c == i_fn_key) {
-            if (e->key.repeat) return d;
-            //return st_keybd(c, 1);
-        }
-
-    if (KEY_IS_PAUSE(c) ||
-        c == SDLK_TAB || c == SDLK_CAPSLOCK || c == SDLK_LSHIFT || c == SDLK_RSHIFT)
-    {
-        if (e->key.repeat)
+        if (c == i_fn_key && e->key.repeat)
             return d;
-        return st_keybd(c, 1);
-    }
+
+    if ((KEY_IS_PAUSE(c)   ||
+        c == SDLK_TAB      ||
+        c == SDLK_CAPSLOCK ||
+        c == SDLK_LSHIFT   ||
+        c == SDLK_RSHIFT) &&
+        e->key.repeat)
+        return d;
 
     if (KEY_IS_ENTER(c))
     {
         if (e->key.repeat)
             return d;
+
         return st_buttn(config_get_d(CONFIG_JOYSTICK_BUTTON_A), 1);
     }
 
@@ -671,6 +649,7 @@ static int handle_key_dn(SDL_Event *e)
     {
         if (e->key.repeat)
             return d;
+
 #if NB_HAVE_PB_BOTH!=1 || !defined(__EMSCRIPTEN__)
         video_fullscreen(!config_get_d(CONFIG_FULLSCREEN));
 #if ENABLE_DUALDISPLAY==1
@@ -704,29 +683,8 @@ static int handle_key_dn(SDL_Event *e)
             }
         break;
 #endif
-
         default:
-            if (config_tst_d(CONFIG_KEY_FORWARD, c))
-                dir = 0;
-            else if (config_tst_d(CONFIG_KEY_BACKWARD, c))
-                dir = 1;
-            else if (config_tst_d(CONFIG_KEY_LEFT, c))
-                dir = 2;
-            else if (config_tst_d(CONFIG_KEY_RIGHT, c))
-                dir = 3;
-
-            if (dir != -1)
-            {
-                /* Ignore auto-repeat on direction keys. */
-
-                if (e->key.repeat)
-                    break;
-
-                key_pressed[dir] = 1;
-                st_stick(config_get_d(*key_axis[dir]), key_tilt[dir]);
-            }
-            else
-                d = st_keybd(SDL_GET_KEYSYM(e), 1); // Was: e->key.keysym.sym
+            d = st_keybd(SDL_GET_KEYSYM(e), 1); // Was: e->key.keysym.sym
     }
 
     return d;
@@ -734,63 +692,7 @@ static int handle_key_dn(SDL_Event *e)
 
 static int handle_key_up(SDL_Event *e)
 {
-    int d = 1;
-    int c = SDL_GET_KEYSYM(e); // Was: e->key.keysym.sym
-
-    int dir = -1;
-
-#ifdef _DEBUG
-    //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
-        //log_printf("Input Events between frame (%d): st_keybd(%d, %d)\n", mainloop_ebf.iter - 1, c, 0);
-#endif
-
-    if (KEY_IS_PAUSE(c))
-        return st_keybd(c, 0);
-
-    if (KEY_IS_ENTER(c))
-        return st_buttn(config_get_d(CONFIG_JOYSTICK_BUTTON_A), 0);
-
-    switch (c)
-    {
-        default:
-            if (config_tst_d(CONFIG_KEY_FORWARD, c))
-            {
-                arrow_downcounter[0] -= 1;
-                arrow_downcounter[0]  = CLAMP(0, arrow_downcounter[0], 1);
-                st_stick(config_get_d(CONFIG_JOYSTICK_AXIS_Y0), 0);
-            }
-            else if (config_tst_d(CONFIG_KEY_BACKWARD, c))
-            {
-                arrow_downcounter[1] -= 1;
-                arrow_downcounter[1]  = CLAMP(0, arrow_downcounter[1], 1);
-                st_stick(config_get_d(CONFIG_JOYSTICK_AXIS_Y0), 0);
-            }
-            else if (config_tst_d(CONFIG_KEY_LEFT, c))
-            {
-                arrow_downcounter[2] -= 1;
-                arrow_downcounter[2]  = CLAMP(0, arrow_downcounter[2], 1);
-                st_stick(config_get_d(CONFIG_JOYSTICK_AXIS_X0), 0);
-            }
-            else if (config_tst_d(CONFIG_KEY_RIGHT, c))
-            {
-                arrow_downcounter[3] -= 1;
-                arrow_downcounter[3]  = CLAMP(0, arrow_downcounter[3], 1);
-                st_stick(config_get_d(CONFIG_JOYSTICK_AXIS_X0), 0);
-            }
-
-            if (dir != -1)
-            {
-                key_pressed[dir] = 0;
-
-                if (key_pressed[key_other[dir]])
-                    st_stick(config_get_d(*key_axis[dir]), -key_tilt[dir]);
-                else
-                    st_stick(config_get_d(*key_axis[dir]), 0.0f);
-            }
-            else d = st_keybd(SDL_GET_KEYSYM(e), 0); // Was: e->key.keysym.sym
-    }
-
-    return d;
+    return st_keybd(SDL_GET_KEYSYM(e), 0); // Was: e->key.keysym.sym;
 }
 
 #ifdef __EMSCRIPTEN__
@@ -2576,18 +2478,23 @@ static int main_init(int argc, char *argv[])
 
 static void main_quit(void)
 {
-    progress_stat(GAME_NONE);
-    progress_exit();
+    if (!config_putt() && demo_play_active())
+    {
+        if (curr_status() == GAME_NONE)
+            progress_stat(GAME_NONE);
+
+        progress_exit();
+    }
 
     demo_replay_stop(0);
     game_client_free(NULL);
     game_server_free(NULL);
     game_proxy_clr();
 
-    course_free();
-
     if (fetch_packages_offline)
         config_set_d(CONFIG_ONLINE, 1);
+
+    course_free();
 
 #ifndef DISABLE_PANORAMA
     if (!opt_panorama)

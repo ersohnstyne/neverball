@@ -388,10 +388,7 @@ int glext_init(void)
         SDL_GL_GFPA(glGetBufferParameteriv_,"glGetBufferParameterivARB");
         SDL_GL_GFPA(glIsBuffer_,            "glIsBufferARB");
     }
-<<<<<<< HEAD
     else return 0;
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     if (glext_check("ARB_shader_objects"))
     {

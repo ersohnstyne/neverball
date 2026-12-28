@@ -85,14 +85,7 @@ void putt_draw(int, float);
 void putt_putt(void);
 int  putt_step(const float[3], float);
 
-<<<<<<< HEAD
 void putt_update_view(float);
-=======
-void  putt_set_rot(float);
-void  putt_clr_mag(void);
-void  putt_set_mag(float);
-void  putt_set_fly(float);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 void putt_set_rot(float);
 void putt_clr_mag(void);

@@ -129,11 +129,8 @@ static int bump_stick(int a)
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 /* === KEYBOARD INPUT === */
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 static int  keybd_raw;
 static char key_pressed[4];
 static char key_active[4];
@@ -197,7 +194,6 @@ static void key_stick(int dir, int d)
     }
 }
 
-<<<<<<< HEAD
 /* === END KEYBOARD INPUT === */
 
 /*---------------------------------------------------------------------------*/
@@ -205,10 +201,6 @@ static void key_stick(int dir, int d)
 static int   anim_queue = 0;
 static int   anim_done  = 0;
 
-=======
-/*---------------------------------------------------------------------------*/
-
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 static float         state_time;
 static int           state_drawn;
 static struct state *state = NULL;
@@ -302,11 +294,8 @@ int goto_state_full_intent(struct state *st,
     state_time  = 0;
     state_drawn = 0;
     keybd_raw   = 0;
-<<<<<<< HEAD
 
     anim_queue_state = NULL;
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     memset(&stick_cache, 0, sizeof (stick_cache));
     stick_count = 0;
@@ -430,21 +419,13 @@ void st_timer(float dt)
     if (state && state->timer)
         state->timer(state->gui_id, dt);
 
-<<<<<<< HEAD
     for (int i = 0; i < stick_count && !keybd_raw; i++)
-=======
-    for (i = 0; i < stick_count && !keybd_raw; i++)
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     {
         struct stick_cache *sc = &stick_cache[i];
 
         if (sc->t > 0.0f && state_time >= sc->t)
         {
-<<<<<<< HEAD
-            if (state && state->click)
-=======
             if (state && state->stick)
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
                 state->stick(state->gui_id, sc->a, sc->v, 1);
             sc->t = state_time + STICK_REPEAT_TIME;
         }
@@ -521,7 +502,6 @@ int st_click(int b, int d)
     console_gui_toggle(0);
 #endif
 
-<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
     if (d) EM_ASM({ CoreLauncher_ChargeBatteryUI_HideUI(); });
 #endif
@@ -529,8 +509,6 @@ int st_click(int b, int d)
     return (state && state->click) ? state->click(b, d) : 1;
 }
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 int st_buttn(int b, int d)
 {
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
@@ -540,7 +518,6 @@ int st_buttn(int b, int d)
     return (state && state->buttn) ? state->buttn(b, d) : 1;
 }
 
-<<<<<<< HEAD
 int st_keybd_raw(int raw)
 {
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
@@ -551,20 +528,12 @@ int st_keybd_raw(int raw)
     EM_ASM({ CoreLauncher_ChargeBatteryUI_HideUI(); });
 #endif
 
-=======
-void st_keybd_raw(int raw)
-{
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     int i;
 
     raw = raw ? 1 : 0;
 
     if (keybd_raw == raw)
-<<<<<<< HEAD
         return 1;
-=======
-        return;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     keybd_raw = raw;
 
@@ -586,16 +555,12 @@ void st_keybd_raw(int raw)
             }
         }
     }
-<<<<<<< HEAD
 
     return 1;
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 }
 
 int st_keybd(int c, int d)
 {
-<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
     console_gui_toggle(0);
 #endif
@@ -604,8 +569,6 @@ int st_keybd(int c, int d)
     if (d) EM_ASM({ CoreLauncher_ChargeBatteryUI_HideUI(); });
 #endif
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     int dir = key_dir(c);
 
     if (keybd_raw)
@@ -633,20 +596,11 @@ int st_keybd(int c, int d)
         }
     }
 
-<<<<<<< HEAD
     return (state && state->keybd) ? state->keybd(c, d) : 1;
 }
 
 #if !defined(__NDS__) && !defined(__3DS__) && \
     !defined(__GAMECUBE__) && !defined(__WII__)
-=======
-    if (state && state->keybd)
-        return state->keybd(c, d) != 0;
-
-    return 1;
-}
-
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 int st_touch(const SDL_TouchFingerEvent *event)
 {
 #if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)

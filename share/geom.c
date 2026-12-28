@@ -399,12 +399,8 @@ void geom_init(void)
     }
 #else
     sol_load_full(&jump, "geom/jump/jump.sol", 0);
-<<<<<<< HEAD
     sol_load_full(&goal, "geom/goal/goal.sol", 0)
 #endif
-=======
-    sol_load_full(&goal, "geom/goal/goal.sol", 0);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     /* Match legacy jump particle size (half of goal's 0.16). */
 
@@ -414,10 +410,7 @@ void geom_init(void)
             jump.base.rv[i].w[0] = 0.08f;
             jump.base.rv[i].h[0] = 0.08f;
         }
-<<<<<<< HEAD
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     sol_load_full(&flag, "geom/flag/flag.sol", 0);
     sol_load_full(&mark, "geom/mark/mark.sol", 0);
     sol_load_full(&vect, "geom/vect/vect.sol", 0);
@@ -578,13 +571,7 @@ void item_draw(struct s_rend *rend,
         glScalef(s, s, s);
 
         glDepthMask(GL_FALSE);
-<<<<<<< HEAD
         sol_bill(draw, rend, M, NULL, t);
-=======
-        {
-            sol_bill(draw, rend, M, NULL, t);
-        }
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
         glDepthMask(GL_TRUE);
 
         sol_draw(draw, rend, 0, 1);

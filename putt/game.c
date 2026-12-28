@@ -797,12 +797,9 @@ void putt_putt(void)
 
 void putt_set_rot(float d)
 {
-<<<<<<< HEAD
     if (!state) return;
 
     stroke_mode = 1;
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     view_a += (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 }
 
@@ -816,14 +813,10 @@ void putt_clr_mag(void)
 
 void putt_set_mag(float d)
 {
-<<<<<<< HEAD
     if (!state) return;
-=======
-    view_m -= (1.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     stroke_mode = 1;
-    view_a += (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
+    view_m -= (1.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 
     switch (curr_stroke_type())
     {

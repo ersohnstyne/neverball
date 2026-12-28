@@ -1106,7 +1106,6 @@ static void fail_timer(int id, float dt)
         if (advancedconfig_autoretry) fail_call_autoretry_level(0);
         else if (fail_time_state >= 2.0f)
         {
-<<<<<<< HEAD
             fail_intro_animation_phase = 2;
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
             if (!WGCL_ST_FAIL_CheckOverlayElement())
@@ -1114,11 +1113,6 @@ static void fail_timer(int id, float dt)
             {
                 goto_state(&st_fail); return;
             }
-=======
-            game_server_step(dt);
-            game_client_sync(demo_play_active());
-            game_client_blend(game_server_blend());
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
         }
     }
     else fail_intro_speedmultiplier = 1.0f;

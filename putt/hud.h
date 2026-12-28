@@ -1,9 +1,5 @@
 /*
-<<<<<<< HEAD
  * Copyright (C) 2026 Microsoft / Neverball authors / Jānis Rūcis
-=======
- * Copyright (C) 2003 Robert Kooima
->>>>>>> b1a383a7cfc739ea165ce77fdd41268cd37ca5e5
  *
  * NEVERPUTT is  free software; you can redistribute  it and/or modify
  * it under the  terms of the GNU General  Public License as published

@@ -868,21 +868,9 @@ static void goal_timer(int id, float dt)
 
         if (goal_time_state > 1.0f) t += dt;
 
-<<<<<<< HEAD
         game_camshake_update(dt * goal_intro_speedmultiplier);
         geom_step(dt * goal_intro_speedmultiplier);
         game_server_step(dt * goal_intro_speedmultiplier);
-=======
-        if (time_state() < 1.f)
-        {
-            game_server_step(dt);
-            game_client_sync(demo_play_active());
-            game_client_blend(game_server_blend());
-        }
-        else if (t > 0.05f && coins_id)
-        {
-            int coins = gui_value(coins_id);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
         int record_modes    = curr_mode() != MODE_NONE;
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN

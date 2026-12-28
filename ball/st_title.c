@@ -194,7 +194,6 @@ int load_title_background(void)
         10.0f
     };
 
-<<<<<<< HEAD
     game_view_set_static_cam_view(1, home_pos);
 
     if (switchball_useable())
@@ -215,11 +214,6 @@ int load_title_background(void)
         if (!title_check_balls_shown()) return 1;
 
         TITLE_PROXY_CALL(CMD_GOAL_OPEN, {});
-=======
-        cmd.type = CMD_GOAL_OPEN;
-        game_proxy_enq(&cmd);
-        game_client_sync(0);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
         game_client_fly(1.0f);
 

@@ -1952,18 +1952,12 @@ static int flyby_buttn(int b, int d)
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 static int stroke_chip_in_notification = 0;
 
 static float stroke_rotate     = 0;
 static int   stroke_rotate_alt = 0;
 static float stroke_mag        = 0;
 static int   stroke_type       = 0;
-=======
-static float stroke_rotate = 0.0f;
-static int stroke_rotate_alt = 0;
-static float stroke_mag = 0.0f;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 static SDL_FingerID stroke_touch_finger = -1;
 static float stroke_touch_ox = 0.0f, stroke_touch_oy = 0.0f;
@@ -2014,15 +2008,9 @@ static int stroke_enter(struct state *st, struct state *prev, int intent)
 static int stroke_leave(struct state *st, struct state *next, int id, int intent)
 {
     video_clr_grab();
-<<<<<<< HEAD
     //config_set_d(CONFIG_CAMERA, 0);
     stroke_rotate = 0.0f;
     stroke_mag    = 0.0f;
-=======
-    config_set_d(CONFIG_CAMERA, 0);
-    stroke_rotate = 0.0f;
-    stroke_mag = 0.0f;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     stroke_touch_reset();
 
     if (next == &st_null)
@@ -2055,7 +2043,6 @@ static void stroke_timer(int id, float dt)
 
     if (SDL_GetModState() & KMOD_SHIFT || stroke_rotate_alt)
         k = 0.25f;
-<<<<<<< HEAD
 
     if (dt <= 0.f) return;
 
@@ -2063,15 +2050,6 @@ static void stroke_timer(int id, float dt)
 
     putt_set_rot(stroke_rotate * scale);
     putt_set_mag(stroke_mag    * scale);
-=======
-    else
-        k = 1.0f;
-
-    const float scale = k * dt * (float) config_get_d(CONFIG_PUTT_STROKE_RATE);
-
-    putt_set_rot(stroke_rotate * scale);
-    putt_set_mag(stroke_mag * scale);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     putt_update_view(dt);
 
@@ -2099,7 +2077,6 @@ static void stroke_point(int id, int x, int y, int dx, int dy)
 
 static void stroke_stick(int id, int a, float v, int bump)
 {
-<<<<<<< HEAD
     if (joy_get_cursor_actions(curr_player() - 1) || joy_get_active_cursor(curr_player() - 1) || !party_indiv_controllers)
     {
         if (config_tst_d(CONFIG_JOYSTICK_AXIS_X0, a))
@@ -2107,12 +2084,6 @@ static void stroke_stick(int id, int a, float v, int bump)
         else if (config_tst_d(CONFIG_JOYSTICK_AXIS_Y0, a))
             stroke_mag = -6.0f * v;
     }
-=======
-    if      (config_tst_d(CONFIG_JOYSTICK_AXIS_X0, a))
-        stroke_rotate = 6.0f * v;
-    else if (config_tst_d(CONFIG_JOYSTICK_AXIS_Y0, a))
-        stroke_mag = -6.0f * v;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 }
 
 static int stroke_keybd(int c, int d)

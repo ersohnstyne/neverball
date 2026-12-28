@@ -129,8 +129,4 @@ int test_fs_all(void)
     RUN_TEST("test_fs_set_buffer_write_and_seek", test_fs_set_buffer_write_and_seek, pass);
 
     return pass;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee

@@ -14,7 +14,6 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
-<<<<<<< HEAD
 #elif NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
 #define SDL_ENABLE_OLD_NAMES
 #include <SDL3/SDL_thread.h>
@@ -27,11 +26,6 @@
 #error Security compilation error: No target include file in path for Windows specified!
 #else
 #include <SDL_thread.h>
-=======
-#else
-#include <SDL_thread.h>
-#include "queue.h"
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 #endif
 
 #include <stdio.h>
@@ -50,10 +44,7 @@
 #include "array.h"
 #include "dir.h"
 #include "cmd.h"
-<<<<<<< HEAD
 #include "queue.h"
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 #include "game_server.h"
 #include "game_client.h"
@@ -1010,12 +1001,9 @@ int demo_replay_step(float dt)
 
 void demo_replay_stop(int d)
 {
-<<<<<<< HEAD
     if (demo_fp_state)
         demo_fp_state = 0;
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     if (demo_fp && !demo_play_active())
     {
         fs_close(demo_fp);

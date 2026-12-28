@@ -38,11 +38,7 @@ void  game_client_toggle_show_balls(int);
 void  game_client_free(const char *);
 int   game_client_state(void);
 void  game_client_free_objects(void);
-<<<<<<< HEAD
 int   game_client_load_objects(void);
-=======
-void  game_client_load_objects(void);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 void  game_client_sync(int);
 void  game_client_draw(int, float);
 void  game_client_blend(float);

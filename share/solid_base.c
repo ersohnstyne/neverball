@@ -166,7 +166,6 @@ static void sol_load_mtrl(fs_file fin, struct b_mtrl *mp)
         }
     }
 
-<<<<<<< HEAD
     /* HACK: Start compare MTRL file! */
 
     struct b_mtrl *mq = calloc(1, sizeof (* mq));
@@ -189,8 +188,6 @@ static void sol_load_mtrl(fs_file fin, struct b_mtrl *mp)
         free(mq); mq = NULL;
     }
 
-=======
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     /* Clamp particle textures to edge. */
 
     if (mp->fl & M_PARTICLE)
@@ -687,38 +684,22 @@ static int sol_part_bill(struct s_base *fp)
                                         fp->lv[bp->l0 + li].g0,
                                         fp->lv[bp->l0 + li].gc,
                                         mi, seen, stamp))
-<<<<<<< HEAD
                         goto sol_part_bill_fail;
 
                 if (!sol_part_geoms(fp, &cap, bp, bp->g0, bp->gc,
                                     mi, seen, stamp))
                     goto sol_part_bill_fail;
-=======
-                        goto fail;
-
-                if (!sol_part_geoms(fp, &cap, bp, bp->g0, bp->gc,
-                                    mi, seen, stamp))
-                    goto fail;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             }
 
     free(seen);
     return 1;
 
-<<<<<<< HEAD
 sol_part_bill_fail:
-=======
-fail:
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     free(seen);
     return 0;
 }
 
-<<<<<<< HEAD
 static int sol_load_file(fs_file fin, struct s_base *fp, int fp_ten)
-=======
-static int sol_load_file(fs_file fin, struct s_base *fp)
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 {
     int i;
 
@@ -836,11 +817,7 @@ static int sol_load_file(fs_file fin, struct s_base *fp)
     /* Convert M_PARTICLE meshes to particle billboards. */
 
     if (!sol_part_bill(fp))
-<<<<<<< HEAD
         goto sol_load_file_fail;
-=======
-        goto fail;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     return 1;
 

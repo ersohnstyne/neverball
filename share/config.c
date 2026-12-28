@@ -476,15 +476,11 @@ static void config_key(const char *s, int i)
         config_set_d(i, 0);
     else
     {
-<<<<<<< HEAD
 #if !defined(__GAMECUBE__) && !defined(__WII__)
         SDL_Keycode c = SDL_GetKeyFromName(s);
 #else
         SDL_Keycode c = 0;
 #endif
-=======
-        SDL_Keycode c = SDL_GetKeyFromName(s);
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
         if (c == SDLK_UNKNOWN)
             config_set_d(i, option_d[i].def);

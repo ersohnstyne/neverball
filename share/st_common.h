@@ -93,10 +93,6 @@ extern struct state st_null;
  */
 extern struct state st_lang;
 extern struct state st_keyboard;
-<<<<<<< HEAD
-=======
-extern struct state st_joystick;
->>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 extern struct state st_loading;
 
 /*---------------------------------------------------------------------------*/

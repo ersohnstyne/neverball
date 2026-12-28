@@ -2916,7 +2916,7 @@ static void gui_paint_clock(int id)
     GLfloat dx_large = (GLfloat) widget[digit_id[i][0]].text_w;
     GLfloat dx_small = (GLfloat) widget[digit_id[i][0]].text_w * 0.75f;
 
-    int content_w = widget[digit_id[i][0]].text_w * (ht > 0 ? 17 : (ho > 0 ? 15 : (mt > 0 ? 11 : 9))) / 2;
+    int content_w = widget[digit_id[i][0]].text_w * (hrt > 0 ? 17 : (hro > 0 ? 15 : (mt > 0 ? 11 : 9))) / 2;
 
     int px = gui_align_x(id, content_w);
     int py = widget[id].h / 2;

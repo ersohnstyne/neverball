@@ -1531,9 +1531,9 @@ static void start_snap_step(void)
         level_snap_offscreen(snap.queue[snap.curr], snap.dir, &snap.fbo);
         snap.curr++;
     }
-#endif
 
     if (snap.curr >= snap.count)
+#endif
         start_snap_finish();
 }
 

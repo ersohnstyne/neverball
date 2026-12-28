@@ -160,9 +160,12 @@ extern "C" {
 #include "rfd.h"
 #endif
 #include "log.h"
+<<<<<<< HEAD
 #if ENABLE_DUALDISPLAY==1
 #include "game_dualdisplay.h"
 #endif
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 #include "game_common.h"
 #include "game_client.h"
 #include "game_server.h"
@@ -578,17 +581,23 @@ static void toggle_wire(void)
 
 /*---------------------------------------------------------------------------*/
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 static int handle_key_dn(SDL_Event *e)
 {
     int d = 1;
     int c = SDL_GET_KEYSYM(e); // Was: e->key.keysym.sym
 
+<<<<<<< HEAD
 #ifdef _DEBUG
     //if (config_get_d(CONFIG_INPUT_EBF) && mainloop_ebf.iter >= 2)
         //log_printf("Input Events between frame (%d): st_keybd(%d, %d)\n", mainloop_ebf.iter - 1, c, 1);
 #endif
 
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     /* SDL made me do it. */
 #ifndef __EMSCRIPTEN__
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3!=1
@@ -604,6 +613,7 @@ static int handle_key_dn(SDL_Event *e)
 #endif
 #endif
 
+<<<<<<< HEAD
     /* ====== WGCL OPERATOR ====== */
 
     if (c == SDLK_CALL || c == SDLK_ENDCALL) {
@@ -659,6 +669,10 @@ static int handle_key_dn(SDL_Event *e)
 #endif
         return goto_state(curr_state());
     }
+=======
+    if (KEY_IS_PAUSE(c) && e->key.repeat)
+        return d;
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
     switch (c)
     {
@@ -682,9 +696,31 @@ static int handle_key_dn(SDL_Event *e)
                 mtrl_reload();
             }
         break;
+<<<<<<< HEAD
 #endif
         default:
             d = st_keybd(SDL_GET_KEYSYM(e), 1); // Was: e->key.keysym.sym
+=======
+    case KEY_FPS:
+        config_tgl_d(CONFIG_FPS);
+        break;
+    case KEY_WIREFRAME:
+        if (config_cheat())
+            toggle_wire();
+        break;
+    case KEY_RESOURCES:
+        if (config_cheat())
+        {
+            light_load();
+            mtrl_reload();
+        }
+        break;
+    case KEY_FULLSCREEN:
+        video_fullscreen(!config_get_d(CONFIG_FULLSCREEN));
+        break;
+    default:
+        d = st_keybd(c, 1);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     }
 
     return d;
@@ -692,7 +728,11 @@ static int handle_key_dn(SDL_Event *e)
 
 static int handle_key_up(SDL_Event *e)
 {
+<<<<<<< HEAD
     return st_keybd(SDL_GET_KEYSYM(e), 0); // Was: e->key.keysym.sym;
+=======
+    return st_keybd(e->key.keysym.sym, 0);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 }
 
 #ifdef __EMSCRIPTEN__
@@ -2509,6 +2549,14 @@ static void main_quit(void)
     }
 
     config_save();
+
+    if (!config_putt() && demo_play_active())
+    {
+        if (curr_status() == GAME_NONE)
+            progress_stat(GAME_NONE);
+
+        progress_stop();
+    }
 
     /* Free loaded sets, in case of link processing. */
 

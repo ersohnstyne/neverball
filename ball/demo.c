@@ -14,6 +14,7 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+<<<<<<< HEAD
 #elif NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
 #define SDL_ENABLE_OLD_NAMES
 #include <SDL3/SDL_thread.h>
@@ -26,6 +27,11 @@
 #error Security compilation error: No target include file in path for Windows specified!
 #else
 #include <SDL_thread.h>
+=======
+#else
+#include <SDL_thread.h>
+#include "queue.h"
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 #endif
 
 #include <stdio.h>
@@ -44,7 +50,10 @@
 #include "array.h"
 #include "dir.h"
 #include "cmd.h"
+<<<<<<< HEAD
 #include "queue.h"
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 #include "game_server.h"
 #include "game_client.h"
@@ -574,6 +583,148 @@ static void demo_writer_stop(void)
 
 #define DEMO_WRITE_BUF_SIZE (256 * 1024)
 
+/*
+ * Offload cmd_put() and stdio writes to a background thread so gameplay does
+ * not block on disk I/O. Emscripten writes directly because MEMFS is already
+ * in-memory.
+ */
+
+static fs_file writer_fp;
+
+#ifdef __EMSCRIPTEN__
+
+static void demo_writer_init(fs_file fp)
+{
+    writer_fp = fp;
+}
+
+void demo_play_cmd(union cmd *cmdp)
+{
+    cmd_put(writer_fp, cmdp);
+    cmd_free(cmdp);
+}
+
+static void demo_writer_stop(void)
+{
+    writer_fp = NULL;
+}
+
+#else
+
+static Queue       writer_queue;
+static SDL_mutex  *writer_mutex;
+static SDL_cond   *writer_cond;
+static SDL_Thread *writer_thread;
+static int         writer_stop;
+
+static int demo_writer_main(void *data)
+{
+    (void) data;
+
+    SDL_LockMutex(writer_mutex);
+
+    for (;;)
+    {
+        while (queue_empty(writer_queue) && !writer_stop)
+            SDL_CondWait(writer_cond, writer_mutex);
+
+        if (!queue_empty(writer_queue))
+        {
+            union cmd *cmdp = (union cmd *) queue_deq(writer_queue);
+
+            SDL_UnlockMutex(writer_mutex);
+
+            cmd_put(writer_fp, cmdp);
+            cmd_free(cmdp);
+
+            SDL_LockMutex(writer_mutex);
+        }
+        else if (writer_stop)
+        {
+            break;
+        }
+    }
+
+    SDL_UnlockMutex(writer_mutex);
+    fs_flush(writer_fp);
+    return 0;
+}
+
+static void demo_writer_init(fs_file fp)
+{
+    writer_fp    = fp;
+    writer_queue = queue_new();
+    writer_mutex = SDL_CreateMutex();
+    writer_cond  = SDL_CreateCond();
+    writer_stop  = 0;
+
+    if (writer_queue && writer_mutex && writer_cond)
+        writer_thread = SDL_CreateThread(demo_writer_main, "demo_writer", NULL);
+
+    if (!writer_thread)
+    {
+        if (writer_cond)  { SDL_DestroyCond(writer_cond);   writer_cond  = NULL; }
+        if (writer_mutex) { SDL_DestroyMutex(writer_mutex); writer_mutex = NULL; }
+        if (writer_queue) { queue_free(writer_queue);       writer_queue = NULL; }
+    }
+}
+
+void demo_play_cmd(union cmd *cmdp)
+{
+    if (writer_thread)
+    {
+        int was_empty;
+
+        SDL_LockMutex(writer_mutex);
+        was_empty = queue_empty(writer_queue);
+        queue_enq(writer_queue, cmdp);
+        SDL_UnlockMutex(writer_mutex);
+
+        /*
+         * Signal outside the lock to avoid immediate lock contention; wakeup
+         * cannot be lost because was_empty and queue_enq ran under writer_mutex.
+         */
+        if (was_empty)
+            SDL_CondSignal(writer_cond);
+        return;
+    }
+
+    cmd_put(writer_fp, cmdp);
+    cmd_free(cmdp);
+}
+
+static void demo_writer_stop(void)
+{
+    if (writer_thread)
+    {
+        SDL_LockMutex(writer_mutex);
+        writer_stop = 1;
+        SDL_UnlockMutex(writer_mutex);
+
+        SDL_CondSignal(writer_cond);
+
+        SDL_WaitThread(writer_thread, NULL);
+        writer_thread = NULL;
+
+        SDL_DestroyCond(writer_cond);
+        writer_cond = NULL;
+
+        SDL_DestroyMutex(writer_mutex);
+        writer_mutex = NULL;
+
+        queue_free(writer_queue);
+        writer_queue = NULL;
+    }
+
+    writer_fp = NULL;
+}
+
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+#define DEMO_WRITE_BUF_SIZE (256 * 1024)
+
 static struct demo demo_play;
 
 static int demo_stat_valid;
@@ -859,9 +1010,12 @@ int demo_replay_step(float dt)
 
 void demo_replay_stop(int d)
 {
+<<<<<<< HEAD
     if (demo_fp_state)
         demo_fp_state = 0;
 
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     if (demo_fp && !demo_play_active())
     {
         fs_close(demo_fp);

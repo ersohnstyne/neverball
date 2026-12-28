@@ -1161,6 +1161,7 @@ static int video_gui(void)
     int id, autoconf_id = 0;
 #endif
 
+<<<<<<< HEAD
     transitions_id = 0;
     fullscreen_id  = 0;
     textures_id    = 0;
@@ -1178,6 +1179,32 @@ static int video_gui(void)
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         const SDL_DisplayMode *_tmp_dpyMode = SDL_GetCurrentDisplayMode(config_get_d(CONFIG_DISPLAY));
         assert(_tmp_dpyMode); if (_tmp_dpyMode) dpyMode = *_tmp_dpyMode;
+=======
+    int id;
+
+    if ((id = gui_vstack(0)))
+    {
+#ifndef __EMSCRIPTEN__
+        char resolution[sizeof ("12345678 x 12345678")];
+        const char *display;
+        int dpy = config_get_d(CONFIG_DISPLAY);
+        int jd;
+
+        sprintf(resolution, "%d x %d", video.window_w, video.window_h);
+
+        if (!(display = SDL_GetDisplayName(dpy)))
+            display = _("Unknown Display");
+#endif
+
+        conf_header(id, _("Graphics"), GUI_BACK);
+
+#ifndef __EMSCRIPTEN__
+        if ((jd = conf_state(id, _("Display"), "Longest Name", VIDEO_DISPLAY)))
+        {
+            gui_set_trunc(jd, TRUNC_TAIL);
+            gui_set_label(jd, display);
+        }
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
         int num_displays = 0;
         SDL_DisplayID *display_id = SDL_GetDisplays(&num_displays);
@@ -1272,6 +1299,7 @@ static int video_gui(void)
             }
         }
 #endif
+<<<<<<< HEAD
 
 #if defined(__WII__)
 /*#if NB_HAVE_PB_BOTH==1
@@ -1789,9 +1817,15 @@ static int video_advanced_gui(void)
     GL_TEXTURE_MAX_ANISOTROPY_EXT != 0 && GL_TEXTURE_MAX_ANISOTROPY_EXT != -1
         advanced_aniso_id = conf_toggle_simple(id, _("Anisotropic"), VIDEO_ADVANCED_ANISO,
                                                    config_get_d(CONFIG_ANISO), 8, 0);
+=======
+#if ENABLE_HMD
+        conf_toggle(id, _("HMD"),          VIDEO_HMD,
+                    config_get_d(CONFIG_HMD),        _("On"), 1, _("Off"), 0);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 #endif
-
+#if !defined(__EMSCRIPTEN__) || ENABLE_HMD
         gui_space(id);
+#endif
 
 #if ENABLE_MOTIONBLUR!=0
         if (video_perf() < 90)
@@ -2761,7 +2795,17 @@ static void keyboard_unbind_conflicts(int index, int key)
     }
 }
 
+<<<<<<< HEAD
 static void keyboard_set_modal(int modal)
+=======
+static void joystick_set_modal(int modal)
+{
+    joystick_modal = modal;
+    st_keybd_raw(modal != 0);
+}
+
+static int joystick_action(int tok, int val)
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 {
     if (modal != KEYBOARD_MODAL_CONFIRM &&
         keyboard_modal_id[KEYBOARD_MODAL_CONFIRM])
@@ -2786,6 +2830,7 @@ static int keyboard_action(int tok, int val)
         case GUI_BACK:
             if (keyboard_modal)
             {
+<<<<<<< HEAD
                 int restore = (keyboard_modal == KEYBOARD_MODAL_CONFIRM);
 
                 keyboard_set_modal(KEYBOARD_MODAL_NONE);
@@ -2794,6 +2839,9 @@ static int keyboard_action(int tok, int val)
                     keyboard_option_index >= 0 &&
                     keyboard_option_index < ARRAYSIZE(keyboard_options))
                     gui_focus(keyboard_option_ids[keyboard_option_index]);
+=======
+                joystick_set_modal(0);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             }
             else
             {
@@ -2802,6 +2850,7 @@ static int keyboard_action(int tok, int val)
             }
             break;
 
+<<<<<<< HEAD
         case KEYBOARD_ASSIGN:
             keyboard_set_modal(KEYBOARD_MODAL_ASSIGN);
             keyboard_option_index = val;
@@ -2817,6 +2866,12 @@ static int keyboard_action(int tok, int val)
                 keyboard_unbind_conflicts(index, key);
                 keyboard_set_option(index, key);
             }
+=======
+        case JOYSTICK_ASSIGN_BUTTON:
+        case JOYSTICK_ASSIGN_AXIS:
+            joystick_set_modal(tok);
+            joystick_option_index = val;
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             break;
     }
 
@@ -3026,6 +3081,492 @@ static int keyboard_enter(struct state *st, struct state *prev, int intent)
 
     conf_common_init(keyboard_action, 1);
 
+<<<<<<< HEAD
+    keyboard_set_modal(KEYBOARD_MODAL_NONE);
+    keyboard_option_index = -1;
+=======
+    joystick_set_modal(0);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
+
+    keyboard_modal_id[KEYBOARD_MODAL_ASSIGN]      = keyboard_modal_gui(_("Press a key..."),    gui_wht);
+    keyboard_modal_id[KEYBOARD_MODAL_RESERVED]    = keyboard_modal_gui(_("Key is reserved"),   gui_yel);
+    keyboard_modal_id[KEYBOARD_MODAL_UNSUPPORTED] = keyboard_modal_gui(_("Key not supported"), gui_yel);
+
+    return transition_slide(keyboard_gui(), 1, intent);
+}
+
+static int keyboard_leave(struct state *st, struct state *next, int id, int intent)
+{
+<<<<<<< HEAD
+    int i;
+
+    keyboard_set_modal(KEYBOARD_MODAL_NONE);
+
+    for (i = KEYBOARD_MODAL_ASSIGN; i <= KEYBOARD_MODAL_UNSUPPORTED; ++i)
+    {
+        gui_delete(keyboard_modal_id[i]);
+        keyboard_modal_id[i] = 0;
+    }
+
+    keyboard_modal_alpha = 0.0f;
+=======
+    joystick_set_modal(0);
+
+    gui_delete(joystick_modal_button_id);
+    gui_delete(joystick_modal_axis_id);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
+
+    return conf_common_leave(st, next, id, intent);
+}
+
+static void keyboard_paint(int id, float t)
+{
+    if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
+        conf_common_paint(0, t);
+    else
+        conf_common_paint(id, t);
+
+    if (keyboard_modal)
+        gui_paint(keyboard_modal_id[keyboard_modal]);
+}
+
+<<<<<<< HEAD
+static void keyboard_timer(int id, float dt)
+=======
+static int joystick_keybd(int c, int d)
+{
+    if (joystick_modal)
+    {
+        if (d && c == KEY_EXIT)
+            return joystick_action(GUI_BACK, 0);
+
+        return 1;
+    }
+
+    return common_keybd(c, d);
+}
+
+static int joystick_buttn(int b, int d)
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
+{
+    common_timer(id, dt);
+    common_timer(keyboard_modal_id[keyboard_modal], dt);
+    common_timer(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], dt);
+
+    keyboard_modal_alpha = CLAMP(0.0f, keyboard_modal_alpha, 1.0f);
+
+    gui_alpha(id, 1 - keyboard_modal_alpha);
+    gui_alpha(keyboard_modal_id[keyboard_modal], keyboard_modal_alpha);
+    gui_alpha(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], keyboard_modal_alpha);
+
+    if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
+    {
+<<<<<<< HEAD
+        keyboard_modal_alpha = keyboard_modal_alpha + (dt * 4);
+        common_timer(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], dt);
+    }
+    else if(keyboard_modal == KEYBOARD_MODAL_ASSIGN)
+    {
+        keyboard_modal_alpha = keyboard_modal_alpha + (dt * 4);
+
+        gui_timer(keyboard_modal_id[keyboard_modal], dt);
+=======
+        if (joystick_modal == JOYSTICK_ASSIGN_BUTTON)
+        {
+            joystick_set_option(joystick_option_index, b);
+            joystick_set_modal(0);
+            return 1;
+        }
+        else if (joystick_modal)
+        {
+            /* Allow backing out of other modal types with B. */
+
+            if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
+                joystick_set_modal(0);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
+
+        if ((keyboard_feedback_time -= dt) <= 0.0f)
+            keyboard_set_modal(KEYBOARD_MODAL_ASSIGN);
+    }
+    else keyboard_modal_alpha = keyboard_modal_alpha - (dt * 4);
+}
+
+static void keyboard_point(int id, int x, int y, int dx, int dy)
+{
+    if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
+        common_point(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], x, y, dx, dy);
+    else
+        common_point(id, x, y, dx, dy);
+}
+
+static void keyboard_stick(int id, int a, float v, int bump)
+{
+    if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
+        common_stick(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], a, v, bump);
+    else if (!keyboard_modal)
+        common_stick(id, a, v, bump);
+}
+
+static int keyboard_keybd(int c, int d)
+{
+    if (keyboard_is_capturing())
+    {
+        if (d)
+        {
+            if (c == KEY_EXIT)
+                return keyboard_action(GUI_BACK, 0);
+
+            if (keyboard_is_reserved(c))
+            {
+                keyboard_set_modal(KEYBOARD_MODAL_RESERVED);
+                gui_pulse(keyboard_modal_id[KEYBOARD_MODAL_RESERVED], 1.2f);
+                return 1;
+            }
+
+            if (!keyboard_key_name(c))
+            {
+                keyboard_set_modal(KEYBOARD_MODAL_UNSUPPORTED);
+                gui_pulse(keyboard_modal_id[KEYBOARD_MODAL_UNSUPPORTED], 1.2f);
+                return 1;
+            }
+
+            if (keyboard_has_conflicts(keyboard_option_index, c))
+            {
+                keyboard_pending_key = c;
+                keyboard_modal_id[KEYBOARD_MODAL_CONFIRM] = keyboard_confirm_gui(c);
+                keyboard_set_modal(KEYBOARD_MODAL_CONFIRM);
+            }
+            else
+            {
+                keyboard_set_modal(KEYBOARD_MODAL_NONE);
+                keyboard_set_option(keyboard_option_index, c);
+            }
+        }
+
+        return 1;
+    }
+
+    return common_keybd(c, d);
+}
+
+static int keyboard_buttn(int b, int d)
+{
+    if (keyboard_is_capturing())
+    {
+        if (d && config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
+            return keyboard_action(GUI_BACK, 0);
+
+        return 1;
+    }
+
+    return common_buttn(b, d);
+}
+
+<<<<<<< HEAD
+=======
+static void joystick_stick(int id, int a, float v, int bump)
+{
+    if (joystick_modal == JOYSTICK_ASSIGN_AXIS)
+    {
+        if (bump)
+        {
+            joystick_set_option(joystick_option_index, a);
+            joystick_set_modal(0);
+        }
+
+        return;
+    }
+    else if (joystick_modal)
+    {
+        /* Ignore stick motion if another type of modal is active. */
+        return;
+    }
+
+    gui_pulse(gui_stick(id, a, v, bump), 1.2f);
+}
+
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
+/*---------------------------------------------------------------------------*/
+
+enum
+{
+    KEYBOARD_ASSIGN = GUI_LAST,
+    KEYBOARD_CONFIRM
+};
+
+enum
+{
+    KEYBOARD_MODAL_NONE = 0,
+    KEYBOARD_MODAL_ASSIGN,
+    KEYBOARD_MODAL_RESERVED,
+    KEYBOARD_MODAL_UNSUPPORTED,
+    KEYBOARD_MODAL_CONFIRM,
+    KEYBOARD_MODAL_MAX
+};
+
+static struct state *keyboard_back;
+
+static int   keyboard_modal_id[KEYBOARD_MODAL_MAX];
+static int   keyboard_modal;
+static int   keyboard_option_index;
+static int   keyboard_pending_key;
+static float keyboard_feedback_time;
+
+static const struct
+{
+    int        *opt;
+    const char *name;
+}
+keyboard_options[] = {
+    { &CONFIG_KEY_FORWARD,       N_("Forward")       },
+    { &CONFIG_KEY_BACKWARD,      N_("Backward")      },
+    { &CONFIG_KEY_LEFT,          N_("Left")          },
+    { &CONFIG_KEY_RIGHT,         N_("Right")         },
+
+    { &CONFIG_KEY_CAMERA_L,      N_("Camera Left")   },
+    { &CONFIG_KEY_CAMERA_R,      N_("Camera Right")  },
+    { &CONFIG_KEY_CAMERA_TOGGLE, N_("Camera Toggle") },
+    { &CONFIG_KEY_CAMERA_1,      N_("Chase Camera")  },
+    { &CONFIG_KEY_CAMERA_2,      N_("Lazy Camera")   },
+    { &CONFIG_KEY_CAMERA_3,      N_("Manual Camera") },
+    { &CONFIG_KEY_ROTATE_FAST,   N_("Fast Rotate")   },
+
+    { &CONFIG_KEY_RESTART,       N_("Restart")       },
+    { &CONFIG_KEY_SCORE_NEXT,    N_("Next Scores")   },
+};
+
+static int keyboard_option_ids[ARRAYSIZE(keyboard_options)];
+
+static int keyboard_is_capturing(void)
+{
+    return keyboard_modal != KEYBOARD_MODAL_NONE &&
+           keyboard_modal != KEYBOARD_MODAL_CONFIRM;
+}
+
+static int keyboard_is_reserved(int c)
+{
+    if (KEY_IS_PAUSE(c) || c == SDLK_RETURN || c == SDLK_KP_ENTER)
+        return 1;
+
+    switch ((enum key) c)
+    {
+    case KEY_EXIT:
+    case KEY_LOOKAROUND:
+    case KEY_WIREFRAME:
+    case KEY_RESOURCES:
+    case KEY_LEVELSHOTS:
+    case KEY_FPS:
+    case KEY_POSE:
+    case KEY_FULLSCREEN:
+    case KEY_SCREENSHOT:
+        return 1;
+    }
+
+    return 0;
+}
+
+static const char *keyboard_key_name(int value)
+{
+    const char *name = value ? SDL_GetKeyName((SDL_Keycode) value) : NULL;
+
+    return (name && name[0]) ? name : NULL;
+}
+
+static void keyboard_set_label(int id, int value)
+{
+    const char *name = keyboard_key_name(value);
+
+    gui_set_label(id, name ? name : _("None"));
+}
+
+static void keyboard_set_option(int index, int value)
+{
+    if (index >= 0 && index < ARRAYSIZE(keyboard_options))
+    {
+        config_set_d(*keyboard_options[index].opt, value);
+        keyboard_set_label(keyboard_option_ids[index], value);
+
+        /* Focus the next button. */
+
+        if (index < ARRAYSIZE(keyboard_options) - 1)
+            gui_focus(keyboard_option_ids[index + 1]);
+        else
+            gui_focus(keyboard_option_ids[index]);
+    }
+}
+
+static int keyboard_has_conflicts(int index, int key)
+{
+    int i;
+
+    for (i = 0; i < ARRAYSIZE(keyboard_options); ++i)
+    {
+        if (i != index && config_get_d(*keyboard_options[i].opt) == key)
+            return 1;
+    }
+
+    return 0;
+}
+
+static void keyboard_unbind_conflicts(int index, int key)
+{
+    int i;
+
+    for (i = 0; i < ARRAYSIZE(keyboard_options); ++i)
+    {
+        if (i != index && config_get_d(*keyboard_options[i].opt) == key)
+        {
+            config_set_d(*keyboard_options[i].opt, 0);
+            keyboard_set_label(keyboard_option_ids[i], 0);
+        }
+    }
+}
+
+static void keyboard_set_modal(int modal)
+{
+    if (modal != KEYBOARD_MODAL_CONFIRM &&
+        keyboard_modal_id[KEYBOARD_MODAL_CONFIRM])
+    {
+        gui_delete(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM]);
+        keyboard_modal_id[KEYBOARD_MODAL_CONFIRM] = 0;
+        keyboard_pending_key = 0;
+    }
+
+    keyboard_modal = modal;
+    keyboard_feedback_time = (modal == KEYBOARD_MODAL_RESERVED ||
+                              modal == KEYBOARD_MODAL_UNSUPPORTED) ? 1.5f : 0.0f;
+    st_keybd_raw(keyboard_is_capturing());
+}
+
+static int keyboard_action(int tok, int val)
+{
+    audio_play(AUD_MENU, 1.0f);
+
+    switch (tok)
+    {
+        case GUI_BACK:
+            if (keyboard_modal)
+            {
+                int restore = (keyboard_modal == KEYBOARD_MODAL_CONFIRM);
+
+                keyboard_set_modal(KEYBOARD_MODAL_NONE);
+
+                if (restore &&
+                    keyboard_option_index >= 0 &&
+                    keyboard_option_index < ARRAYSIZE(keyboard_options))
+                    gui_focus(keyboard_option_ids[keyboard_option_index]);
+            }
+            else
+            {
+                exit_state(keyboard_back);
+                keyboard_back = NULL;
+            }
+            break;
+
+        case KEYBOARD_ASSIGN:
+            keyboard_set_modal(KEYBOARD_MODAL_ASSIGN);
+            keyboard_option_index = val;
+            break;
+
+        case KEYBOARD_CONFIRM:
+            if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
+            {
+                int key = keyboard_pending_key;
+                int index = keyboard_option_index;
+
+                keyboard_set_modal(KEYBOARD_MODAL_NONE);
+                keyboard_unbind_conflicts(index, key);
+                keyboard_set_option(index, key);
+            }
+            break;
+    }
+
+    return 1;
+}
+
+static int keyboard_gui(void)
+{
+    int id;
+
+    if ((id = gui_vstack(0)))
+    {
+        int i;
+
+        conf_header(id, _("Keyboard"), GUI_BACK);
+
+        for (i = 0; i < ARRAYSIZE(keyboard_options); ++i)
+        {
+            int btn_id;
+            int value = config_get_d(*keyboard_options[i].opt);
+
+            if ((btn_id = conf_state(id, _(keyboard_options[i].name),
+                                     "Right Shift", 0)))
+            {
+                keyboard_option_ids[i] = btn_id;
+
+                gui_set_state(btn_id, KEYBOARD_ASSIGN, i);
+                gui_set_trunc(btn_id, TRUNC_TAIL);
+
+                keyboard_set_label(btn_id, value);
+            }
+        }
+
+        gui_layout(id, 0, 0);
+    }
+
+    return id;
+}
+
+static int keyboard_modal_gui(const char *text, const GLubyte *c)
+{
+    int id;
+
+    if ((id = gui_label(0, text, GUI_MED, c, c)))
+        gui_layout(id, 0, 0);
+
+    return id;
+}
+
+static int keyboard_confirm_gui(int key)
+{
+    int id, jd;
+    const char *name = keyboard_key_name(key);
+    char msg[MAXSTR];
+
+    snprintf(msg, sizeof (msg),
+             _("Key \"%s\" is already assigned.\n"
+               "The previous binding will be cleared."),
+             name ? name : _("None"));
+
+    if ((id = gui_vstack(0)))
+    {
+        gui_label(id, _("Reassign Key?"), GUI_MED, 0, 0);
+
+        gui_space(id);
+
+        gui_multi(id, msg, GUI_SML, gui_wht, gui_wht);
+
+        gui_space(id);
+
+        if ((jd = gui_harray(id)))
+        {
+            gui_start(jd, _("Cancel"),   GUI_SML, GUI_BACK, 0);
+            gui_state(jd, _("Reassign"), GUI_SML, KEYBOARD_CONFIRM, 0);
+        }
+
+        gui_layout(id, 0, 0);
+    }
+
+    return id;
+}
+
+static int keyboard_enter(struct state *st, struct state *prev, int intent)
+{
+    if (!keyboard_back)
+        keyboard_back = prev;
+
+    conf_common_init(keyboard_action);
+
     keyboard_set_modal(KEYBOARD_MODAL_NONE);
     keyboard_option_index = -1;
 
@@ -3048,8 +3589,6 @@ static int keyboard_leave(struct state *st, struct state *next, int id, int inte
         keyboard_modal_id[i] = 0;
     }
 
-    keyboard_modal_alpha = 0.0f;
-
     return conf_common_leave(st, next, id, intent);
 }
 
@@ -3066,31 +3605,20 @@ static void keyboard_paint(int id, float t)
 
 static void keyboard_timer(int id, float dt)
 {
-    common_timer(id, dt);
-    common_timer(keyboard_modal_id[keyboard_modal], dt);
-    common_timer(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], dt);
-
-    keyboard_modal_alpha = CLAMP(0.0f, keyboard_modal_alpha, 1.0f);
-
-    gui_alpha(id, 1 - keyboard_modal_alpha);
-    gui_alpha(keyboard_modal_id[keyboard_modal], keyboard_modal_alpha);
-    gui_alpha(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], keyboard_modal_alpha);
-
     if (keyboard_modal == KEYBOARD_MODAL_CONFIRM)
-    {
-        keyboard_modal_alpha = keyboard_modal_alpha + (dt * 4);
         common_timer(keyboard_modal_id[KEYBOARD_MODAL_CONFIRM], dt);
-    }
-    else if(keyboard_modal == KEYBOARD_MODAL_ASSIGN)
+    else
     {
-        keyboard_modal_alpha = keyboard_modal_alpha + (dt * 4);
+        common_timer(id, dt);
 
-        gui_timer(keyboard_modal_id[keyboard_modal], dt);
+        if (keyboard_modal > KEYBOARD_MODAL_ASSIGN)
+        {
+            gui_timer(keyboard_modal_id[keyboard_modal], dt);
 
-        if ((keyboard_feedback_time -= dt) <= 0.0f)
-            keyboard_set_modal(KEYBOARD_MODAL_ASSIGN);
+            if ((keyboard_feedback_time -= dt) <= 0.0f)
+                keyboard_set_modal(KEYBOARD_MODAL_ASSIGN);
+        }
     }
-    else keyboard_modal_alpha = keyboard_modal_alpha - (dt * 4);
 }
 
 static void keyboard_point(int id, int x, int y, int dx, int dy)
@@ -3301,17 +3829,29 @@ struct state st_keyboard = {
     keyboard_buttn
 };
 
+<<<<<<< HEAD
 struct state st_restart_required = {
     restart_required_enter,
     conf_common_leave,
     conf_common_paint,
+=======
+struct state st_joystick = {
+    joystick_enter,
+    joystick_leave,
+    joystick_paint,
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     common_timer,
     common_point,
     common_stick,
     NULL,
     common_click,
+<<<<<<< HEAD
     common_keybd,
     common_buttn
+=======
+    joystick_keybd,
+    joystick_buttn
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 };
 
 struct state st_loading = {

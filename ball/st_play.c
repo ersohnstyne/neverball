@@ -1027,6 +1027,7 @@ static void play_loop_timer(int id, float dt)
 
     game_step_fade(dt);
 
+<<<<<<< HEAD
 #if NB_HAVE_PB_BOTH==1 && !defined(GAME_SHA256_NOENCRYPTION)
     if (game_sha256_server_state() && !play_freeze_all &&
         play_update_server && !play_update_client)
@@ -1034,6 +1035,13 @@ static void play_loop_timer(int id, float dt)
     if (!play_freeze_all &&
         play_update_server && !play_update_client)
 #endif
+=======
+    game_server_step(dt);
+    game_client_sync(demo_play_active());
+    game_client_blend(game_server_blend());
+
+    switch (curr_status())
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     {
         if (!game_client_get_jump_b())
             geom_step(dt);

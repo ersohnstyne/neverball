@@ -141,12 +141,15 @@ void sol_refl(const struct s_draw *, struct s_rend *);
 void sol_draw(const struct s_draw *, struct s_rend *, int, int);
 void sol_bill(const struct s_draw *, struct s_rend *, const float *,
               const float *, float);
+<<<<<<< HEAD
 
 void sol_draw_debug(const struct s_draw *, struct s_rend *);
 
 /*---------------------------------------------------------------------------*/
 
 void sol_fade_color(float, float, float);
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 void sol_fade(const struct s_draw *, struct s_rend *, float);
 
 /*---------------------------------------------------------------------------*/

@@ -635,7 +635,10 @@ static void game_draw_goals(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float goal_p[3], goal_e[4], R[16], B[16];
+<<<<<<< HEAD
 
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     int i;
 
     if (gd->goal_e)
@@ -646,7 +649,10 @@ static void game_draw_goals(struct s_rend *rend,
 
             /* Cancel entity rotation in the billboard matrix. */
 
+<<<<<<< HEAD
             /*
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             m_quat(R, goal_e);
             m_bill(B, R, M);
 
@@ -670,9 +676,14 @@ static void game_draw_jumps(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float jump_p[3], jump_e[4], R[16], B[16];
+<<<<<<< HEAD
 
     int i;
 
+=======
+    int i;
+
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
     for (i = 0; i < base->jc; i++)
     {
         sol_entity_p(jump_p, vary, vary->jv[i].mi, vary->jv[i].mj);
@@ -680,7 +691,10 @@ static void game_draw_jumps(struct s_rend *rend,
 
         /* Cancel entity rotation in the billboard matrix. */
 
+<<<<<<< HEAD
         /*
+=======
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
         m_quat(R, jump_e);
         m_bill(B, R, M);
 
@@ -1055,9 +1069,19 @@ static void game_draw_fore_chnk(struct s_rend *rend,
 
         if (draw && rend && gd)
         {
+<<<<<<< HEAD
             /* Draw the billboards only. */
 
             sol_bill(draw, rend, M, NULL, t);
+=======
+            /* Draw the billboards, entity beams, and particles. */
+
+            sol_bill(draw, rend, M, NULL, t);
+            game_draw_beams(rend, gd);
+            part_draw_coin(draw, rend, M, t);
+            game_draw_goals(rend, gd, M, t);
+            game_draw_jumps(rend, gd, M, t);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
         }
 
         glDepthMask(GL_TRUE);

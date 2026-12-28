@@ -962,6 +962,7 @@ void sol_bill(const struct s_draw *draw,
 
             /* Calculate the position without modelview to preserve the billboard effect. */
 
+<<<<<<< HEAD
             r_apply_mtrl(rend, draw->base->mtrls[rp->mi]);
 
             /* Apply optional entity position scale without shearing the quad. */
@@ -973,6 +974,21 @@ void sol_bill(const struct s_draw *draw,
                 p[2] *= s[2];
             }
 
+=======
+            sol_entity_world(p, draw->vary, draw->vary->rv[ri].mi, draw->vary->rv[ri].mj, rp->p);
+
+            /* Apply optional entity position scale without shearing the quad. */
+
+            if (s)
+            {
+                p[0] *= s[0];
+                p[1] *= s[1];
+                p[2] *= s[2];
+            }
+
+            r_apply_mtrl(rend, draw->base->mtrls[rp->mi]);
+
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             fl = rend->curr_mtrl.base.fl;
 
             /*
@@ -984,7 +1000,11 @@ void sol_bill(const struct s_draw *draw,
 
             if (fl & M_SPARKLE)
             {
+<<<<<<< HEAD
                 k = fsinf(t * 2.0f + (float)ri * 2.3999632f);
+=======
+                k = fsinf(t * 2.0f + (float) ri * 2.3999632f);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
                 if (k <= 0.0f)
                     continue;
@@ -993,8 +1013,13 @@ void sol_bill(const struct s_draw *draw,
             T = rp->t * t;
             S = fsinf(T);
 
+<<<<<<< HEAD
             w  = rp->w[0] + rp->w[1] * T + rp->w[2] * S;
             h  = rp->h[0] + rp->h[1] * T + rp->h[2] * S;
+=======
+            w  = rp->w [0] + rp->w [1] * T + rp->w [2] * S;
+            h  = rp->h [0] + rp->h [1] * T + rp->h [2] * S;
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
             rx = rp->rx[0] + rp->rx[1] * T + rp->rx[2] * S;
             ry = rp->ry[0] + rp->ry[1] * T + rp->ry[2] * S;
             rz = rp->rz[0] + rp->rz[1] * T + rp->rz[2] * S;
@@ -1005,17 +1030,29 @@ void sol_bill(const struct s_draw *draw,
             {
                 const float *d = rend->curr_mtrl.base.d;
 
+<<<<<<< HEAD
                 glColor4f_(d[0], d[1], d[2], d[3] * k);
+=======
+                glColor4f(d[0], d[1], d[2], d[3] * k);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
                 color_set = 1;
             }
             else if (fl & M_SPARKLE)
             {
+<<<<<<< HEAD
                 glColor4f_(1.0f, 1.0f, 1.0f, k);
+=======
+                glColor4f(1.0f, 1.0f, 1.0f, k);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
                 color_set = 1;
             }
             else if (color_set)
             {
+<<<<<<< HEAD
                 glColor4f_(1.0f, 1.0f, 1.0f, 1.0f);
+=======
+                glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
                 color_set = 0;
             }
 
@@ -1041,6 +1078,7 @@ void sol_bill(const struct s_draw *draw,
     /* Restore default color if any billboard modified it. */
 
     if (color_set)
+<<<<<<< HEAD
         glColor4f_(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
@@ -1053,6 +1091,9 @@ void sol_fade_color(float r, float g, float b)
     fade_color[0] = r;
     fade_color[1] = g;
     fade_color[2] = b;
+=======
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 }
 
 void sol_fade(const struct s_draw *draw, struct s_rend *rend, float k)

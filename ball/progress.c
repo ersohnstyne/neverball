@@ -787,6 +787,7 @@ static int init_level(void)
     if (game_client_init(level_file(level)) &&
         game_server_init(level_file(level), level_time(level), goal_e))
     {
+<<<<<<< HEAD
         game_client_toggle_show_balls(1);
 
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
@@ -830,6 +831,10 @@ static int init_level(void)
 
         loading = 0;
         game_switchball_toggle_ticks(1);
+=======
+        game_client_sync(demo_play_active());
+        audio_music_fade_to(2.0f, level_song(level));
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
         return 1;
     }
 #endif

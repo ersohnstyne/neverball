@@ -345,6 +345,7 @@ int glext_get_hatsune_miku(void);
 #define glPopScissor_() \
     glDisable(GL_SCISSOR_TEST)
 
+<<<<<<< HEAD
 void glSetColor4ub_(unsigned char, unsigned char, unsigned char, unsigned char);
 void glSetColor4f_(const float, const float, const float, const float);
 void glPushColor4_(void);
@@ -367,6 +368,16 @@ void glPopColor4_ (void);
 #define glDeleteBuffers_        glDeleteBuffers
 #define glIsBuffer_             glIsBuffer
 #define glGetBufferParameteriv_ glGetBufferParameteriv
+=======
+#define glClientActiveTexture_ glClientActiveTexture
+#define glActiveTexture_       glActiveTexture
+#define glGenBuffers_          glGenBuffers
+#define glBindBuffer_          glBindBuffer
+#define glBufferData_          glBufferData
+#define glBufferSubData_       glBufferSubData
+#define glDeleteBuffers_       glDeleteBuffers
+#define glIsBuffer_            glIsBuffer
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 #ifdef __EMSCRIPTEN__
 #define glOrtho_                    glOrtho
@@ -417,6 +428,7 @@ typedef void      (APIENTRYP PFNGLDELETEBUFFERS_PROC)        (GLsizei, const GLu
 typedef void      (APIENTRYP PFNGLGETBUFFERPARAMETERIV_PROC) (GLenum, GLenum, GLint *);
 typedef GLboolean (APIENTRYP PFNGLISBUFFER_PROC)             (GLuint);
 
+<<<<<<< HEAD
 extern PFNGLGENBUFFERS_PROC           glGenBuffers_;
 extern PFNGLBINDBUFFER_PROC           glBindBuffer_;
 extern PFNGLBUFFERDATA_PROC           glBufferData_;
@@ -424,6 +436,14 @@ extern PFNGLBUFFERSUBDATA_PROC        glBufferSubData_;
 extern PFNGLDELETEBUFFERS_PROC        glDeleteBuffers_;
 extern PFNGLGETBUFFERPARAMETERIV_PROC glGetBufferParameteriv_;
 extern PFNGLISBUFFER_PROC             glIsBuffer_;
+=======
+extern PFNGLGENBUFFERS_PROC    glGenBuffers_;
+extern PFNGLBINDBUFFER_PROC    glBindBuffer_;
+extern PFNGLBUFFERDATA_PROC    glBufferData_;
+extern PFNGLBUFFERSUBDATA_PROC glBufferSubData_;
+extern PFNGLDELETEBUFFERS_PROC glDeleteBuffers_;
+extern PFNGLISBUFFER_PROC      glIsBuffer_;
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 
 /*---------------------------------------------------------------------------*/
 /* OpenGL Shading Language                                                   */

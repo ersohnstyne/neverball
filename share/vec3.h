@@ -149,6 +149,7 @@ int    m_inv(float *I, const float *N);                /* Inverse (Matrix) */
 int    m_inv3d(double *I, const double *M);            /* Inverse (Matrix) (3-double) */
 int    m_inv3f(float  *I, const float  *M);            /* Inverse (Matrix) (3-double) */
 
+<<<<<<< HEAD
 void   m_ident(float *);                               /* Identity (Matrix)  */
 void   m_basis(float *M, const float e0[3],
                          const float e1[3],
@@ -156,6 +157,15 @@ void   m_basis(float *M, const float e0[3],
 void   m_xlt(float *, const float v[3]);               /* Translation (Matrix) */
 void   m_scl(float *, const float v[3]);               /* Scale (Matrix)     */
 void   m_rot(float *, const float v[3], float);        /* Rotate Axis (Matrix) */
+=======
+void   m_ident(float *);
+void   m_basis(float *, const float e0[3],
+                        const float e1[3],
+                        const float e2[3]);
+void   m_xlt(float *, const float *);
+void   m_scl(float *, const float *);
+void   m_rot(float *, const float *, float);
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 void   m_quat(float *, const float *);
 void   m_bill(float *, const float *, const float *);
 

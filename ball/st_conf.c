@@ -3897,6 +3897,7 @@ struct state st_conf_gameplay = {
     common_buttn
 };
 
+<<<<<<< HEAD
 struct state st_conf_notification = {
     notification_enter,
     conf_common_leave,
@@ -3910,6 +3911,128 @@ struct state st_conf_notification = {
     common_buttn
 };
 
+=======
+/*---------------------------------------------------------------------------*/
+
+/*
+ * Map mouse_sense values to [0, 10], with 300 (default) at index 6.
+ * A higher mouse_sense value means lower sensitivity, so lower indices
+ * hold larger values and more steps remain below the default than above.
+ */
+
+static const int mouse_range[11] = {
+    1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
+};
+
+static int mouse_id[ARRAYSIZE(mouse_range)];
+
+static int mouse_range_map(int m)
+{
+    int best = 0;
+    int best_diff = abs(mouse_range[0] - m);
+    int i;
+
+    for (i = 1; i < (int) ARRAYSIZE(mouse_range); i++)
+    {
+        int diff = abs(mouse_range[i] - m);
+
+        if (diff < best_diff)
+        {
+            best_diff = diff;
+            best = i;
+        }
+    }
+
+    return best;
+}
+
+enum
+{
+    CONTROLS_MOUSE_SENSE = GUI_LAST,
+    CONTROLS_KEYBOARD,
+    CONTROLS_JOYSTICK,
+    CONTROLS_TOUCH
+};
+
+static struct state *controls_back;
+
+static int controls_action(int tok, int val)
+{
+    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+    int r = 1;
+
+    audio_play(AUD_MENU, 1.0f);
+
+    switch (tok)
+    {
+    case GUI_BACK:
+        exit_state(controls_back);
+        controls_back = NULL;
+        break;
+
+    case CONTROLS_MOUSE_SENSE:
+        config_set_d(CONFIG_MOUSE_SENSE, mouse_range[val]);
+
+        gui_toggle(mouse_id[val]);
+        gui_toggle(mouse_id[mouse]);
+        break;
+
+    case CONTROLS_KEYBOARD:
+        goto_state(&st_keyboard);
+        break;
+
+    case CONTROLS_JOYSTICK:
+        goto_state(&st_joystick);
+        break;
+
+    case CONTROLS_TOUCH:
+        goto_state(&st_conf_touch);
+        break;
+    }
+
+    return r;
+}
+
+static int controls_gui(void)
+{
+    int id;
+    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+
+    if ((id = gui_vstack(0)))
+    {
+        conf_header(id, _("Controls"), GUI_BACK);
+
+        conf_slider(id, _("Mouse Sensitivity"), CONTROLS_MOUSE_SENSE, mouse,
+                    mouse_id, ARRAYSIZE(mouse_id));
+
+        gui_space(id);
+
+        conf_state(id, _("Keyboard"), _("Configure"), CONTROLS_KEYBOARD);
+
+        gui_space(id);
+
+        conf_state(id, _("Gamepad"), _("Configure"), CONTROLS_JOYSTICK);
+
+        gui_space(id);
+
+        conf_state(id, _("Touch"), _("Configure"), CONTROLS_TOUCH);
+
+        gui_layout(id, 0, 0);
+    }
+
+    return id;
+}
+
+static int controls_enter(struct state *st, struct state *prev, int intent)
+{
+    if (!controls_back)
+        controls_back = prev;
+
+    conf_common_init(controls_action);
+    return transition_slide(controls_gui(), 1, intent);
+}
+
+>>>>>>> 536cdb20174099701dc0431b4c179148712343ee
 struct state st_conf_controls = {
     controls_enter,
     conf_common_leave,

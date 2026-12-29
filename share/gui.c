@@ -202,6 +202,8 @@ struct widget
     float slide_time;
 
     unsigned int hidden:1;
+
+    unsigned int draw_flags;
 };
 
 /*---------------------------------------------------------------------------*/
@@ -317,6 +319,15 @@ static void set_vert(struct vert *v, int x, int y,
  */
 static void draw_enable_color(int text_id)
 {
+    if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 0))
+    {
+        log_errorf("GUI draw flags (1 (index %d)) already initialized!\n",
+                   text_id >= 0 ? text_id : 0);
+        return;
+    }
+
+    widget[text_id >= 0 ? text_id : 0].draw_flags |= (1 << 0);
+
     size_t off = 0;
 
     if (text_id >= 0)
@@ -331,6 +342,15 @@ static void draw_enable_color(int text_id)
  */
 static void draw_enable_texcoord(int text_id)
 {
+    if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 1))
+    {
+        log_errorf("GUI draw flags (2 (index %d)) already initialized!\n",
+                   text_id >= 0 ? text_id : 0);
+        return;
+    }
+
+    widget[text_id >= 0 ? text_id : 0].draw_flags |= (1 << 1);
+
     size_t off = 0;
 
     if (text_id >= 0)
@@ -345,6 +365,15 @@ static void draw_enable_texcoord(int text_id)
  */
 static void draw_enable_vertex(int text_id)
 {
+    if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 2))
+    {
+        log_errorf("GUI draw flags (4 (index %d)) already initialized!\n",
+                   text_id >= 0 ? text_id : 0);
+        return;
+    }
+
+    widget[text_id >= 0 ? text_id : 0].draw_flags |= (1 << 2);
+
     size_t off = 0;
 
     if (text_id >= 0)
@@ -378,6 +407,8 @@ static void draw_enable(GLboolean c, GLboolean u, GLboolean p)
 
 static void draw_rect(int id)
 {
+    FUNC_VOID_CHECK_LIMITS(id);
+
     glDrawElements(GL_TRIANGLE_STRIP, RECT_ELEM, GL_UNSIGNED_SHORT,
                    (const GLvoid *) (id * WIDGET_ELEM * sizeof (GLushort)));
 }
@@ -423,6 +454,9 @@ static void draw_disable(void)
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_COLOR_ARRAY);
+
+    for (int i = 0; i < WIDGET_MAX; i++)
+        widget[i].draw_flags = 0;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1039,6 +1073,8 @@ static int gui_widget(int pd, int type)
 
             widget[id].alpha       = 1.0f;
             widget[id].alpha_slide = 0.0f;
+
+            widget[id].draw_flags = 0;
 
             /* Insert the new widget into the parent's widget list. */
 
@@ -3252,12 +3288,13 @@ void gui_paint(int id)
         draw_enable(GL_FALSE, GL_TRUE, GL_TRUE);
         glColor4ub_(GUI_COLOR4UB);
         gui_paint_rect(id, 0, 0);
+        draw_disable();
 
         draw_enable(GL_TRUE, GL_TRUE, GL_TRUE);
         glColor4ub_(GUI_COLOR4UB);
         gui_paint_text(id);
-
         draw_disable();
+
         glColor4ub_(gui_wht[0], gui_wht[1], gui_wht[2],
 #if ENABLE_MOTIONBLUR!=0
                    ROUND(gui_wht[3] * video_motionblur_alpha_get()));

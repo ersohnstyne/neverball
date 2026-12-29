@@ -238,9 +238,9 @@ static int pause_restart(void)
  */
 static int pause_quit(void)
 {
-    // HACK: In challenge mode, this should be DOUBLE CONFIRM!
+    // HACK: In challenge mode, this should be DOUBLE/TRIPLE CONFIRM!
 
-    if (WGCL_GAMEMODE_IS_CHALLENGE || curr_times() > 0)
+    if (campaign_used() || WGCL_GAMEMODE_IS_CHALLENGE || curr_times() > 0)
         return curr_state() == &st_pause_quit ? goto_abandon() : goto_state(&st_pause_quit);
 
     return goto_abandon();

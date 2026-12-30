@@ -303,7 +303,7 @@ static void set_vert(struct vert *v, int x, int y,
  */
 static void draw_enable_color(int text_id)
 {
-    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 0))
+    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags & (1 << 0))
     {
         log_errorf("GUI draw flags (1 (index %d)) already initialized!\n",
                    text_id >= 0 ? text_id : 0);
@@ -321,7 +321,7 @@ static void draw_enable_color(int text_id)
  */
 static void draw_enable_texcoord(int text_id)
 {
-    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 1))
+    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags & (1 << 1))
     {
         log_errorf("GUI draw flags (2 (index %d)) already initialized!\n",
                    text_id >= 0 ? text_id : 0);
@@ -339,7 +339,7 @@ static void draw_enable_texcoord(int text_id)
  */
 static void draw_enable_vertex(int text_id)
 {
-    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags | (1 << 2))
+    /*if (widget[text_id >= 0 ? text_id : 0].draw_flags & (1 << 2))
     {
         log_errorf("GUI draw flags (4 (index %d)) already initialized!\n",
                    text_id >= 0 ? text_id : 0);

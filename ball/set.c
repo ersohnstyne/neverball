@@ -1799,7 +1799,7 @@ int level_snap_offscreen(int i, const char *path, struct fbo *snap_fbo)
     char *filename;
     int success = 0;
 
-    if (!snap_fbo || !snap_fbo->framebuffer)
+    if (snap_fbo && snap_fbo->framebuffer)
     {
         level_snap(i, path);
 

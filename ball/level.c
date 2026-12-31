@@ -681,7 +681,7 @@ static int is_bracket_close(char c)
 
 static int is_wrapper(char c)
 {
-    return c == '=' || c == '~' || c == '!' || c == ':' || c == '>' ||
+    return c == '-' || c == '=' || c == '~' || c == '!' || c == ':' || c == '>' ||
            is_bracket_open(c);
 }
 

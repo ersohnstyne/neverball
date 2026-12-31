@@ -52,9 +52,9 @@ GLboolean fbo_create(struct fbo *F, GLsizei w, GLsizei h)
     F->width  = w;
     F->height = h;
 
+    glGenFramebuffers_(1, &F->framebuffer);
     glGenTextures     (1, &F->color_texture);
     glGenTextures     (1, &F->depth_texture);
-    glGenFramebuffers_(1, &F->framebuffer);
 
     glBindTexture_ (GL_TEXTURE_2D, F->color_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,     GL_CLAMP_TO_EDGE);

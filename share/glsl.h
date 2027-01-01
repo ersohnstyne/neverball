@@ -37,6 +37,11 @@ void      glsl_uniform2f(glsl *, const char *, GLfloat, GLfloat);
 void      glsl_uniform3f(glsl *, const char *, GLfloat, GLfloat, GLfloat);
 void      glsl_uniform4f(glsl *, const char *, GLfloat, GLfloat, GLfloat, GLfloat);
 
+void      glsl_uniform1i(glsl *, const char *, GLint);
+void      glsl_uniform2i(glsl *, const char *, GLint, GLint);
+void      glsl_uniform3i(glsl *, const char *, GLint, GLint, GLint);
+void      glsl_uniform4i(glsl *, const char *, GLint, GLint, GLint, GLint);
+
 /*----------------------------------------------------------------------------*/
 
 #endif

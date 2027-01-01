@@ -78,6 +78,10 @@ PFNGLUNIFORM1F_PROC              glUniform1f_;
 PFNGLUNIFORM2F_PROC              glUniform2f_;
 PFNGLUNIFORM3F_PROC              glUniform3f_;
 PFNGLUNIFORM4F_PROC              glUniform4f_;
+PFNGLUNIFORM1I_PROC              glUniform1i_;
+PFNGLUNIFORM2I_PROC              glUniform2i_;
+PFNGLUNIFORM3I_PROC              glUniform3i_;
+PFNGLUNIFORM4I_PROC              glUniform4i_;
 
 PFNGLBINDFRAMEBUFFER_PROC        glBindFramebuffer_;
 PFNGLDELETEFRAMEBUFFERS_PROC     glDeleteFramebuffers_;
@@ -410,6 +414,10 @@ int glext_init(void)
         SDL_GL_GFPA(glUniform2f_,          "glUniform2f");
         SDL_GL_GFPA(glUniform3f_,          "glUniform3f");
         SDL_GL_GFPA(glUniform4f_,          "glUniform4f");
+        SDL_GL_GFPA(glUniform1i_,          "glUniform1i");
+        SDL_GL_GFPA(glUniform2i_,          "glUniform2i");
+        SDL_GL_GFPA(glUniform3i_,          "glUniform3i");
+        SDL_GL_GFPA(glUniform4i_,          "glUniform4i");
 
         gli.shader_objects = 1;
     }

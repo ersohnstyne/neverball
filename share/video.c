@@ -477,8 +477,8 @@ void video_resize(int window_w, int window_h)
         /* Update viewport. */
 
         glViewport(0, 0,
-                   video.device_w * video.scale_w,
-                   video.device_h * video.scale_h);
+                   video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+                   video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
 
         video.aspect_ratio = (float) video.device_w / (float) video.window_h;
     }
@@ -654,7 +654,9 @@ int video_mode(int f, int w, int h)
 
     glext_init();
 
-    glViewport(0, 0, video.device_w, video.device_h);
+    glViewport(0, 0,
+               video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+               video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
     glEnable(GL_NORMALIZE);
@@ -1213,7 +1215,9 @@ int video_mode_auto_config(int f, int w, int h)
 
     glext_init();
 
-    glViewport(0, 0, video.device_w, video.device_h);
+    glViewport(0, 0,
+               video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+               video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
     glEnable(GL_NORMALIZE);
@@ -1950,6 +1954,9 @@ int  video_get_grab(void)
 
 /*---------------------------------------------------------------------------*/
 
+#define VIDEO_FBO_WIDTH  (video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w) * 1.0f
+#define VIDEO_FBO_HEIGHT (video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h) * 1.0f
+
 #if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
 static glsl video_glsl;
 
@@ -1966,15 +1973,32 @@ static const char *video_vert[] = {
     "}\n",
 };
 
+/*
+ * ES3 Vertex Shader (OpenGL only)
+ */
+static const char *video_vert_es3[] = {
+    "#version 330 core\n",
+
+    "layout (location = 0) in vec3 fbo_position;\n",
+    "layout (location = 1) in vec2 fbo_texcoord;\n",
+
+    "out vec2 fbo_uv;\n",
+
+    "void main() {\n",
+        "fbo_uv      = fbo_texcoord;\n",
+        "gl_Position = vec4(fbo_position, 1.0);\n",
+    "}\n",
+};
+
 static const char *video_frag[] = {
     "#version 120\n",
 
     "uniform sampler2D fbo_texture;\n",
 
-    "void main()\n",
-    "{\n",
-        "vec2 fbo_uv = gl_TexCoord[0].xy;",
-        "gl_FragColor = vec4(vec3(1.0f - texture2D(fbo_texture, fbo_uv).rgb), 1.0f);\n",
+    "void main() {\n",
+        "vec2 fbo_uv = vec2(gl_TexCoord[0].x, gl_TexCoord[0].y);",
+        //"gl_FragColor = vec4(fbo_uv.x, fbo_uv.y, 0.0, 1.0);\n",
+        "gl_FragColor = texture2D(fbo_texture, fbo_uv);\n",
     "}\n",
 };
 
@@ -1984,15 +2008,33 @@ static const char *video_frag[] = {
 static const char *video_frag_es3[] = {
     "#version 330 core\n",
 
-    "in vec2 fbo_uv;\n",
+    "in  vec2 fbo_uv;\n",
+
     "out vec4 fbo_frag_color;\n",
+
     "uniform sampler2D fbo_texture;\n",
 
-    "void main()\n",
-    "{\n",
-        "fbo_frag_color = vec4(vec3(1.0f - texture(fbo_texture, fbo_uv).rgb), 1.0f);\n",
+    "void main() {\n",
+        //"fbo_frag_color = vec4(fbo_uv.x, 1.0 - fbo_uv.y, 0.0, 1.0);\n",
+        "fbo_frag_color = texture(fbo_texture, fbo_uv);\n",
     "}\n",
 };
+
+struct fbo_point {
+    GLfloat x;
+    GLfloat y;
+    GLfloat u;
+    GLfloat v;
+};
+
+#define scl 1
+
+static const struct fbo_point fbo_rect[] = {
+    { -1, -1, 0, 0 }, { +1, -1, 1, 0 },
+    { -1, +1, 0, 1 }, { +1, +1, 1, 1 }
+};
+
+#undef scl
 
 #if __cplusplus
 extern "C"
@@ -2012,21 +2054,12 @@ int video_init_fbo(void)
         if (res != GL_TRUE)
             return 0;
 
-        static const GLfloat data[] = {
-            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
-             0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
-            -0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
-             0.5f,  0.5f, 0.0f, 1.0f, 1.0f,
-        };
-
         glGenBuffers_(1,              &video_vbo);
         glBindBuffer_(GL_ARRAY_BUFFER, video_vbo);
-        glBufferData_(GL_ARRAY_BUFFER, sizeof (data), data, GL_STATIC_DRAW);
+        glBufferData_(GL_ARRAY_BUFFER, sizeof (fbo_rect), fbo_rect, GL_STATIC_DRAW);
         glBindBuffer_(GL_ARRAY_BUFFER, 0);
 
-        fbo_create(&video_fbo,
-                   video.device_w * video.scale_w,
-                   video.device_h * video.scale_h);
+        fbo_create(&video_fbo, VIDEO_FBO_WIDTH, VIDEO_FBO_HEIGHT);
     }
 
     if (!gli.shader_objects || !gli.framebuffer_object)
@@ -2076,49 +2109,68 @@ extern "C"
 #endif
 int video_bind_fbo(int f)
 {
-#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__) && !defined(NDEBUG)
-    /*if (gli.framebuffer_object && f != 0 &&
+#if NB_HAVE_PB_BOTH==1 && \
+    !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__) && !defined(NDEBUG)
+    if (gli.framebuffer_object && f != 0 &&
         video_vbo && video_fbo.framebuffer)
     {
         glBindFramebuffer_(GL_FRAMEBUFFER, video_fbo.framebuffer);
-        glViewport(0, 0, video.device_w, video.device_h);
-        return 1;
+        glViewport(0, 0, VIDEO_FBO_WIDTH, VIDEO_FBO_HEIGHT);
+        //glViewport(0, 0,
+        //           video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+        //           video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
+        glClear(GL_COLOR_BUFFER_BIT |
+                GL_DEPTH_BUFFER_BIT |
+                (config_get_d(CONFIG_REFLECTION) ? GL_STENCIL_BUFFER_BIT : 0));
+
+        if (glCheckFramebufferStatus_(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+            return 1;
+        else return 0;
     }
 
     glBindFramebuffer_(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, video.device_w, video.device_h);
+    glViewport(0, 0,
+               video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+               video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
 
     if (!video_glsl.program || !video_fbo.color_texture || !video_vbo)
         return 0;
+    
+    /*glClear(GL_COLOR_BUFFER_BIT |
+            GL_DEPTH_BUFFER_BIT |
+            (config_get_d(CONFIG_REFLECTION) ? GL_STENCIL_BUFFER_BIT : 0));*/
 
     video_set_ortho();
 
-    glEnable(GL_TEXTURE_2D);
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+#endif
+
     glDisableClientState(GL_NORMAL_ARRAY);
-    glDisable(GL_DEPTH_TEST);
-
-    glBindTexture_(GL_TEXTURE_2D, video_fbo.color_texture);
-
-    glUseProgram_(video_glsl.program);
-    glBindBuffer_(GL_ARRAY_BUFFER, video_vbo);
+    glDisable           (GL_DEPTH_TEST);
+    glDisable           (GL_STENCIL_TEST);
+    glUseProgram_       (video_glsl.program);
     {
-        const size_t s = sizeof (GLfloat);
+        const size_t s = sizeof (struct fbo_point);
 
-        glVertexPointer  (3, GL_FLOAT, s * 5, (GLvoid *) (    0u));
-        glTexCoordPointer(2, GL_FLOAT, s * 5, (GLvoid *) (s * 3u));
+        glColor4f_(1, 1, 1, 1);
+        glBindBuffer_(GL_ARRAY_BUFFER, video_vbo);
+        glBindTexture_(GL_TEXTURE_2D, video_fbo.color_texture);
 
-        glPushMatrix();
-        glTranslatef(video.device_w / 2.0f, video.device_h / 2.0f, 0.0f);
-        glScalef(2.0f, 2.0f, 1.0f);
+        glVertexPointer  (2, GL_FLOAT, s, (GLvoid *) 0u);
+        glTexCoordPointer(2, GL_FLOAT, s, (GLvoid *) 8u);
+
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-        glPopMatrix();
-    }
-    glBindBuffer_(GL_ARRAY_BUFFER, 0);
-    glUseProgram_(0);
 
-    glEnable(GL_DEPTH_TEST);
+        glBindBuffer_(GL_ARRAY_BUFFER, 0);
+    }
+    glUseProgram_      (0);
+    glEnable           (GL_DEPTH_TEST);
     glEnableClientState(GL_NORMAL_ARRAY);
-    glDisable(GL_TEXTURE_2D);*/
+
+#if !ENABLE_OPENGLES && !defined(__EMSCRIPTEN__)
+    if (gli.wireframe) glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+#endif
 #endif
 
     return 1;
@@ -2174,7 +2226,9 @@ void video_motionblur_prep(void)
 
     if (motionblur_renderable[motionblur_index] != 0) return;
 
-    glViewport(0, 0, video.device_w, video.device_h);
+    glViewport(0, 0,
+               video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+               video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
 
     glClear(GL_DEPTH_BUFFER_BIT |
             (config_get_d(CONFIG_REFLECTION) ? GL_STENCIL_BUFFER_BIT : 0));
@@ -2227,6 +2281,12 @@ void video_set_perspective(float fov, float n, float f)
 
         GLfloat a = ((GLfloat) video.device_w /
                      (GLfloat) video.device_h);
+
+        if (config_get_d(CONFIG_VIEW_FOV_NOSTALGIC) && a > 4.0f / 3.0f)
+        {
+            GLfloat a_eff = MIN(a, 16.0f / 9.0f);
+            c *= (3.0f / 4.0f) * a_eff;
+        }
 
         glMatrixMode(GL_PROJECTION);
         {
@@ -2314,9 +2374,12 @@ extern "C"
 #endif
 void video_clear(void)
 {
-    glViewport(0, 0, video.device_w, video.device_h);
+    glViewport(0, 0,
+               video.scale_w >= 0.01f ? video.device_w * video.scale_w : video.device_w,
+               video.scale_h >= 0.01f ? video.device_h * video.scale_h : video.device_h);
 
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
+    glClear(GL_COLOR_BUFFER_BIT |
+            GL_DEPTH_BUFFER_BIT |
             (config_get_d(CONFIG_REFLECTION) ? GL_STENCIL_BUFFER_BIT : 0));
 }
 

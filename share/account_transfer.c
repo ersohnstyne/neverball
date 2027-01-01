@@ -544,15 +544,15 @@ const char *account_transfer_get_s(int i)
     {
         /* Steam account exclusive */
 
-        if (steam_account_s[i].curr &&
-            strcmp(steam_account_s[i].curr, "ball/basic-ball/basic-ball") == 0)
-            return "ball/snowglobe/snowglobe";
+        //if (steam_account_s[i].curr &&
+        //    strcmp(steam_account_s[i].curr, "ball/basic-ball/basic-ball") == 0)
+        //    return "ball/snowglobe/snowglobe";
 
         /* Fallback to local account */
 
-        if (account_transfer_s[i].cur &&
-            strcmp(account_transfer_s[i].cur, "ball/basic-ball/basic-ball") == 0)
-            return "ball/snowglobe/snowglobe";
+        //if (account_transfer_s[i].cur &&
+        //    strcmp(account_transfer_s[i].cur, "ball/basic-ball/basic-ball") == 0)
+        //    return "ball/snowglobe/snowglobe";
     }
 #endif
 

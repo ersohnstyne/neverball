@@ -54,7 +54,9 @@ GLboolean fbo_create(struct fbo *F, GLsizei w, GLsizei h)
 
     glGenFramebuffers_(1, &F->framebuffer);
     glGenTextures     (1, &F->color_texture);
+//#ifndef _WIN32
     glGenTextures     (1, &F->depth_texture);
+//#endif
 
     glBindTexture_ (GL_TEXTURE_2D, F->color_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,     GL_CLAMP_TO_EDGE);
@@ -64,6 +66,7 @@ GLboolean fbo_create(struct fbo *F, GLsizei w, GLsizei h)
     glTexImage2D   (GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0,
                     GL_RGBA, GL_UNSIGNED_INT, NULL);
 
+//#ifndef _WIN32
     glBindTexture_ (GL_TEXTURE_2D, F->depth_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,     GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,     GL_CLAMP_TO_EDGE);
@@ -71,14 +74,17 @@ GLboolean fbo_create(struct fbo *F, GLsizei w, GLsizei h)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexImage2D   (GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, w, h, 0,
                     GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, NULL);
+//#endif
 
     glBindFramebuffer_     (GL_FRAMEBUFFER, F->framebuffer);
     glFramebufferTexture2D_(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                             GL_TEXTURE_2D, F->color_texture, 0);
     glFramebufferTexture2D_(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
                             GL_TEXTURE_2D, F->depth_texture, 0);
+//#ifndef _WIN32
     glFramebufferTexture2D_(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT,
                             GL_TEXTURE_2D, F->depth_texture, 0);
+//#endif
 
     if (glCheckFramebufferStatus_(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
     {
@@ -101,9 +107,11 @@ void fbo_delete(struct fbo *F)
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__) && \
     !defined(__SWITCH__)
     if (gli.framebuffer_object == 0) return;
-
+    
     if (F->color_texture) glDeleteTextures     (1, &F->color_texture);
+//#ifndef _WIN32
     if (F->depth_texture) glDeleteTextures     (1, &F->depth_texture);
+//#endif
     if (F->framebuffer)   glDeleteFramebuffers_(1, &F->framebuffer);
 
     memset(F, 0, sizeof (struct fbo));

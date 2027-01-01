@@ -446,6 +446,10 @@ typedef void   (APIENTRYP PFNGLUNIFORM1F_PROC)          (GLint, GLfloat);
 typedef void   (APIENTRYP PFNGLUNIFORM2F_PROC)          (GLint, GLfloat, GLfloat);
 typedef void   (APIENTRYP PFNGLUNIFORM3F_PROC)          (GLint, GLfloat, GLfloat, GLfloat);
 typedef void   (APIENTRYP PFNGLUNIFORM4F_PROC)          (GLint, GLfloat, GLfloat, GLfloat, GLfloat);
+typedef void   (APIENTRYP PFNGLUNIFORM1I_PROC)          (GLint, GLint);
+typedef void   (APIENTRYP PFNGLUNIFORM2I_PROC)          (GLint, GLint, GLint);
+typedef void   (APIENTRYP PFNGLUNIFORM3I_PROC)          (GLint, GLint, GLint, GLint);
+typedef void   (APIENTRYP PFNGLUNIFORM4I_PROC)          (GLint, GLint, GLint, GLint, GLint);
 
 extern PFNGLGETSHADERIV_PROC         glGetShaderiv_;
 extern PFNGLGETSHADERINFOLOG_PROC    glGetShaderInfoLog_;
@@ -465,6 +469,10 @@ extern PFNGLUNIFORM1F_PROC           glUniform1f_;
 extern PFNGLUNIFORM2F_PROC           glUniform2f_;
 extern PFNGLUNIFORM3F_PROC           glUniform3f_;
 extern PFNGLUNIFORM4F_PROC           glUniform4f_;
+extern PFNGLUNIFORM1I_PROC           glUniform1i_;
+extern PFNGLUNIFORM2I_PROC           glUniform2i_;
+extern PFNGLUNIFORM3I_PROC           glUniform3i_;
+extern PFNGLUNIFORM4I_PROC           glUniform4i_;
 
 /*---------------------------------------------------------------------------*/
 /* ARB_framebuffer_object                                                    */

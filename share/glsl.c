@@ -221,4 +221,28 @@ void glsl_uniform4f(glsl *G, const char *name, GLfloat a, GLfloat b, GLfloat c, 
         glUniform4f_(glGetUniformLocation_(G->program, name), a, b, c, d);
 }
 
+void glsl_uniform1i(glsl *G, const char *name, GLint a)
+{
+    if (gli.shader_objects)
+        glUniform1i_(glGetUniformLocation_(G->program, name), a);
+}
+
+void glsl_uniform2i(glsl *G, const char *name, GLint a, GLint b)
+{
+    if (gli.shader_objects)
+        glUniform2i_(glGetUniformLocation_(G->program, name), a, b);
+}
+
+void glsl_uniform3i(glsl *G, const char *name, GLint a, GLint b, GLint c)
+{
+    if (gli.shader_objects)
+        glUniform3i_(glGetUniformLocation_(G->program, name), a, b, c);
+}
+
+void glsl_uniform4i(glsl *G, const char *name, GLint a, GLint b, GLint c, GLint d)
+{
+    if (gli.shader_objects)
+        glUniform4i_(glGetUniformLocation_(G->program, name), a, b, c, d);
+}
+
 #endif

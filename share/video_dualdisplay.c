@@ -616,7 +616,7 @@ void video_dualdisplay_clear(void)
 #if ENABLE_DUALDISPLAY==1 && !defined(VIDEO_DIRECTX12) && \
     !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__SWITCH__)
     glViewport(0, 0, video_ddpy.ddpy_device_w, video_ddpy.ddpy_device_h);
-
+    
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
             (config_get_d(CONFIG_REFLECTION) ? GL_STENCIL_BUFFER_BIT : 0));
 #endif

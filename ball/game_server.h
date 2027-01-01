@@ -53,10 +53,7 @@ void  game_set_goal(void);
 
 void  game_set_ang(float, float);
 void  game_set_pos(int, int);
-<<<<<<< HEAD
 void  game_set_pos_max_speed(int, int);
-=======
->>>>>>> 4566b2679621329ed370823372fbddf03ce5ab1e
 void  game_set_touch(float, float);
 void  game_set_x  (float);
 void  game_set_z  (float);

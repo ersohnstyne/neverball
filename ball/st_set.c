@@ -42,10 +42,10 @@
 #include "activity_services.h"
 
 #include "game_common.h"
+#include "game_client.h"
 #include "game_draw.h"
 
 #include "st_package.h"
-#include "st_common.h"
 #if NB_HAVE_PB_BOTH==1
 #include "st_wgcl.h"
 #include "st_malfunction.h"
@@ -56,6 +56,7 @@
 #include "st_title.h"
 #include "st_start.h"
 #include "st_shared.h"
+#include "st_common.h"
 #include "../putt/st_all.h"
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
@@ -116,6 +117,7 @@ static int switchball_useable(void)
 /*---------------------------------------------------------------------------*/
 
 #define SET_STEP 7
+#define SET_PAGE(id) (((id) / SET_STEP) * SET_STEP)
 
 #if NB_HAVE_PB_BOTH==1 && defined(CONFIG_INCLUDES_ACCOUNT)
 #if NB_STEAM_API==0 && NB_EOS_SDK==0
@@ -186,8 +188,22 @@ static unsigned int set_refresh_packages(void)
     return package_refresh(callback, set_cmp_available_packages);
 }
 
+#if ENABLE_MOON_TASKLOADER!=0
+static int set_is_scanning_with_moon_taskloader = 0;
+#endif
+
 static int set_action(int tok, int val)
 {
+    int f = 0;
+
+#if ENABLE_MOON_TASKLOADER!=0
+    if (set_is_scanning_with_moon_taskloader && tok != GUI_BACK)
+    {
+        audio_play(AUD_DISABLED, 1.0f);
+        return 1;
+    }
+#endif
+
     GAMEPAD_GAMEMENU_ACTION_SCROLL(GUI_PREV, GUI_NEXT, SET_STEP);
 
 #ifdef CONFIG_INCLUDES_ACCOUNT
@@ -209,16 +225,28 @@ static int set_action(int tok, int val)
             break;
 
         case GUI_PREV:
-            first = MAX(first - SET_STEP, 0);
-            do_init = 0;
-            return exit_state(&st_set);
+            f = MAX(0, first - SET_STEP);
+            f = SET_PAGE(f);
+
+            if (first != f)
+            {
+                first = f;
+                do_init = 0;
+                return exit_state(&st_set);
+            }
 
             break;
 
         case GUI_NEXT:
-            first = MIN(first + SET_STEP, total - 1);
-            do_init = 0;
-            return goto_state(&st_set);
+            f = MIN(first + SET_STEP, total - 1);
+            f = SET_PAGE(f);
+
+            if (first != f)
+            {
+                first = f;
+                do_init = 0;
+                return goto_state(&st_set);
+            }
 
             break;
 
@@ -349,8 +377,6 @@ static void gui_set(int id, int i)
 }
 
 #if ENABLE_MOON_TASKLOADER!=0
-static int set_is_scanning_with_moon_taskloader = 0;
-
 static int set_scan_moon_taskloader(void *data, void *execute_data)
 {
     if (!do_init || set_manual_hotreload)
@@ -588,6 +614,8 @@ static int set_gui(void)
 
 static int set_enter(struct state *st, struct state *prev, int intent)
 {
+    common_init(set_action);
+
     if (prev == (struct state *) (config_ball() ? &st_ball_title : (config_putt() ? &st_putt_title : NULL)) ||
         prev == &st_levelgroup)
         activity_services_group_update(AS_GROUP_LEVELSET);
@@ -630,7 +658,8 @@ static int set_enter(struct state *st, struct state *prev, int intent)
         if (set_manual_hotreload) first = 0;
 
         total = set_init(boost_on);
-        first = MIN(first, (total - 1) - ((total - 1) % SET_STEP));
+        first = MIN(first, total - 0);
+        first = SET_PAGE(first);
 
         if (total > 0)
         {
@@ -765,52 +794,6 @@ static void set_stick(int id, int a, float v, int bump)
 
     if (jd && gui_token(jd) == SET_SELECT)
         set_over(gui_value(jd));
-}
-
-static int set_keybd(int c, int d)
-{
-#if ENABLE_MOON_TASKLOADER!=0
-    if (set_is_scanning_with_moon_taskloader) return 1;
-#endif
-
-    if (d)
-    {
-        if (c == KEY_EXIT
-#if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
-         && current_platform == PLATFORM_PC
-#endif
-            ) return set_action(GUI_BACK, 0);
-
-        if (c == KEY_LOOKAROUND)
-        {
-            set_manual_hotreload = 1;
-            return goto_state(&st_set);
-        }
-    }
-    return 1;
-}
-
-static int set_buttn(int b, int d)
-{
-#if ENABLE_MOON_TASKLOADER!=0
-    if (set_is_scanning_with_moon_taskloader) return 1;
-#endif
-
-    if (d)
-    {
-        int active = gui_active();
-
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_A, b))
-            return set_action(gui_token(active), gui_value(active));
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-            return set_action(GUI_BACK, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_L1, b) && first > 0)
-            return set_action(GUI_PREV, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_R1, b) &&
-            first + SET_STEP < total)
-            return set_action(GUI_NEXT, 0);
-    }
-    return 1;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1773,13 +1756,13 @@ struct state st_set = {
     set_enter,
     set_leave,
     set_paint,
-    shared_timer,
+    common_timer,
     set_point,
     set_stick,
     shared_angle,
-    shared_click,
-    set_keybd,
-    set_buttn
+    common_click,
+    common_keybd,
+    common_buttn
 };
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN

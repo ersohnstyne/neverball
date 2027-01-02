@@ -563,31 +563,49 @@ void WGCL_TryEraseHighscoreFile_LevelSet(const char *filename)
 
 /*---------------------------------------------------------------------------*/
 
-/*
- * This maps mouse_sense 300 (default) to the 7th of an 11 button
- * series. Effectively there are more options for a lower-than-default
- * sensitivity than for a higher one.
- */
+static const int mouse_range[11] = {
+    1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
+};
 
-#define MOUSE_RANGE_MIN  100
-#define MOUSE_RANGE_INC  50
-#define MOUSE_RANGE_MAX (MOUSE_RANGE_MIN + (MOUSE_RANGE_INC * 10))
+static const int touch_range[11] = {
+    800, 600, 450, 350, 250, 200, 150, 115, 85, 65, 45
+};
 
- /*
-  * Map mouse_sense values to [0, 10]. A higher mouse_sense value means
-  * lower sensitivity, thus counter-intuitively, 0 maps to the higher
-  * value.
-  */
+static int WGCL_conf_slider_index(int val, const int* range, size_t max)
+{
+    int best = 0;
+    int best_diff = abs(range[0] - val);
+    int i;
 
-#define MOUSE_RANGE_MAP(m) \
-    CLAMP(0, (MOUSE_RANGE_MAX - m) / MOUSE_RANGE_INC, 10)
+    for (i = 1; i < (int)max; i++)
+    {
+        int diff = abs(range[i] - val);
 
-#define MOUSE_RANGE_UNMAP(i) \
-    (MOUSE_RANGE_MAX - (i * MOUSE_RANGE_INC))
+        if (diff < best_diff)
+        {
+            best_diff = diff;
+            best = i;
+        }
+    }
+
+    return best;
+}
 
 void WGCL_LoadGameSystemSettings(void)
 {
     /* FIXME: Just send EM_ASM to the WGCL System Settings. */
+
+    int mouse_sense_power = WGCL_conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
+
+    int touch_sense_power = WGCL_conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
 
 #ifdef __EMSCRIPTEN__
     EM_ASM({ systemsettings_conf_game_autoretry        = $0; }, config_get_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY));
@@ -600,15 +618,17 @@ void WGCL_LoadGameSystemSettings(void)
     EM_ASM({ systemsettings_conf_gfx_shadows           = $0; }, config_get_d(CONFIG_SHADOW));
     EM_ASM({ systemsettings_conf_gfx_background        = $0; }, config_get_d(CONFIG_BACKGROUND));
     EM_ASM({ systemsettings_conf_gfx_camera_shake      = $0; }, config_get_d(CONFIG_CAMERA_SHAKE));
+    EM_ASM({ systemsettings_conf_gfx_camera_nostalgic  = $0; }, config_get_d(CONFIG_VIEW_FOV_NOSTALGIC));
     EM_ASM({ systemsettings_conf_audio_volume_master   = $0; }, config_get_d(CONFIG_MASTER_VOLUME));
     EM_ASM({ systemsettings_conf_audio_volume_sfx      = $0; }, config_get_d(CONFIG_SOUND_VOLUME));
     EM_ASM({ systemsettings_conf_audio_volume_music    = $0; }, config_get_d(CONFIG_MUSIC_VOLUME));
     EM_ASM({ systemsettings_conf_audio_volume_narrator = $0; }, config_get_d(CONFIG_NARRATOR_VOLUME));
     EM_ASM({ systemsettings_conf_replay_controls_save  = $0; }, config_get_d(CONFIG_ACCOUNT_SAVE));
     EM_ASM({ systemsettings_conf_replay_controls_load  = $0; }, config_get_d(CONFIG_ACCOUNT_LOAD));
-    EM_ASM({ systemsettings_conf_input_sensitivity     = $0; }, MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE)));
     EM_ASM({ systemsettings_conf_input_camrotation     = $0; }, config_get_d(CONFIG_CAMERA_ROTATE_MODE) && config_get_d(CONFIG_TOUCH_ROTATE_INVERT));
     EM_ASM({ systemsettings_conf_input_touchmode       = $0; }, config_get_d(CONFIG_TOUCH_MODE));
+
+    EM_ASM({ systemsettings_conf_input_sensitivity = $0; }, mouse_sense_power);
 
     EM_ASM({ systemsettings_conf_wgclworkers_notifications_chkp       = $0; }, config_get_d(CONFIG_NOTIFICATION_CHKP));
     EM_ASM({ systemsettings_conf_wgclworkers_notifications_extraballs = $0; }, config_get_d(CONFIG_NOTIFICATION_REWARD));
@@ -623,6 +643,8 @@ void WGCL_SaveGameSystemSettings(void)
     /* FIXME: Just call EM_ASM_INT from the WGCL System Settings. */
 
 #ifdef __EMSCRIPTEN__
+    int sense_power = EM_ASM_INT({ return systemsettings_conf_input_sensitivity; });
+
     config_set_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_AUTORETRY,   EM_ASM_INT({ return systemsettings_conf_game_autoretry;   }));
     config_set_d(CONFIG_ADVANCEDGAMING_GAMEPLAY_FASTERRESET, EM_ASM_INT({ return systemsettings_conf_game_fasterreset; }));
 
@@ -636,19 +658,22 @@ void WGCL_SaveGameSystemSettings(void)
     config_set_d(CONFIG_SHADOW,               EM_ASM_INT({ return systemsettings_conf_gfx_shadows;                          }));
     config_set_d(CONFIG_BACKGROUND,           EM_ASM_INT({ return systemsettings_conf_gfx_background;                       }));
     config_set_d(CONFIG_CAMERA_SHAKE,         EM_ASM_INT({ return systemsettings_conf_gfx_camera_shake;                     }));
+    config_set_d(CONFIG_VIEW_FOV_NOSTALGIC,   EM_ASM_INT({ return systemsettings_conf_gfx_camera_nostalgic;                 }));
     config_set_d(CONFIG_MASTER_VOLUME,        EM_ASM_INT({ return systemsettings_conf_audio_volume_master;                  }));
     config_set_d(CONFIG_SOUND_VOLUME,         EM_ASM_INT({ return systemsettings_conf_audio_volume_sfx;                     }));
     config_set_d(CONFIG_MUSIC_VOLUME,         EM_ASM_INT({ return systemsettings_conf_audio_volume_music;                   }));
     config_set_d(CONFIG_NARRATOR_VOLUME,      EM_ASM_INT({ return systemsettings_conf_audio_volume_narrator;                }));
     config_set_d(CONFIG_ACCOUNT_SAVE,         EM_ASM_INT({ return systemsettings_conf_replay_controls_save;                 }));
     config_set_d(CONFIG_ACCOUNT_LOAD,         EM_ASM_INT({ return systemsettings_conf_replay_controls_load;                 }));
-    config_set_d(CONFIG_MOUSE_SENSE,          MOUSE_RANGE_UNMAP(EM_ASM_INT({ return systemsettings_conf_input_sensitivity; })));
     config_set_d(CONFIG_CAMERA_ROTATE_MODE,   EM_ASM_INT({ return systemsettings_conf_input_camrotation;                    }));
     config_set_d(CONFIG_TOUCH_ROTATE_INVERT,  EM_ASM_INT({ return systemsettings_conf_input_camrotation;                    }));
     config_set_d(CONFIG_TOUCH_MODE,           EM_ASM_INT({ return systemsettings_conf_input_touchmode;                      }));
     config_set_d(CONFIG_NOTIFICATION_CHKP,    EM_ASM_INT({ return systemsettings_conf_wgclworkers_notifications_chkp;       }));
     config_set_d(CONFIG_NOTIFICATION_REWARD,  EM_ASM_INT({ return systemsettings_conf_wgclworkers_notifications_extraballs; }));
     config_set_d(CONFIG_NOTIFICATION_SHOP,    EM_ASM_INT({ return systemsettings_conf_wgclworkers_notifications_shop;       }));
+
+    config_set_d(CONFIG_MOUSE_SENSE, mouse_range[sense_power]);
+    config_set_d(CONFIG_TOUCH_SENSE, touch_range[sense_power]);
 
     switch (EM_ASM_INT({ return systemsettings_conf_input_preset; }))
     {

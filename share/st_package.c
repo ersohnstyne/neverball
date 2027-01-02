@@ -89,6 +89,7 @@
 struct state st_package_manage;
 
 #define PACKAGE_STEP 4
+#define PACKAGE_PAGE(id) (((id) / PACKAGE_STEP) * PACKAGE_STEP)
 
 static int package_manual_hotreload = 0;
 
@@ -238,7 +239,7 @@ static void download_progress(void *data1, void *data2)
             if (id)
             {
                 char label[32] = GUI_ELLIPSIS;
-                
+
                 if (pr->total > 0)
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
                     sprintf_s(label, sizeof (label),
@@ -411,14 +412,10 @@ static void package_start_download(int id)
 
 static int package_action(int tok, int val)
 {
-    enum package_status status;
-
     int r = 1;
 
-    /*
-     * Issue #352: This gamepad features has been fixed, which it has
-     * found on out of bounds bug, so let Mojang doing this.
-     */
+    enum package_status status;
+    int f = 0;
 
     GAMEPAD_GAMEMENU_ACTION_SCROLL(GUI_PREV, GUI_NEXT, PACKAGE_STEP);
 
@@ -441,8 +438,12 @@ static int package_action(int tok, int val)
             break;
 
         case GUI_PREV:
-            if (first > 0) {
-                first = MAX(first - PACKAGE_STEP, 0);
+            f = MAX(first - PACKAGE_STEP, 0);
+            f = PACKAGE_PAGE(f);
+
+            if (first != f)
+            {
+                first = f;
                 do_init = 0;
                 return exit_state(&st_package);
             }
@@ -450,8 +451,12 @@ static int package_action(int tok, int val)
             break;
 
         case GUI_NEXT:
-            if (first + PACKAGE_STEP < total) {
-                first = MIN(first + PACKAGE_STEP, total - 1);
+            f = MIN(first + PACKAGE_STEP, total - 1);
+            f = PACKAGE_PAGE(f);
+
+            if (first != f)
+            {
+                first = f;
                 do_init = 0;
                 return goto_state(&st_package);
             }
@@ -729,9 +734,20 @@ static int package_enter(struct state *st, struct state *prev, int intent)
             first = 0;
 
         total = package_count();
-        first = MIN(first, (total - 1) - ((total - 1) % PACKAGE_STEP));
+        first = MIN(first, total - 1);
+        first = PACKAGE_PAGE(first);
 
+#ifdef __EMSCRIPTEN__
+        const int systemsettings_oct = EM_ASM_INT({
+            const date_data = new Date();
+
+            return date_data.getDate() >= 25 && date_data.getDate() <= 31 && date_data.getMonth() == 9 ? 1 : 0;
+        });
+
+        audio_music_fade_to(0.5f, systemsettings_oct ? "bgm/inter_systemsettings_oct.ogg" : "bgm/inter.ogg", 1);
+#else
         audio_music_fade_to(0.5f, "bgm/inter.ogg", 1);
+#endif
 
         package_manual_hotreload = 0;
     }
@@ -1175,7 +1191,7 @@ static int package_manage_gui(void)
     {
         const char *package_id   = package_get_id(package_manage_selected);
         const char *package_name = package_get_name(package_manage_selected);
-        
+
         char desc[MAXSTR];
 #if _WIN32 && !defined(__EMSCRIPTEN__) && !_CRT_SECURE_NO_WARNINGS
         sprintf_s(desc, sizeof (desc),
@@ -1334,7 +1350,7 @@ void goto_package(int package_id, struct state *back_state)
 
     /* Navigate to the page. */
 
-    first = (package_id / PACKAGE_STEP) * PACKAGE_STEP;
+    first = PACKAGE_PAGE(package_id);
     do_init = 1;
     goto_state(&st_package);
 

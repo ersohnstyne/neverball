@@ -1444,21 +1444,23 @@ static struct state *conf_controls_back;
 static int preset_id;
 static int key_preset_id;
 
-/*
- * Map mouse_sense values to [0, 10], with 300 (default) at index 6.
- * A higher mouse_sense value means lower sensitivity, so lower indices
- * hold larger values and more steps remain below the default than above.
- */
+/* Screen DPI dependent. */
 
 static const int mouse_range[11] = {
     1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
 };
 
+static const int touch_range[11] = {
+    800, 600, 450, 350, 250, 200, 150, 115, 85, 65, 45
+};
+
 #ifdef SWITCHBALL_GUI
 static int camrot_mode_id;
 static int mouse_id;
+static int touch_id;
 #else
-static int mouse_id[ARRAYSIZE(mouse_range)];
+static int mouse_ids[ARRAYSIZE(mouse_range)];
+static int touch_ids[ARRAYSIZE(mouse_range)];
 #endif
 
 static int conf_controls_tiltingfloor_id  = 0;
@@ -1466,15 +1468,15 @@ static int conf_controls_autocalibrate_id = 0;
 
 static int conf_controls_invertyaxis_ids[2];
 
-static int mouse_range_map(int m)
+static int conf_slider_index(int val, const int *range, size_t max)
 {
     int best = 0;
-    int best_diff = abs(mouse_range[0] - m);
+    int best_diff = abs(range[0] - val);
     int i;
 
-    for (i = 1; i < (int) ARRAYSIZE(mouse_range); i++)
+    for (i = 1; i < (int) max; i++)
     {
-        int diff = abs(mouse_range[i] - m);
+        int diff = abs(range[i] - val);
 
         if (diff < best_diff)
         {
@@ -1552,7 +1554,11 @@ static void control_set_input()
 
 static int conf_controls_action(int tok, int val)
 {
-    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
     int r = 1;
 
     CONF_SLIDER_CHECK_RANGE(CONTROLS_MOUSE_SENSE, mouse);
@@ -1593,14 +1599,13 @@ static int conf_controls_action(int tok, int val)
             break;
 
         case CONTROLS_MOUSE_SENSE:
+#ifdef SWITCHBALL_GUI
             CONF_SLIDER_SET_RANGE(CONTROLS_MOUSE_SENSE, mouse);
             config_set_d(CONFIG_MOUSE_SENSE, mouse_range[mouse]);
-
-#ifdef SWITCHBALL_GUI
             conf_set_slider_v2(mouse_id, mouse);
 #else
-            gui_toggle(mouse_id[val]);
-            gui_toggle(mouse_id[mouse]);
+            gui_toggle(mouse_ids[val]);
+            gui_toggle(mouse_ids[mouse]);
 #endif
             break;
 
@@ -1652,7 +1657,7 @@ static int conf_controls_gui(void)
     mouse_id       = 0;
 #else
     for (int i = 0; i < 11; i++)
-        mouse_id[i] = 0;
+        mouse_ids[i] = 0;
 #endif
 
     /* Initialize the configuration GUI. */
@@ -1665,7 +1670,11 @@ static int conf_controls_gui(void)
 
     if ((id = gui_vstack(0)))
     {
-        int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+        int mouse = conf_slider_index(
+            config_get_d(CONFIG_MOUSE_SENSE),
+            mouse_range,
+            ARRAYSIZE(mouse_range)
+        );
 
         conf_header(id, _("Controls"), GUI_BACK);
 
@@ -1731,7 +1740,7 @@ static int conf_controls_gui(void)
                                       mouse);
 #else
             conf_slider(id, _("Mouse Sensitivity"), CONTROLS_MOUSE_SENSE,
-                            mouse, mouse_id, ARRAYSIZE(mouse_id));
+                            mouse, mouse_ids, ARRAYSIZE(mouse_ids));
 #endif
 
 #if NB_HAVE_PB_BOTH==1
@@ -1769,6 +1778,8 @@ static int conf_controls_gui(void)
 #if !defined(__GAMECUBE__) && !defined(__WII__) && !defined(__WIIU__)
             gui_space(id);
 
+            conf_state_icon(id, _("Gamepad"), GUI_TRIANGLE_RIGHT, _("Configure"), CONTROLS_JOYSTICK);
+
 #if NB_HAVE_PB_BOTH==1
             conf_controls_autocalibrate_id = conf_toggle_simple(id, _("Auto-Calibrate Axis"), CONTROLS_JOYSTICK_AUTOCALIB_AXIS,
                                                                     config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS),
@@ -1778,8 +1789,6 @@ static int conf_controls_gui(void)
                                                              config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS),
                                                              _("On"), 1, _("Off"), 0);
 #endif
-            gui_space(id);
-            conf_state_icon(id, _("Gamepad"), GUI_TRIANGLE_RIGHT, _("Configure"), CONTROLS_JOYSTICK);
 
             if (!config_get_d(CONFIG_JOYSTICK_AUTOCALIB_AXIS))
                 conf_state(id, _("Axis"), _("Calibrate"), CONTROLS_JOYSTICK_CALIBRATE);
@@ -1830,9 +1839,17 @@ static int conf_controls_enter(struct state *st, struct state *prev, int intent)
 
 enum
 {
-    CONF_TOUCH_MODE = GUI_LAST,
+    CONF_TOUCH_SENSE = GUI_LAST,
+    CONF_TOUCH_MODE,
     CONF_TOUCH_ROTATE_INVERT
 };
+
+/*
+ * This enum name will be redirected to CONF_TOUCH_SENSE for modern WGCL source project.
+ * To continue with legacy source project Neverball,
+ * please change from `CONF_TOUCH_SENSE` to `TOUCH_SENSE`.
+ */
+#define TOUCH_SENSE CONF_TOUCH_SENSE
 
 /*
  * This enum name will be redirected to CONF_TOUCH_MODE for modern WGCL source project.
@@ -1861,6 +1878,11 @@ static int conf_touch_invertrotation_id = 0;
 
 static int conf_touch_action(int tok, int val)
 {
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
     int r = 1;
 
     GENERIC_GAMEMENU_ACTION;
@@ -1871,6 +1893,17 @@ static int conf_touch_action(int tok, int val)
         r = exit_state(touch_back);
         touch_back = NULL;
         return r;
+
+    case TOUCH_SENSE:
+#ifdef SWITCHBALL_GUI
+        CONF_SLIDER_SET_RANGE(TOUCH_SENSE, val);
+        config_set_d(CONFIG_MOUSE_SENSE, touch_range[val]);
+        conf_set_slider_v2(touch_id, val);
+#else
+        gui_toggle(touch_ids[val]);
+        gui_toggle(touch_ids[touch_idx]);
+#endif
+        break;
 
     case TOUCH_MODE:
         config_set_d(CONFIG_TOUCH_MODE, val);
@@ -1900,6 +1933,11 @@ static int conf_touch_action(int tok, int val)
 
 static int conf_touch_gui(void)
 {
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
     int id, jd, kd, ld;
 
     int curr = config_get_d(CONFIG_TOUCH_MODE);
@@ -1907,6 +1945,16 @@ static int conf_touch_gui(void)
     if ((id = gui_vstack(0)))
     {
         conf_header(id, _("Touch"), GUI_BACK);
+
+#ifdef SWITCHBALL_GUI
+        mouse_id = conf_slider_v2(id, _("Touch Sensitivity"), TOUCH_SENSE,
+                                  touch_idx);
+#else
+        conf_slider(id, _("Touch Sensitivity"), TOUCH_SENSE,
+                        touch_idx, touch_ids, ARRAYSIZE(touch_ids));
+#endif
+
+        gui_space(id);
 
         if ((jd = gui_harray(id)) && (kd = gui_vstack(jd)) && (ld = gui_vstack(jd)))
         {

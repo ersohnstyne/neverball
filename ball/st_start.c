@@ -71,6 +71,7 @@ struct state st_start_joinrequired;
 /*---------------------------------------------------------------------------*/
 
 #define LEVEL_STEP 25
+#define LEVEL_PAGE(id) (((id) / LEVEL_STEP) * LEVEL_STEP)
 
 static int total = 0;
 static int first = 0;
@@ -248,7 +249,7 @@ static int set_level_play(int i)
 
 #if NB_HAVE_PB_BOTH==1 && defined(__EMSCRIPTEN__)
     EM_ASM({
-        Pennyball.gamecore_levelmap_load($0, UTF8ToString($1), false);
+        Neverball.gamecore_levelmap_load($0, UTF8ToString($1), false);
     }, l->num_indiv_theme, l->song);
 
     start_play_level_state_time = time_state() + 0.2;
@@ -289,6 +290,16 @@ static int set_level_play_timer(float dt)
 
 static int start_action(int tok, int val)
 {
+    int f = 0;
+
+#if ENABLE_MOON_TASKLOADER!=0
+    if (start_is_scanning_with_moon_taskloader && tok != GUI_BACK)
+    {
+        audio_play(AUD_DISABLED, 1.0f);
+        return 1;
+    }
+#endif
+
     GAMEPAD_GAMEMENU_ACTION_SCROLL(GUI_PREV, GUI_NEXT, LEVEL_STEP);
 
     int have_online_session_data = 0;
@@ -338,16 +349,23 @@ static int start_action(int tok, int val)
             else return exit_state(start_back ? start_back : &st_set);
 
         case GUI_PREV:
-            if (first > 1) {
-                first -= LEVEL_STEP;
+            f = MAX(0, first - LEVEL_STEP);
+            f = LEVEL_PAGE(f);
+
+            if (first != f)
+            {
+                first = f;
                 return exit_state(&st_start);
             }
             break;
 
         case GUI_NEXT:
-            if (first + LEVEL_STEP < total)
+            f = MIN(first + LEVEL_STEP, total - 1);
+            f = LEVEL_PAGE(f);
+
+            if (first != f)
             {
-                first += LEVEL_STEP;
+                first = f;
                 return goto_state(&st_start);
             }
             break;
@@ -1278,6 +1296,8 @@ static int start_howmany()
 
 static int start_enter(struct state *st, struct state *prev, int intent)
 {
+    common_init(start_action);
+
     set_long_loading_cancel_all = 0;
 
 #if NB_HAVE_PB_BOTH==1
@@ -1545,12 +1565,6 @@ static int start_keybd(int c, int d)
 
     if (d)
     {
-        if (c == KEY_EXIT
-#if NB_HAVE_PB_BOTH==1 && !defined(__EMSCRIPTEN__)
-         && current_platform == PLATFORM_PC
-#endif
-            ) return start_action(GUI_BACK, 0);
-
 #if NB_STEAM_API==0 && NB_EOS_SDK==0 && DEVEL_BUILD && !defined(NDEBUG)
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3!=1
         if (c == SDLK_c && config_cheat()
@@ -1586,7 +1600,7 @@ static int start_keybd(int c, int d)
             ) return start_score(+1);
     }
 
-    return 1;
+    return common_keybd(c, d);
 }
 
 static int start_compat_keybd(int c, int d)
@@ -1611,37 +1625,21 @@ static int start_compat_keybd(int c, int d)
 
 static int start_buttn(int b, int d)
 {
-#if ENABLE_MOON_TASKLOADER
-    if (start_is_scanning_with_moon_taskloader)
-    {
-        if (set_long_loading &&
-            d && config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-            start_action(GUI_BACK, 0);
-        return 1;
-    }
-#endif
-
-    if (d)
-    {
-        int active = gui_active();
-
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_A, b))
-            return start_action(gui_token(active), gui_value(active));
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-            return start_action(GUI_BACK, 0);
 #if NB_HAVE_PB_BOTH==1
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_Y, b))
-            return start_action(START_OPTIONS, 0);
-        if (!set_star_view && !set_level_options)
+    if (d && config_tst_d(CONFIG_JOYSTICK_BUTTON_Y, b))
+        return start_action(START_OPTIONS, 0);
 #endif
-        {
-            if (config_tst_d(CONFIG_JOYSTICK_BUTTON_L1, b))
-                return start_action(GUI_PREV, 0);
-            if (config_tst_d(CONFIG_JOYSTICK_BUTTON_R1, b))
-                return start_action(GUI_NEXT, 0);
-        }
+
+#if NB_HAVE_PB_BOTH==1
+    if (!set_star_view && !set_level_options)
+    {
+        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_L1, b) ||
+            config_tst_d(CONFIG_JOYSTICK_BUTTON_R1, b))
+            return 1;
     }
-    return 1;
+#endif
+
+    return common_buttn(b, d);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1881,7 +1879,7 @@ struct state st_start = {
     start_point,
     start_stick,
     shared_angle,
-    shared_click,
+    common_click,
     start_keybd,
     start_buttn,
     start_wheel

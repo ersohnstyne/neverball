@@ -1379,6 +1379,9 @@ void audio_music_stop(void)
             free(voices_music_filename);
             voices_music_filename = NULL;
         }
+        
+        memset(voices_music_intensedanger_filename, 0, sizeof (voices_music_intensedanger_filename));
+        memset(voices_music_filename_expected, 0, sizeof (voices_music_filename));
 
 #if defined(__WII__) || NB_PB_AUDIO_HIGH_PERF==1
         if (voices_music)
@@ -1416,8 +1419,8 @@ void audio_music_stop(void)
             voices_music = NULL;
         }
 
-        //voices_music_intensedanger_loop = 0;
-        //voices_music_loop = 0;
+        voices_music_intensedanger_loop = 0;
+        voices_music_loop = 0;
 
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
         SDL_UnlockAudioStream(audio_device_stream);
@@ -1572,6 +1575,7 @@ void audio_music_fade_to(float t, const char *filename, int loop)
             audio_music_fade_out(splitted_time);
 
             if (voices_queue) voice_free(voices_queue);
+
             if ((voices_queue = audio_music_queue(voices_music, filename, splitted_time, loop)))
             {
                 voices_music_loop = 0;
@@ -1585,8 +1589,8 @@ void audio_music_fade_to(float t, const char *filename, int loop)
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
             SDL_LockAudioStream(audio_device_stream);
 #endif
-            if (voices_queue->name)
-                SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+            memset(voices_music_filename_expected, 0, sizeof(voices_music_filename_expected));
 
             if (voices_music_filename)
             {
@@ -1594,7 +1598,14 @@ void audio_music_fade_to(float t, const char *filename, int loop)
                 voices_music_filename = NULL;
             }
 
-            voices_music_filename = strdup(voices_queue->name);
+            if (voices_queue)
+            {
+                if (voices_queue->name)
+                    SAFECPY(voices_music_filename_expected, voices_queue->name);
+
+                voices_music_filename = strdup(voices_queue->name);
+            }
+
 #if NB_HAVE_PB_BOTH==1 && NB_PB_SDL3==1
             SDL_UnlockAudioStream(audio_device_stream);
 #endif

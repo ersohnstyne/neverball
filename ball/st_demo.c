@@ -56,7 +56,6 @@
 #include "st_title.h"
 #include "st_shared.h"
 #include "st_common.h"
-<<<<<<< HEAD
 #include "st_conf.h"
 #include "../putt/st_all.h"
 
@@ -117,8 +116,6 @@ struct state st_demo_end;
 struct state st_demo_del;
 struct state st_demo_compat;
 struct state st_demo_look;
-=======
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
 /*---------------------------------------------------------------------------*/
 
@@ -259,7 +256,6 @@ static int demo_action(int tok, int val)
 {
     int f = 0;
 
-<<<<<<< HEAD
 #if ENABLE_MOON_TASKLOADER!=0
     if (demo_is_scanning_with_moon_taskloader && tok != GUI_BACK)
     {
@@ -269,16 +265,12 @@ static int demo_action(int tok, int val)
 #endif
 
     GAMEPAD_GAMEMENU_ACTION_SCROLL(GUI_PREV, GUI_NEXT, DEMO_STEP);
-=======
-    audio_play(AUD_MENU, 1.0f);
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
     switch (tok)
     {
         case GUI_BACK:
             return exit_state(config_ball() ? &st_ball_title : (config_putt() ? &st_putt_title : NULL));
 
-<<<<<<< HEAD
         case GUI_PREV:
             f = MAX(0, first - DEMO_STEP);
             f = DEMO_PAGE(f);
@@ -293,37 +285,6 @@ static int demo_action(int tok, int val)
         case GUI_NEXT:
             f = MIN(first + DEMO_STEP, total - 1);
             f = DEMO_PAGE(f);
-=======
-    case GUI_NEXT:
-        f = MIN(first + DEMO_STEP, total - 1);
-        f = DEMO_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            return goto_state(&st_demo);
-        }
-        break;
-
-    case GUI_PREV:
-        f = MAX(0, first - DEMO_STEP);
-        f = DEMO_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            return exit_state(&st_demo);
-        }
-        break;
-
-    case DEMO_SELECT:
-        if (val == selected)
-            return demo_action(DEMO_PLAY, val);
-
-        demo_select(val);
-
-        break;
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
             if (first != f)
             {
@@ -949,7 +910,6 @@ static void demo_select(int demo)
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 int standalone;
 
 static int demo_restricted_gui(void)
@@ -1127,8 +1087,6 @@ static void demo_scan_done_moon_taskloader(void *data, void *done_data)
 }
 #endif
 
-=======
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 static void demo_common_paint(int id, float t)
 {
     game_client_draw(0, t);
@@ -1234,7 +1192,6 @@ static int demo_gui(void)
             gui_title_header(id, _("All replays locked!"),
                                  GUI_MED, gui_red, gui_blk);
             gui_space(id);
-<<<<<<< HEAD
             gui_multi(id, _("Open the file manager to delete\n"
                             "or backup your replays."),
                           GUI_SML, GUI_COLOR_WHT);
@@ -1246,9 +1203,6 @@ static int demo_gui(void)
                 gui_space(id);
                 gui_back_button(id);
             }
-=======
-            gui_start(id, _("Back"), GUI_SML, GUI_BACK, 0);
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
             gui_layout(id, 0, 0);
         }
@@ -1324,14 +1278,11 @@ static int demo_enter(struct state *st, struct state *prev, int intent)
 #endif
     }
 
-<<<<<<< HEAD
 #if ENABLE_MOON_TASKLOADER!=0
     if (demo_is_scanning_with_moon_taskloader)
         return transition_slide(demo_gui(), 1, intent);
 #endif
 
-=======
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     first       = MIN(first, total - 1);
     first       = DEMO_PAGE(first);
     last        = MIN(first + DEMO_STEP - 1, total - 1);
@@ -1441,7 +1392,6 @@ static int demo_leave(struct state *st, struct state *next, int id, int intent)
     return transition_slide(id, 0, intent);
 }
 
-<<<<<<< HEAD
 static void demo_paint(int id, float t)
 {
     game_client_draw(0, t);
@@ -1457,8 +1407,6 @@ static void demo_paint(int id, float t)
     ;
 }
 
-=======
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 static void demo_point(int id, int x, int y, int dx, int dy)
 {
     int jd;
@@ -1486,18 +1434,8 @@ static void demo_stick(int id, int a, float v, int bump)
 
     int jd = shared_stick_basic(id, a, v, bump);
 
-<<<<<<< HEAD
     if (gui_token(jd) == DEMO_SELECT)
         demo_select(gui_value(jd));
-=======
-        if (token == DEMO_SELECT)
-            gui_demo_details_update(value);
-        else
-            gui_demo_details_update(selected);
-
-        gui_pulse(jd, 1.2f);
-    }
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 }
 
 /*---------------------------------------------------------------------------*/
@@ -2516,24 +2454,16 @@ struct state st_demo = {
     demo_enter,
     demo_leave,
     demo_common_paint,
-<<<<<<< HEAD
     shared_timer,
-=======
-    common_timer,
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     demo_point,
     demo_stick,
     NULL,
     common_click,
     common_keybd,
-<<<<<<< HEAD
     common_buttn,
     NULL,
     NULL,
     demo_shared_fade
-=======
-    common_buttn
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 };
 
 struct state st_demo_play = {
@@ -2567,11 +2497,7 @@ struct state st_demo_end = {
 
 struct state st_demo_del = {
     demo_del_enter,
-<<<<<<< HEAD
     demo_leave,
-=======
-    shared_leave,
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     demo_common_paint,
     shared_timer,
     shared_point,
@@ -2587,13 +2513,8 @@ struct state st_demo_del = {
 
 struct state st_demo_compat = {
     demo_compat_enter,
-<<<<<<< HEAD
     demo_leave,
     shared_paint,
-=======
-    shared_leave,
-    demo_common_paint,
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     demo_compat_timer,
     shared_point,
     shared_stick,

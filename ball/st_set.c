@@ -39,12 +39,7 @@
 #include "common.h"
 #include "key.h"
 
-<<<<<<< HEAD
 #include "activity_services.h"
-=======
-#include "game_common.h"
-#include "game_client.h"
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
 #include "game_common.h"
 #include "game_client.h"
@@ -62,7 +57,6 @@
 #include "st_start.h"
 #include "st_shared.h"
 #include "st_common.h"
-<<<<<<< HEAD
 #include "../putt/st_all.h"
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
@@ -143,13 +137,6 @@ static int switchball_useable(void)
 #endif
 
 static int set_manual_hotreload = 0;
-=======
-
-/*---------------------------------------------------------------------------*/
-
-#define SET_STEP 6
-#define SET_PAGE(id) (((id) / SET_STEP) * SET_STEP)
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
 static int total = 0;
 static int first = 0;
@@ -209,7 +196,6 @@ static int set_action(int tok, int val)
 {
     int f = 0;
 
-<<<<<<< HEAD
 #if ENABLE_MOON_TASKLOADER!=0
     if (set_is_scanning_with_moon_taskloader && tok != GUI_BACK)
     {
@@ -225,9 +211,6 @@ static int set_action(int tok, int val)
 #else
     int set_name_locked = 0;
 #endif
-=======
-    audio_play(AUD_MENU, 1.0f);
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
     switch (tok)
     {
@@ -245,24 +228,12 @@ static int set_action(int tok, int val)
             f = MAX(0, first - SET_STEP);
             f = SET_PAGE(f);
 
-<<<<<<< HEAD
             if (first != f)
             {
                 first = f;
                 do_init = 0;
                 return exit_state(&st_set);
             }
-=======
-        f = MAX(0, first - SET_STEP);
-        f = SET_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            do_init = 0;
-            return exit_state(&st_set);
-        }
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
             break;
 
@@ -270,24 +241,12 @@ static int set_action(int tok, int val)
             f = MIN(first + SET_STEP, total - 1);
             f = SET_PAGE(f);
 
-<<<<<<< HEAD
             if (first != f)
             {
                 first = f;
                 do_init = 0;
                 return goto_state(&st_set);
             }
-=======
-        f = MIN(first + SET_STEP, total - 1);
-        f = SET_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            do_init = 0;
-            return goto_state(&st_set);
-        }
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
             break;
 
@@ -656,15 +615,6 @@ static int set_gui(void)
 static int set_enter(struct state *st, struct state *prev, int intent)
 {
     common_init(set_action);
-<<<<<<< HEAD
-=======
-
-    if (do_init)
-    {
-        total = set_init();
-        first = MIN(first, total - 1);
-        first = SET_PAGE(first);
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
     if (prev == (struct state *) (config_ball() ? &st_ball_title : (config_putt() ? &st_putt_title : NULL)) ||
         prev == &st_levelgroup)
@@ -852,7 +802,6 @@ static void set_stick(int id, int a, float v, int bump)
         set_over(gui_value(jd));
 }
 
-<<<<<<< HEAD
 /*---------------------------------------------------------------------------*/
 
 #ifdef LEVELGROUPS_INCLUDES_CAMPAIGN
@@ -1818,11 +1767,7 @@ struct state st_set = {
     common_timer,
     set_point,
     set_stick,
-<<<<<<< HEAD
     shared_angle,
-=======
-    NULL,
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     common_click,
     common_keybd,
     common_buttn

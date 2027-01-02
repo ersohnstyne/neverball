@@ -86,12 +86,7 @@
 
 /*---------------------------------------------------------------------------*/
 
-<<<<<<< HEAD
 struct state st_package_manage;
-=======
-#define PACKAGE_STEP 4
-#define PACKAGE_PAGE(id) (((id) / PACKAGE_STEP) * PACKAGE_STEP)
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
 #define PACKAGE_STEP 4
 #define PACKAGE_PAGE(id) (((id) / PACKAGE_STEP) * PACKAGE_STEP)
@@ -417,12 +412,7 @@ static void package_start_download(int id)
 
 static int package_action(int tok, int val)
 {
-<<<<<<< HEAD
     int r = 1;
-=======
-    enum package_status status;
-    int f = 0;
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
     enum package_status status;
     int f = 0;
@@ -439,70 +429,19 @@ static int package_action(int tok, int val)
                 WGCL_BackToGameOptions("gameoptions_st_data");
 #endif
 
-<<<<<<< HEAD
             r = exit_state(package_back);
 
             if (package_manage_selected == -1)
                 package_back = 0;
-=======
-        f = MAX(first - PACKAGE_STEP, 0);
-        f = PACKAGE_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            do_init = 0;
-            return exit_state(&st_package);
-        }
-        break;
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
             return r;
             break;
 
-<<<<<<< HEAD
         case GUI_PREV:
             f = MAX(first - PACKAGE_STEP, 0);
             f = PACKAGE_PAGE(f);
 
             if (first != f)
-=======
-        f = MIN(first + PACKAGE_STEP, total - 1);
-        f = PACKAGE_PAGE(f);
-
-        if (first != f)
-        {
-            first = f;
-            do_init = 0;
-            return goto_state(&st_package);
-        }
-        break;
-
-    case PACKAGE_SELECT:
-        package_select(val);
-        break;
-
-    case PACKAGE_UNINSTALL:
-        /* TODO? */
-        break;
-
-    case PACKAGE_INSTALL:
-        status = package_get_status(selected);
-
-        if (status == PACKAGE_INSTALLED)
-        {
-            return installed_action ? installed_action(selected) : 1;
-        }
-        else if (status == PACKAGE_AVAILABLE || status == PACKAGE_UPDATE || status == PACKAGE_ERROR)
-        {
-            struct fetch_callback callback = { 0 };
-
-            callback.progress = download_progress;
-            callback.done = download_done;
-            callback.data = create_download_info(package_get_id(selected));
-
-            if (!package_fetch(selected, callback))
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
             {
                 first = f;
                 do_init = 0;
@@ -789,16 +728,10 @@ static int package_enter(struct state *st, struct state *prev, int intent)
     if (package_back == 0)
         package_back = prev;
 
-<<<<<<< HEAD
     if (do_init || package_manual_hotreload)
     {
         if (package_manual_hotreload)
             first = 0;
-=======
-        total = package_count();
-        first = MIN(first, total - 1);
-        first = PACKAGE_PAGE(first);
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
         total = package_count();
         first = MIN(first, total - 1);
@@ -1418,11 +1351,7 @@ void goto_package(int package_id, struct state *back_state)
     /* Navigate to the page. */
 
     first = PACKAGE_PAGE(package_id);
-<<<<<<< HEAD
     do_init = 1;
-=======
-    do_init = 0;
->>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
     goto_state(&st_package);
 
     /* Finally, select the package. */

@@ -3945,6 +3945,7 @@ struct state st_conf_gameplay = {
     common_buttn
 };
 
+<<<<<<< HEAD
 struct state st_conf_notification = {
     notification_enter,
     conf_common_leave,
@@ -3958,6 +3959,133 @@ struct state st_conf_notification = {
     common_buttn
 };
 
+=======
+/*---------------------------------------------------------------------------*/
+
+/* Screen DPI dependent. */
+static const int mouse_range[11] = {
+    1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
+};
+
+/* Screen DPI independent. */
+static const int touch_range[11] = {
+    800, 600, 450, 350, 250, 200, 150, 115, 85, 65, 45
+};
+
+static int mouse_ids[ARRAYSIZE(mouse_range)];
+static int touch_ids[ARRAYSIZE(touch_range)];
+
+static int conf_slider_index(int val, const int *range, size_t max)
+{
+    int best = 0;
+    int best_diff = abs(range[0] - val);
+    int i;
+
+    for (i = 1; i < (int) max; i++)
+    {
+        int diff = abs(range[i] - val);
+
+        if (diff < best_diff)
+        {
+            best_diff = diff;
+            best = i;
+        }
+    }
+
+    return best;
+}
+
+enum
+{
+    CONTROLS_MOUSE_SENSE = GUI_LAST,
+    CONTROLS_KEYBOARD,
+    CONTROLS_JOYSTICK,
+    CONTROLS_TOUCH
+};
+
+static struct state *controls_back;
+
+static int controls_action(int tok, int val)
+{
+    int mouse = conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
+    int r = 1;
+
+    audio_play(AUD_MENU, 1.0f);
+
+    switch (tok)
+    {
+    case GUI_BACK:
+        exit_state(controls_back);
+        controls_back = NULL;
+        break;
+
+    case CONTROLS_MOUSE_SENSE:
+        config_set_d(CONFIG_MOUSE_SENSE, mouse_range[val]);
+
+        gui_toggle(mouse_ids[val]);
+        gui_toggle(mouse_ids[mouse]);
+        break;
+
+    case CONTROLS_KEYBOARD:
+        goto_state(&st_keyboard);
+        break;
+
+    case CONTROLS_JOYSTICK:
+        goto_state(&st_joystick);
+        break;
+
+    case CONTROLS_TOUCH:
+        goto_state(&st_conf_touch);
+        break;
+    }
+
+    return r;
+}
+
+static int controls_gui(void)
+{
+    int id;
+    int mouse = conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
+
+    if ((id = gui_vstack(0)))
+    {
+        conf_header(id, _("Controls"), GUI_BACK);
+
+        conf_slider(id, _("Mouse Sensitivity"), CONTROLS_MOUSE_SENSE, mouse,
+                    mouse_ids, ARRAYSIZE(mouse_ids));
+
+        gui_space(id);
+
+        conf_state(id, _("Keyboard"), _("Configure"), CONTROLS_KEYBOARD);
+
+        conf_state(id, _("Gamepad"), _("Configure"), CONTROLS_JOYSTICK);
+
+        conf_state(id, _("Touch"), _("Configure"), CONTROLS_TOUCH);
+
+        gui_layout(id, 0, 0);
+    }
+
+    return id;
+}
+
+static int controls_enter(struct state *st, struct state *prev, int intent)
+{
+    if (!controls_back)
+        controls_back = prev;
+
+    conf_common_init(controls_action);
+    return transition_slide(controls_gui(), 1, intent);
+}
+
+>>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 struct state st_conf_controls = {
     controls_enter,
     conf_common_leave,
@@ -3971,6 +4099,113 @@ struct state st_conf_controls = {
     common_buttn
 };
 
+<<<<<<< HEAD
+=======
+/*---------------------------------------------------------------------------*/
+
+enum
+{
+    TOUCH_SENSE = GUI_LAST,
+    TOUCH_MODE,
+    TOUCH_ROTATE_INVERT
+};
+
+static struct state *touch_back;
+
+static int touch_action(int tok, int val)
+{
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
+    int r = 1;
+
+    audio_play(AUD_MENU, 1.0f);
+
+    switch (tok)
+    {
+    case GUI_BACK:
+        exit_state(touch_back);
+        touch_back = NULL;
+        break;
+
+    case TOUCH_SENSE:
+        config_set_d(CONFIG_TOUCH_SENSE, touch_range[val]);
+
+        gui_toggle(touch_ids[val]);
+        gui_toggle(touch_ids[touch_idx]);
+        break;
+
+    case TOUCH_MODE:
+        config_set_d(CONFIG_TOUCH_MODE, val);
+        goto_state(&st_conf_touch);
+        break;
+
+    case TOUCH_ROTATE_INVERT:
+        config_set_d(CONFIG_TOUCH_ROTATE_INVERT, val);
+        goto_state(&st_conf_touch);
+        break;
+    }
+
+    return r;
+}
+
+static int touch_gui(void)
+{
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
+    int id, jd, kd, ld;
+    int curr = config_get_d(CONFIG_TOUCH_MODE);
+
+    if ((id = gui_vstack(0)))
+    {
+        conf_header(id, _("Touch"), GUI_BACK);
+
+        conf_slider(id, _("Touch Sensitivity"), TOUCH_SENSE, touch_idx, touch_ids, ARRAYSIZE(touch_ids));
+
+        gui_space(id);
+
+        if ((jd = gui_harray(id)) && (kd = gui_vstack(jd)) && (ld = gui_vstack(jd)))
+        {
+            int btn0 = gui_state(kd, _("Left Tilt"),  GUI_SML, TOUCH_MODE, TOUCH_MODE_LR);
+            int btn1 = gui_state(kd, _("Right Tilt"), GUI_SML, TOUCH_MODE, TOUCH_MODE_RL);
+            int btn2 = gui_state(kd, _("Dynamic"),    GUI_SML, TOUCH_MODE, TOUCH_MODE_DYNAMIC);
+
+            gui_set_hilite(btn0, (curr == TOUCH_MODE_LR));
+            gui_set_hilite(btn1, (curr == TOUCH_MODE_RL));
+            gui_set_hilite(btn2, (curr == TOUCH_MODE_DYNAMIC));
+
+            gui_label(ld, _("Mode"), GUI_SML, 0, 0);
+            gui_filler(ld);
+        }
+
+        gui_space(id);
+
+        conf_toggle(id, _("Invert Rotation"),
+                    TOUCH_ROTATE_INVERT,
+                    config_get_d(CONFIG_TOUCH_ROTATE_INVERT),
+                    _("On"), 1, _("Off"), 0);
+
+        gui_layout(id, 0, 0);
+    }
+
+    return id;
+}
+
+static int touch_enter(struct state *st, struct state *prev, int intent)
+{
+    if (!touch_back)
+        touch_back = prev;
+
+    conf_common_init(touch_action);
+    return transition_slide(touch_gui(), 1, intent);
+}
+
+>>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 struct state st_conf_touch = {
     touch_enter,
     conf_common_leave,

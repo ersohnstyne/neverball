@@ -4,6 +4,7 @@ Tilt the floor to roll a ball through an obstacle course within the given time.
 
 Collect coins to unlock the exit and earn extra balls.
 
+<<<<<<< HEAD
 | Coin type | Valuation |
 | --------- | --------- |
 | Red       | 5         |
@@ -32,8 +33,93 @@ Under Windows, there's an linked game associated after selecting *Input Preset*.
 
 * Switchball HD
 * Super Waifu Ball
+=======
+## How To Use The Source
+>>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
-## How to Play
+### Requirements
+
+| Name      |                                        |
+| --------- | -------------------------------------- |
+| SDL 2.0   | https://github.com/libsdl-org/SDL      |
+| SDL2_ttf  | https://github.com/libsdl-org/SDL_ttf  |
+| libvorbis | https://xiph.org/vorbis                |
+| libpng    | https://libpng.org/pub/png/libpng.html |
+| libjpeg   | https://ijg.org                        |
+| libcurl   | optional, see below                    |
+| libintl   | optional, see below                    |
+
+### Compilation
+
+Under Unix and Linux, and Windows, simply run:
+
+```shell
+make
+```
+
+Under Windows, install the MSYS2 environment first.
+
+When things don't work, read the compiler output starting from the top - this will tell you if you're missing a library or a tool.
+
+### Optional features
+
+Optional features can be enabled at compile time by passing one or more additional arguments to `make`. Most of these features require additional libraries to be installed.
+
+#### `make ENABLE_NLS=0`
+
+Native language support.  This is  enabled by default. Requires an
+additional library on non-GLIBC systems.
+
+Library | URL
+--------|----
+libintl | http://www.gnu.org/software/gettext/
+
+#### `make ENABLE_FETCH=curl`
+
+Use `libcurl` for downloading addons. This is enabled by default. Set
+this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
+
+Library | URL
+--------|----
+libcurl | https://curl.se/libcurl/
+
+#### `make ENABLE_HMD=openhmd`
+
+Head-mounted display support (including the Oculus Rift).
+
+Library | URL
+--------|----
+OpenHMD | http://openhmd.net/
+
+#### `make ENABLE_HMD=libovr`
+
+Oculus Rift support.
+
+Library | URL
+--------|----
+Oculus SDK | https://developer.oculusvr.com/
+
+#### `make ENABLE_RADIANT_CONSOLE=1`
+
+Map compiler output to Radiant console.
+
+Library | URL
+--------|----
+SDL2_net | http://www.libsdl.org/projects/SDL_net/
+
+### Installation
+
+By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/neverball`.
+
+### Distribution
+
+The `dist` folder contains some miscellaneous files:
+
+- `.desktop` files
+- high resolution icons in PNG, SVG and ICO formats
+
+
+## How To Play
 
 Click **Play** to begin.
 
@@ -76,10 +162,16 @@ mouse_sense 300
 
 This key corresponds to *Mouse Sensitivity* in the *Options* -> *Controls* screen.
 
+<<<<<<< HEAD
 This key controls mouse (and touch) sensitivity. The  value  gives
 the number of screen pixels the pointer must move  to  rotate  the
 floor through its  entire  range.  A  smaller  number  means  more
 sensitive.
+=======
+    This key controls mouse sensitivity. The value gives the number of
+    screen pixels the pointer must move to rotate  the  floor  through
+    its entire range. A smaller number means more sensitive.
+>>>>>>> a33695da3450ee566c132d1cc95354c3844bbaf1
 
 ```
 mouse_invert 1
@@ -205,6 +297,27 @@ joystick_button_start 9
 ```
 
 Maps device buttons to Neverball buttons.
+
+## Touch Controls
+
+Neverball supports three touch input modes:
+
+- **Left Tilt**: left side controls tilt, right side controls camera.
+- **Right Tilt**: left side controls camera, right side controls tilt.
+- **Dynamic**: first touch point on the device controls the tilt;  add
+  a second touch point to control the camera.
+
+Set **Invert Rotation** to **On** to invert the rotation of the camera
+controls.
+
+Other `neverballrc` options:
+
+* `touch_sense 150`
+
+    This key corresponds  to  *Touch  Sensitivity*  in  the  *Options*
+    screen.
+
+    See `mouse_sense` for a description of accepted values.
 
 ## Camera Presets
 
